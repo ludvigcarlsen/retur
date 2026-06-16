@@ -26,7 +26,7 @@ Future<void> openAddWidget(BuildContext context) async {
 /// unsupported Android) the previews are reference + a link to the walkthrough.
 Future<void> showAddWidgetSheet(BuildContext context, {bool? canPin}) async {
   final pin = canPin ?? await WidgetPin.isSupported();
-  final active = await JourneyStore.activeJourney();
+  final active = await JourneyStore.activeDraft();
   if (!context.mounted) return;
   showModalBottomSheet(
     isScrollControlled: true,
@@ -34,7 +34,7 @@ Future<void> showAddWidgetSheet(BuildContext context, {bool? canPin}) async {
     context: context,
     builder: (_) => ModalWrapper(
       child: _AddWidgetChooser(
-          canPin: pin, from: active?.from.name, to: active?.to.name),
+          canPin: pin, from: active?.from?.name, to: active?.to?.name),
     ),
   );
 }

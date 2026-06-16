@@ -19,11 +19,11 @@ import '../widgets/trip_filter_view.dart';
 import '../widgets/tripinputcard.dart';
 
 class JourneyEditor extends StatefulWidget {
-  /// Edits an existing [journey], or starts blank when [isNew]. Pops with the
-  /// saved [Journey] so the caller (the Journeys list) can persist it.
-  const JourneyEditor({super.key, this.journey, this.isNew = false});
+  /// Edits an existing journey via [draft], or starts blank when [isNew]. Pops
+  /// with a [JourneyDraft] so the caller (the Journeys list) can persist it.
+  const JourneyEditor({super.key, this.draft, this.isNew = false});
 
-  final Journey? journey;
+  final JourneyDraft? draft;
   final bool isNew;
 
   @override
@@ -41,13 +41,13 @@ class _JourneyEditorState extends State<JourneyEditor> {
   void initState() {
     HomeWidget.setAppGroupId('group.returwidget');
     super.initState();
-    final journey = widget.journey;
-    if (journey != null) {
-      _id = journey.id;
-      from = journey.from;
-      to = journey.to;
-      filter = journey.filter;
-      settings = journey.settings;
+    final draft = widget.draft;
+    if (draft != null) {
+      _id = draft.id;
+      from = draft.from;
+      to = draft.to;
+      filter = draft.filter;
+      settings = draft.settings;
       tripResponse = getTrip();
     }
   }
@@ -62,9 +62,10 @@ class _JourneyEditorState extends State<JourneyEditor> {
     );
   }
 
-  Journey? _currentData() {
+  JourneyDraft? _currentData() {
     if (from == null || to == null) return null;
-    return Journey(from!, to!, settings: settings, filter: filter, id: _id);
+    return JourneyDraft(
+        id: _id, from: from, to: to, settings: settings, filter: filter);
   }
 
   Future<TripResponse?> getTrip() async {
