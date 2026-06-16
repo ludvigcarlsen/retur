@@ -6,29 +6,42 @@ import 'package:retur/widgets/tripitemskeleton.dart';
 import '../models/tripresponse.dart';
 
 class PullRefreshPage extends StatefulWidget {
-  Future<TripResponse?> futureNumbersList;
+  final Future<TripResponse?> futureNumbersList;
   final Future<TripResponse?> Function() getTrip;
   final bool includeFirstWalk;
+  final double topPadding;
 
-  PullRefreshPage(
+  const PullRefreshPage(
       {super.key,
       required this.futureNumbersList,
       required this.getTrip,
-      this.includeFirstWalk = true});
+      this.includeFirstWalk = true,
+      this.topPadding = 0});
 
   @override
   State<PullRefreshPage> createState() => _PullRefreshPageState();
 }
 
 class _PullRefreshPageState extends State<PullRefreshPage> {
+  late Future<TripResponse?> _future = widget.futureNumbersList;
+
+  @override
+  void didUpdateWidget(PullRefreshPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.futureNumbersList != oldWidget.futureNumbersList) {
+      _future = widget.futureNumbersList;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: FutureBuilder(
-        future: widget.futureNumbersList,
+        future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
             return ListView.separated(
+              padding: EdgeInsets.only(top: widget.topPadding),
               itemCount: 2,
               itemBuilder: (context, index) => const TripCardSkeleton(),
               separatorBuilder: (context, index) => const SizedBox(height: 15),
@@ -57,10 +70,13 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
               CupertinoSliverRefreshControl(
                 onRefresh: _pullRefresh,
               ),
-              SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                      (context, index) => TripCard(patterns: patterns[index]),
-                      childCount: patterns.length))
+              SliverPadding(
+                padding: EdgeInsets.only(top: widget.topPadding),
+                sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                        (context, index) => TripCard(patterns: patterns[index]),
+                        childCount: patterns.length)),
+              ),
             ],
           );
         },
@@ -75,7 +91,7 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
 
     if (result[0] != null) {
       setState(() {
-        widget.futureNumbersList = Future.value(result[0]);
+        _future = Future.value(result[0]);
       });
     }
   }

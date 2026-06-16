@@ -10,6 +10,7 @@ import 'package:retur/screens/search.dart';
 import 'package:http/http.dart' as http;
 import 'package:home_widget/home_widget.dart';
 import 'package:retur/widgets/pull_refresh_state.dart';
+import 'package:retur/widgets/quick_return_header.dart';
 import 'package:retur/widgets/trip_settings_view.dart';
 import 'package:retur/widgets/modal_wrapper.dart';
 
@@ -162,58 +163,65 @@ class _JourneyEditorState extends State<JourneyEditor> {
                 ],
               ),
               const SizedBox(height: 10.0),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  FlexButton(
-                    onPressed: () {
-                      showModalBottomSheet(
-                        isScrollControlled: true,
-                        useSafeArea: true,
-                        context: context,
-                        builder: (BuildContext context) {
-                          return ModalWrapper(
-                            child: TripFilterView(
-                                current: TripFilter.from(filter)),
-                          );
-                        },
-                      ).then((newFilter) {
-                        onFilterUpdate(newFilter);
-                      });
-                    },
-                    text: "Filter",
-                    child: const Icon(Icons.tune, size: 20),
+              Expanded(
+                child: QuickReturnHeader(
+                  header: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        FlexButton(
+                          onPressed: () {
+                            showModalBottomSheet(
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              context: context,
+                              builder: (BuildContext context) {
+                                return ModalWrapper(
+                                  child: TripFilterView(
+                                      current: TripFilter.from(filter)),
+                                );
+                              },
+                            ).then((newFilter) {
+                              onFilterUpdate(newFilter);
+                            });
+                          },
+                          text: "Filter",
+                          child: const Icon(Icons.tune, size: 20),
+                        ),
+                        const SizedBox(width: 15.0),
+                        FlexButton(
+                          onPressed: () {
+                            showModalBottomSheet(
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              context: context,
+                              builder: (BuildContext context) {
+                                return ModalWrapper(
+                                  child: TripSettingsView(
+                                    settings: TripSettings.from(settings),
+                                  ),
+                                );
+                              },
+                            ).then((value) => onSettingsUpdate(value));
+                          },
+                          text: "Settings",
+                          child: const Icon(Icons.settings, size: 20),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 15.0),
-                  FlexButton(
-                    onPressed: () {
-                      showModalBottomSheet(
-                        isScrollControlled: true,
-                        useSafeArea: true,
-                        context: context,
-                        builder: (BuildContext context) {
-                          return ModalWrapper(
-                            child: TripSettingsView(
-                              settings: TripSettings.from(settings),
-                            ),
-                          );
-                        },
-                      ).then((value) => onSettingsUpdate(value));
-                    },
-                    text: "Settings",
-                    child: const Icon(Icons.settings, size: 20),
-                  ),
-                ],
+                  builder: (context, topInset) => tripResponse == null
+                      ? const SizedBox.shrink()
+                      : PullRefreshPage(
+                          futureNumbersList: tripResponse!,
+                          getTrip: getTrip,
+                          includeFirstWalk: settings.includeFirstWalk,
+                          topPadding: topInset,
+                        ),
+                ),
               ),
-              const SizedBox(height: 10.0),
-              if (tripResponse != null)
-                Expanded(
-                    child: PullRefreshPage(
-                        futureNumbersList: tripResponse!,
-                        getTrip: getTrip,
-                        includeFirstWalk: settings.includeFirstWalk)),
               const SizedBox(height: 15.0),
-              if (tripResponse == null) const Spacer(),
               SaveButton(
                 onPressed: () {
                   final data = _currentData();
