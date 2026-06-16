@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:retur/models/place.dart';
 import 'package:retur/models/searchresponse.dart';
 import 'package:retur/utils/debouncer.dart';
+import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/queries.dart';
+import 'package:retur/widgets/location_glyph.dart';
 import 'package:retur/widgets/locationitemcard.dart';
 
 import '../models/journey.dart';
@@ -19,8 +21,11 @@ class Search extends StatefulWidget {
 }
 
 class _SearchState extends State<Search> {
+  static const _suggestionHeight = 52.0;
+
   late TextEditingController textController;
   Future<SearchResponse>? searchResponse;
+  List<Place> _places = [];
   final _debouncer = Debouncer(milliseconds: 500);
 
   @override
@@ -29,12 +34,17 @@ class _SearchState extends State<Search> {
 
     textController = TextEditingController(text: widget.locationName);
     textController.addListener(_onTextChanged);
+    _loadPlaces();
+  }
+
+  Future<void> _loadPlaces() async {
+    final places = await JourneyStore.places();
+    if (mounted) setState(() => _places = places);
   }
 
   void _onTextChanged() {
-    if (textController.text.isEmpty) {
-      return;
-    }
+    setState(() {}); // toggle saved places vs results as the query changes
+    if (textController.text.isEmpty) return;
 
     _debouncer.run(
       () {
@@ -65,30 +75,6 @@ class _SearchState extends State<Search> {
 
     final response = await http.get(Uri.parse(url), headers: headers);
     return SearchResponse.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
-  }
-
-  Future<Position> _determinePosition() async {
-    bool serviceEnabled;
-    LocationPermission permission;
-
-    serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      return Future.error('Location services are disabled.');
-    }
-
-    permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        return Future.error('Location permissions are denied');
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      return Future.error(
-          'Location permissions are permanently denied, we cannot request permissions.');
-    }
-    return await Geolocator.getCurrentPosition();
   }
 
   @override
@@ -124,60 +110,15 @@ class _SearchState extends State<Search> {
                   ),
                 ],
               ),
-              const SizedBox(height: 25),
-              FutureBuilder(
-                future: searchResponse,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Text(snapshot.error.toString());
-                  }
-                  if (snapshot.hasData) {
-                    final features = snapshot.data!.features;
-
-                    return Expanded(
-                      child: ListView.builder(
-                        itemCount: features.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return FutureBuilder(
-                              future: Geolocator.isLocationServiceEnabled(),
-                              builder: (context, snapshot) {
-                                if (snapshot.hasData && snapshot.data != null) {
-                                  return Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: LocationButton(
-                                      onPressed: () =>
-                                          _determinePosition().then((position) {
-                                        final stop = StopPlace(
-                                            null,
-                                            "Your location",
-                                            position.latitude,
-                                            position.longitude);
-                                        if (context.mounted) {
-                                          Navigator.pop(context, stop);
-                                        }
-                                      }).catchError((Object error) {
-                                        // TODO: handle error
-                                        debugPrint(error.toString());
-                                      }),
-                                    ),
-                                  );
-                                }
-                                return Container();
-                              },
-                            );
-                          }
-                          return LocationCard(
-                            feature: features[index - 1],
-                            onTap: () => Navigator.pop(context,
-                                StopPlace.fromFeature(features[index - 1])),
-                          );
-                        },
-                      ),
-                    );
-                  }
-                  return Container();
-                },
+              const SizedBox(height: 15),
+              if (_places.isNotEmpty) ...[
+                SizedBox(height: _suggestionHeight, child: _suggestions()),
+                const SizedBox(height: 15),
+              ],
+              Expanded(
+                child: textController.text.isEmpty
+                    ? const SizedBox.shrink()
+                    : _results(),
               ),
             ],
           ),
@@ -185,29 +126,65 @@ class _SearchState extends State<Search> {
       ),
     );
   }
-}
 
-class LocationButton extends StatelessWidget {
-  final void Function()? onPressed;
+  Widget _suggestions() {
+    final items = [..._places]..sort((a, b) {
+        final byLabel = (a.label == null ? 1 : 0).compareTo(b.label == null ? 1 : 0);
+        return byLabel != 0 ? byLabel : a.id.compareTo(b.id);
+      });
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.zero,
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 10),
+      itemBuilder: (_, i) => _suggestionCard(items[i]),
+    );
+  }
 
-  const LocationButton({super.key, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return UnconstrainedBox(
-      child: ElevatedButton(
-        onPressed: onPressed,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(15, 5, 15, 5),
-          child: Row(
-            children: [
-              Icon(Icons.near_me, size: 16),
-              SizedBox(width: 5),
-              Text("Your location")
-            ],
+  Widget _suggestionCard(Place p) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 96),
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => Navigator.pop(context, p.stop),
+          child: SizedBox(
+            height: _suggestionHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  LocationGlyph(
+                      id: p.stop.id, category: p.stop.category, size: 16),
+                  const SizedBox(width: 8),
+                  Text(p.displayName,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _results() {
+    return FutureBuilder(
+      future: searchResponse,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Text(snapshot.error.toString());
+        if (!snapshot.hasData) return const SizedBox.shrink();
+        final features = snapshot.data!.features;
+        return ListView.builder(
+          itemCount: features.length,
+          itemBuilder: (context, index) => LocationCard(
+            feature: features[index],
+            onTap: () =>
+                Navigator.pop(context, StopPlace.fromFeature(features[index])),
+          ),
+        );
+      },
     );
   }
 }

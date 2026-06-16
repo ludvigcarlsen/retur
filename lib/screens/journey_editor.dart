@@ -52,14 +52,21 @@ class _JourneyEditorState extends State<JourneyEditor> {
     }
   }
 
-  Future<StopPlace?> _navigateSearch(
-      BuildContext context, String? initial) async {
-    return await Navigator.push(
+  Future<void> _pick({required bool isFrom}) async {
+    final current = isFrom ? from : to;
+    final stop = await Navigator.push<StopPlace>(
       context,
-      MaterialPageRoute(
-        builder: (context) => Search(locationName: initial),
-      ),
+      MaterialPageRoute(builder: (_) => Search(locationName: current?.name)),
     );
+    if (stop == null) return;
+    setState(() {
+      if (isFrom) {
+        from = stop;
+      } else {
+        to = stop;
+      }
+      tripResponse = getTrip();
+    });
   }
 
   JourneyDraft? _currentData() {
@@ -70,7 +77,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
 
   Future<TripResponse?> getTrip() async {
     if (from == null || to == null) return null;
-    //setState(() => isSaved = false);
     final String baseUrl = Queries.journeyPlannerV3BaseUrl;
     final headers = Queries.headers;
     final String query = Queries.trip(from!, to!, filter);
@@ -117,29 +123,8 @@ class _JourneyEditorState extends State<JourneyEditor> {
                   TripInputCard(
                     fromName: from?.name,
                     toName: to?.name,
-                    onFromTap: () => _navigateSearch(context, from?.name).then(
-                      (result) {
-                        if (result == null) {
-                          return;
-                        }
-
-                        setState(() {
-                          from = result;
-                          tripResponse = getTrip();
-                        });
-                      },
-                    ),
-                    onToTap: () =>
-                        _navigateSearch(context, to?.name).then((result) {
-                      if (result == null) {
-                        return;
-                      }
-
-                      setState(() {
-                        to = result;
-                        tripResponse = getTrip();
-                      });
-                    }),
+                    onFromTap: () => _pick(isFrom: true),
+                    onToTap: () => _pick(isFrom: false),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(10),
@@ -233,7 +218,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
                 onPressed: () {
                   final data = _currentData();
                   if (data == null) return;
-                  Navigator.pop(context, data); // list persists & decides active
+                  Navigator.pop(context, data);
                 },
               ),
             ],

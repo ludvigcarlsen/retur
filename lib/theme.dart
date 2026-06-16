@@ -13,6 +13,10 @@ const _card = Color(0xFF37373F); // raised cards
 const _muted = Color(0xFF464F64); // low-emphasis filled buttons
 const _divider = Color(0xFF4D4E5B); // hairline rails / separators
 const _skeleton = Color(0xFF404149); // loading placeholders
+const _danger = Color(0xFFE5484D); // destructive actions
+
+/// Minimum height for the app's row/horizontal cards (My places, etc.).
+const double kCardMinHeight = 64;
 
 /// Colors that don't map onto a standard [ColorScheme] role.
 @immutable
@@ -53,8 +57,16 @@ const _scheme = ColorScheme.dark(
   surface: _surface,
   surfaceContainerHighest: _card,
   secondaryContainer: _muted,
+  error: _danger,
   outlineVariant: _divider,
 );
+
+/// Red-tinted variant of the elevated button for destructive actions — same
+/// shape/size as the default, just error colors.
+ButtonStyle get destructiveButtonStyle => ElevatedButton.styleFrom(
+      foregroundColor: _scheme.error,
+      backgroundColor: _scheme.error.withValues(alpha: 50 / 255),
+    );
 
 const _appColors = AppColors(
   accentFill: _accentFill,
@@ -95,6 +107,12 @@ ThemeData get appTheme => ThemeData(
         backgroundColor: _surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        subtitleTextStyle: TextStyle(
+          fontSize: 13,
+          color: _scheme.onSurface.withValues(alpha: 0.5),
         ),
       ),
     );

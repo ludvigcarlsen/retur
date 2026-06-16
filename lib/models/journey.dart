@@ -83,19 +83,36 @@ class StopPlace {
   final String? name;
   final double latitude;
   final double longitude;
+  final List<String> category;
 
-  StopPlace(this.id, this.name, this.latitude, this.longitude);
+  StopPlace(this.id, this.name, this.latitude, this.longitude,
+      [this.category = const []]);
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'name': name, 'latitude': latitude, 'longitude': longitude};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'latitude': latitude,
+        'longitude': longitude,
+        'category': category,
+      };
 
   factory StopPlace.fromJson(Map<String, dynamic> json) {
-    return StopPlace(json['id'] as String?, json['name'] as String?,
-        json['latitude'] as double, json['longitude'] as double);
+    return StopPlace(
+      json['id'] as String?,
+      json['name'] as String?,
+      json['latitude'] as double,
+      json['longitude'] as double,
+      (json['category'] as List?)?.cast<String>() ?? const [],
+    );
   }
 
   factory StopPlace.fromFeature(Feature feature) {
-    return StopPlace(feature.properties.id, feature.properties.name,
-        feature.geometry.coordinates[1], feature.geometry.coordinates[0]);
+    return StopPlace(
+      feature.properties.id,
+      feature.properties.name,
+      feature.geometry.coordinates[1],
+      feature.geometry.coordinates[0],
+      feature.properties.category,
+    );
   }
 }
