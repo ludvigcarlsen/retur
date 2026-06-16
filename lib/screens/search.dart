@@ -9,6 +9,7 @@ import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/queries.dart';
 import 'package:retur/widgets/location_glyph.dart';
 import 'package:retur/widgets/locationitemcard.dart';
+import 'package:retur/widgets/quick_return_header.dart';
 
 import '../models/journey.dart';
 
@@ -43,7 +44,8 @@ class _SearchState extends State<Search> {
   }
 
   void _onTextChanged() {
-    setState(() {}); // toggle saved places vs results as the query changes
+    // rebuild so the body swaps between suggestions-only and results
+    setState(() {});
     if (textController.text.isEmpty) return;
 
     _debouncer.run(
@@ -110,15 +112,22 @@ class _SearchState extends State<Search> {
                   ),
                 ],
               ),
-              const SizedBox(height: 15),
-              if (_places.isNotEmpty) ...[
-                SizedBox(height: _suggestionHeight, child: _suggestions()),
-                const SizedBox(height: 15),
-              ],
               Expanded(
-                child: textController.text.isEmpty
-                    ? const SizedBox.shrink()
-                    : _results(),
+                child: QuickReturnHeader(
+                  // re-keyed on clear so a hidden header springs back when the
+                  // results go away
+                  key: ValueKey(textController.text.isEmpty),
+                  header: _places.isEmpty
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: SizedBox(
+                              height: _suggestionHeight, child: _suggestions()),
+                        ),
+                  builder: (context, topInset) => textController.text.isEmpty
+                      ? const SizedBox.shrink()
+                      : _results(topInset),
+                ),
               ),
             ],
           ),
@@ -129,7 +138,8 @@ class _SearchState extends State<Search> {
 
   Widget _suggestions() {
     final items = [..._places]..sort((a, b) {
-        final byLabel = (a.label == null ? 1 : 0).compareTo(b.label == null ? 1 : 0);
+        final byLabel =
+            (a.label == null ? 1 : 0).compareTo(b.label == null ? 1 : 0);
         return byLabel != 0 ? byLabel : a.id.compareTo(b.id);
       });
     return ListView.separated(
@@ -169,7 +179,7 @@ class _SearchState extends State<Search> {
     );
   }
 
-  Widget _results() {
+  Widget _results(double topInset) {
     return FutureBuilder(
       future: searchResponse,
       builder: (context, snapshot) {
@@ -177,6 +187,7 @@ class _SearchState extends State<Search> {
         if (!snapshot.hasData) return const SizedBox.shrink();
         final features = snapshot.data!.features;
         return ListView.builder(
+          padding: EdgeInsets.only(top: topInset),
           itemCount: features.length,
           itemBuilder: (context, index) => LocationCard(
             feature: features[index],
