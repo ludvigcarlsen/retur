@@ -29,7 +29,6 @@ data class StopPlace(
 )
 
 data class TripSettings(
-    val isDynamicTrip: Boolean,
     val includeFirstWalk: Boolean
 )
 

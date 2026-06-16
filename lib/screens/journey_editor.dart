@@ -1,11 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:retur/models/trip_settings.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/tripresponse.dart';
@@ -17,7 +14,6 @@ import 'package:retur/widgets/trip_settings_view.dart';
 import 'package:retur/widgets/modal_wrapper.dart';
 
 import '../models/trip_filter.dart';
-import '../utils/location_service.dart';
 import '../utils/queries.dart';
 import '../widgets/trip_filter_view.dart';
 import '../widgets/tripinputcard.dart';
@@ -41,12 +37,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
   StopPlace? from, to;
   String? _id; // carried through so the journey keeps its identity
 
-  StreamSubscription<Position>? _positionSubscription;
-  final LocationSettings locationSettings = const LocationSettings(
-    accuracy: LocationAccuracy.medium,
-    distanceFilter: 500,
-  );
-
   @override
   void initState() {
     HomeWidget.setAppGroupId('group.returwidget');
@@ -59,7 +49,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
       filter = journey.filter;
       settings = journey.settings;
       tripResponse = getTrip();
-      _togglePositionStreamSubscription();
     }
   }
 
@@ -76,34 +65,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
   Journey? _currentData() {
     if (from == null || to == null) return null;
     return Journey(from!, to!, settings: settings, filter: filter, id: _id);
-  }
-
-  static const _widgetChannel =
-      MethodChannel('io.github.ludvigcarlsen.retur/widgets');
-
-  Future<bool> _forceUpdate() async {
-    try {
-      if (Platform.isAndroid) {
-        // Glance's session update drops back-to-back refreshes; go through the native
-        // runComposition push so a trip change always lands (and refetches departures).
-        await _widgetChannel.invokeMethod('refresh');
-      } else {
-        HomeWidget.updateWidget(
-            name: "TripWidgetProvider",
-            iOSName: "TripWidget",
-            androidName: "TripWidget");
-
-        HomeWidget.updateWidget(
-            name: "TripBoardWidgetProvider",
-            iOSName: "TripBoardWidget",
-            androidName: "TripBoardWidget");
-      }
-
-      return true;
-    } on PlatformException catch (e) {
-      debugPrint("Error updating widget. $e");
-      return false;
-    }
   }
 
   Future<TripResponse?> getTrip() async {
@@ -136,36 +97,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
     }
 
     setState(() => settings = newSettings);
-    _togglePositionStreamSubscription();
-  }
-
-  void _togglePositionStreamSubscription() async {
-    if (settings.isDynamicTrip &&
-        await LocationService.locationPermissionGranted()) {
-      _positionSubscription =
-          Geolocator.getPositionStream(locationSettings: locationSettings)
-              .listen(
-        (Position? position) {
-          if (position == null || from == null || to == null) return;
-
-          final distance = Geolocator.distanceBetween(to!.latitude,
-              to!.longitude, position.latitude, position.longitude);
-          Journey data;
-
-          data = distance < 500
-              ? Journey(to!, from!, filter: filter, settings: settings)
-              : Journey(from!, to!, filter: filter, settings: settings);
-          HomeWidget.saveWidgetData<String>('trip', jsonEncode(data));
-          _forceUpdate();
-        },
-      );
-    } else {
-      _positionSubscription?.cancel();
-    }
-  }
-
-  Future<bool> _onDynamicTripToggle(bool value) async {
-    return value ? await LocationService.requestLocationPermission() : false;
   }
 
   @override
@@ -278,7 +209,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
                           return ModalWrapper(
                             child: TripSettingsView(
                               settings: TripSettings.from(settings),
-                              onDynamicTripToggle: _onDynamicTripToggle,
                             ),
                           );
                         },
