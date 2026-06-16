@@ -6,24 +6,14 @@ import 'package:retur/models/trip_settings.dart';
 
 class TripSettingsView extends StatelessWidget {
   final TripSettings settings;
-  final Future<bool> Function(bool) onDynamicTripToggle;
 
-  TripSettingsView(
-      {super.key, required this.settings, required this.onDynamicTripToggle});
+  const TripSettingsView({super.key, required this.settings});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       shrinkWrap: true,
       children: [
-        AsyncToggle(
-          text: "Dynamic journey",
-          description: "Swap locations based on your current location",
-          value: settings.isDynamicTrip,
-          onChanged: (value) => onDynamicTripToggle(value)
-              .then((newValue) => settings.isDynamicTrip = newValue),
-        ),
-        const SizedBox(height: 10),
         AsyncToggle(
             text: "Include walk to first stop",
             description: "Time accounts for the walk from the starting point",
