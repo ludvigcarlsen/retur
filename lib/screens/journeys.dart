@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart';
+import 'package:retur/models/place.dart';
 import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
@@ -16,6 +17,7 @@ class Journeys extends StatefulWidget {
 
 class _JourneysState extends State<Journeys> {
   List<Journey> _journeys = [];
+  Map<String, Place> _places = {};
   String? _activeId;
   bool _loading = true;
 
@@ -27,9 +29,11 @@ class _JourneysState extends State<Journeys> {
 
   Future<void> _load() async {
     var journeys = <Journey>[];
+    var places = <String, Place>{};
     String? active;
     try {
       journeys = await JourneyStore.load();
+      places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
@@ -37,37 +41,40 @@ class _JourneysState extends State<Journeys> {
     if (!mounted) return;
     setState(() {
       _journeys = journeys;
+      _places = places;
       _activeId = active;
       _loading = false;
     });
   }
 
-  Future<Journey?> _openEditor(JourneyEditor editor) => Navigator.push<Journey>(
-      context, MaterialPageRoute(builder: (_) => editor));
+  Future<JourneyDraft?> _openEditor(JourneyEditor editor) =>
+      Navigator.push<JourneyDraft>(
+          context, MaterialPageRoute(builder: (_) => editor));
+
+  JourneyDraft _draftFor(Journey j) => JourneyDraft(
+        id: j.id,
+        from: _places[j.fromPlaceId]?.stop,
+        to: _places[j.toPlaceId]?.stop,
+        filter: j.filter,
+        settings: j.settings,
+      );
 
   Future<void> _edit(Journey journey) async {
-    final result = await _openEditor(JourneyEditor(journey: journey));
-    if (result == null) return;
-    final i = _journeys.indexWhere((j) => j.id == result.id);
-    if (i >= 0) _journeys[i] = result;
-    await JourneyStore.save(_journeys);
+    final draft = await _openEditor(JourneyEditor(draft: _draftFor(journey)));
+    if (draft == null) return;
+    final updated = await JourneyStore.updateJourney(journey.id!, draft);
     // only take over "active" if nothing is active yet, or we edited the
     // active one (re-push its updated data); otherwise switching is manual
-    if (_noneActive() || result.id == _activeId) {
-      await JourneyStore.activate(result);
+    if (updated != null && (_noneActive() || updated.id == _activeId)) {
+      await JourneyStore.activate(updated);
     }
     await _load();
   }
 
   Future<void> _create() async {
-    final result = await _openEditor(const JourneyEditor(isNew: true));
-    if (result == null) return;
-    final created = Journey(result.from, result.to,
-        filter: result.filter,
-        settings: result.settings,
-        id: JourneyStore.newId());
-    _journeys.add(created);
-    await JourneyStore.save(_journeys);
+    final draft = await _openEditor(const JourneyEditor(isNew: true));
+    if (draft == null) return;
+    final created = await JourneyStore.createJourney(draft);
     if (_noneActive()) await JourneyStore.activate(created);
     // first-ever journey for a new user → nudge them to add the widget (once)
     if (!await JourneyStore.widgetPromptShown()) {
@@ -86,8 +93,7 @@ class _JourneysState extends State<Journeys> {
   }
 
   Future<void> _delete(Journey journey) async {
-    _journeys.removeWhere((j) => j.id == journey.id);
-    await JourneyStore.save(_journeys);
+    await JourneyStore.delete(journey);
     await _load();
   }
 
@@ -254,10 +260,10 @@ class _JourneysState extends State<Journeys> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(journey.from.name ?? "?",
+        Text(_places[journey.fromPlaceId]?.displayName ?? "?",
             maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
         const SizedBox(height: 4),
-        Text(journey.to.name ?? "?",
+        Text(_places[journey.toPlaceId]?.displayName ?? "?",
             maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
       ],
     );
