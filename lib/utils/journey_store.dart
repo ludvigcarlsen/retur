@@ -59,9 +59,14 @@ class JourneyStore {
   static Future<List<Journey>> load() async {
     final raw = await HomeWidget.getWidgetData<String>(_journeysKey);
     if (raw != null) {
-      return (jsonDecode(raw) as List)
-          .map((e) => Journey.fromJson(e as Map<String, dynamic>))
-          .toList();
+      try {
+        return (jsonDecode(raw) as List)
+            .map((e) => Journey.fromJson(e as Map<String, dynamic>))
+            .toList();
+      } catch (_) {
+        // pre-Place dev data (or corrupt): ignore and fall through rather than
+        // throw on open; a later save rewrites it in the current shape.
+      }
     }
 
     // The only shipped format is the original single trip under 'trip'.
