@@ -25,6 +25,13 @@ class _JourneysState extends State<Journeys> {
   void initState() {
     super.initState();
     _load();
+    JourneyStore.revision.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    JourneyStore.revision.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {

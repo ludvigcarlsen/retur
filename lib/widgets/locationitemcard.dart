@@ -1,41 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:retur/models/searchresponse.dart';
-import 'package:retur/widgets/leg_card.dart';
-
-import '../utils/location_categories.dart';
-import '../utils/transportmodes.dart';
+import 'package:retur/widgets/location_glyph.dart';
 
 class LocationCard extends StatelessWidget {
   final Feature feature;
   final VoidCallback onTap;
 
   LocationCard({required this.feature, required this.onTap});
-
-  Widget _locationIdentifiers() {
-    if (feature.isStreet()) {
-      return const Icon(Icons.home);
-    }
-
-    if (feature.isStopPlace()) {
-      final categories = feature.properties.category;
-      var legCards = <Widget>[];
-
-      for (var cat in categories.toSet()) {
-        final t = toTransportMode[cat];
-        if (t != null) {
-          legCards.add(const SizedBox(width: 4));
-          legCards.add(LegCard(
-            padding: 3,
-            color: TransportMode.transportColorMap[t.name],
-            child: LegCard.transportLeg(t.name, null),
-          ));
-        }
-      }
-      return Row(children: legCards);
-    }
-
-    return const Icon(Icons.place);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +45,9 @@ class LocationCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  _locationIdentifiers(),
+                  LocationGlyph(
+                      id: feature.properties.id,
+                      category: feature.properties.category),
                 ],
               ),
             ),

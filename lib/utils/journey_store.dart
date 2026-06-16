@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
@@ -23,6 +24,9 @@ class JourneyStore {
   static String newId() =>
       '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
+  /// Bumped after any places/journeys/active change so live screens reload.
+  static final ValueNotifier<int> revision = ValueNotifier(0);
+
   // --- Places -------------------------------------------------------------
 
   static Future<List<Place>> places() async {
@@ -33,26 +37,42 @@ class JourneyStore {
         .toList();
   }
 
-  static Future<void> savePlaces(List<Place> places) =>
-      HomeWidget.saveWidgetData<String>(
-          _placesKey, jsonEncode(places.map((p) => p.toJson()).toList()));
+  static Future<void> savePlaces(List<Place> places) async {
+    await HomeWidget.saveWidgetData<String>(
+        _placesKey, jsonEncode(places.map((p) => p.toJson()).toList()));
+    revision.value++;
+  }
 
   static Future<Map<String, Place>> placesById() async =>
       {for (final p in await places()) p.id: p};
 
-  /// Returns an existing place matching [stop] (same Entur id, else same
-  /// coordinates), or appends a new one to [into]. Caller persists [into].
+  static bool _matches(Place p, StopPlace stop) =>
+      stop.id != null && p.stop.id == stop.id;
+
+  /// Returns the place with the same Entur id as [stop], refreshing its stop
+  /// data (name/category) while keeping the id + label, or appends a new one.
+  /// Caller persists [into].
   static Place _placeFor(List<Place> into, StopPlace stop) {
-    for (final p in into) {
-      final sameId = stop.id != null && p.stop.id == stop.id;
-      final sameCoord = p.stop.latitude == stop.latitude &&
-          p.stop.longitude == stop.longitude;
-      if (sameId || sameCoord) return p;
+    final i = into.indexWhere((p) => _matches(p, stop));
+    if (i >= 0) {
+      into[i] = Place(id: into[i].id, label: into[i].label, stop: stop);
+      return into[i];
     }
     final place = Place(id: newId(), stop: stop);
     into.add(place);
     return place;
   }
+
+  /// Sets the [label] for place [id] (null clears it, reverting to the stop
+  /// name).
+  static Future<void> updatePlace(String id, {String? label}) async {
+    final list = await places();
+    final i = list.indexWhere((p) => p.id == id);
+    if (i < 0) return;
+    list[i] = Place(id: list[i].id, label: label, stop: list[i].stop);
+    await savePlaces(list);
+  }
+
 
   // --- Journeys -----------------------------------------------------------
 
@@ -113,9 +133,11 @@ class JourneyStore {
     return [m.journey];
   }
 
-  static Future<void> save(List<Journey> journeys) =>
-      HomeWidget.saveWidgetData<String>(
-          _journeysKey, jsonEncode(journeys.map((j) => j.toJson()).toList()));
+  static Future<void> save(List<Journey> journeys) async {
+    await HomeWidget.saveWidgetData<String>(
+        _journeysKey, jsonEncode(journeys.map((j) => j.toJson()).toList()));
+    revision.value++;
+  }
 
   /// Creates places for the draft's endpoints (deduped) and appends a journey.
   static Future<Journey> createJourney(JourneyDraft draft) async {
@@ -155,6 +177,7 @@ class JourneyStore {
       settings: draft.settings,
     );
     await save(journeys);
+    await _pruneOrphanPlaces();
     return journeys[i];
   }
 
@@ -162,13 +185,38 @@ class JourneyStore {
     final journeys = await load()
       ..removeWhere((j) => j.id == journey.id);
     await save(journeys);
+    await _pruneOrphanPlaces();
+  }
+
+  static Future<Set<String>> usedPlaceIds() async {
+    final journeys = await load();
+    return {
+      for (final j in journeys) ...[j.fromPlaceId, j.toPlaceId]
+    };
+  }
+
+  static Future<void> deletePlace(String id) async {
+    final list = await places()..removeWhere((p) => p.id == id);
+    await savePlaces(list);
+  }
+
+  /// Drops unlabelled places no journey references anymore. Labelled favorites
+  /// are kept (the user removes those by hand when unused).
+  static Future<void> _pruneOrphanPlaces() async {
+    final used = await usedPlaceIds();
+    final list = await places();
+    final kept =
+        list.where((p) => p.label != null || used.contains(p.id)).toList();
+    if (kept.length != list.length) await savePlaces(kept);
   }
 
   static Future<String?> activeId() =>
       HomeWidget.getWidgetData<String>(_activeKey);
 
-  static Future<void> setActiveId(String id) =>
-      HomeWidget.saveWidgetData<String>(_activeKey, id);
+  static Future<void> setActiveId(String id) async {
+    await HomeWidget.saveWidgetData<String>(_activeKey, id);
+    revision.value++;
+  }
 
   /// The active journey resolved to concrete endpoints (or null if none).
   static Future<JourneyDraft?> activeDraft() async {
