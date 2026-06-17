@@ -59,9 +59,12 @@ data class TripPattern(
 data class Leg(
     val mode: String?,
     val expectedStartTime: String?,
+    val fromPlace: Place?,
     val line: Line?,
     val fromEstimatedCall: EstimatedCall?
 )
+
+data class Place(val name: String?)
 
 data class Line(val id: String?, val publicCode: String?)
 

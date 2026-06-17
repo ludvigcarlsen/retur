@@ -137,4 +137,26 @@ void main() {
     expect(trip['to']['id'], 'B');
     expect(await JourneyStore.activeId(), j.id);
   });
+
+  test('activate writes the place label into the widget from/to name',
+      () async {
+    final j = await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.updatePlace((await placeForStop('A')).id, label: 'Home');
+    await JourneyStore.activate(j);
+
+    final trip = jsonDecode(store['trip'] as String);
+    expect(trip['from']['name'], 'Home'); // labelled → favorite label
+    expect(trip['to']['name'], 'B'); // unlabelled → stop name
+    expect(trip['from']['id'], 'A'); // id preserved for routing
+  });
+
+  test('labelling an active journey place re-pushes the widget snapshot',
+      () async {
+    final j = await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.activate(j);
+    await JourneyStore.updatePlace((await placeForStop('A')).id, label: 'Home');
+
+    final trip = jsonDecode(store['trip'] as String);
+    expect(trip['from']['name'], 'Home');
+  });
 }

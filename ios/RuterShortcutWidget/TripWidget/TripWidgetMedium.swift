@@ -66,7 +66,7 @@ private struct MediumStandard : View {
                     .padding(.vertical, 10)
                     
                     VStack(alignment: HorizontalAlignment.leading, spacing: 0) {
-                        Text(legs[0].fromPlace.name).font(.subheadline).bold().frame(height: 40)
+                        Text(data.from).font(.subheadline).bold().frame(height: 40)
                         Spacer()
                         Text(data.to).font(.subheadline).bold().frame(height: 40)
                     }

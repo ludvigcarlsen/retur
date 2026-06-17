@@ -46,17 +46,19 @@ object WidgetRepository {
             config = config.copy(from = config.to, to = config.from)
         }
 
-        val from = config.from.name.orEmpty()
+        val label = config.from.name.orEmpty()
         val to = config.to.name.orEmpty()
 
         val response = try {
             getCachedOrFetch(context, config, maxAgeMillis)
         } catch (e: Exception) {
-            return WidgetState.Message(from, to, humanError(e))
+            return WidgetState.Message(label, to, humanError(e))
         }
 
         val now = System.currentTimeMillis()
-        val departures = response.data?.trip?.tripPatterns.orEmpty()
+        val patterns = response.data?.trip?.tripPatterns.orEmpty()
+        val from = originName(patterns.firstOrNull(), label, config.settings.includeFirstWalk)
+        val departures = patterns
             .mapNotNull { toDeparture(it, includeFirstWalk = config.settings.includeFirstWalk) }
             .filter { it.departureEpochMillis > now }
         if (departures.isEmpty()) return WidgetState.Message(from, to, "No departures found")
@@ -140,6 +142,15 @@ object WidgetRepository {
             // expiry), but only if they're for the current trip - never another trip's departures.
             if (cachedResponse != null && cachedMatchesTrip) cachedResponse else throw e
         }
+    }
+
+    /** Origin name for the widget header. With the first walk included it's the favorite
+     *  label; with the leading walk stripped, the listed times are departures from the
+     *  boarding stop, so we show that stop instead of the label. */
+    private fun originName(firstPattern: TripPattern?, label: String, includeFirstWalk: Boolean): String {
+        if (includeFirstWalk || firstPattern == null) return label
+        if (firstPattern.legs.firstOrNull()?.mode != "foot") return label
+        return firstPattern.legs.firstOrNull { it.mode != "foot" }?.fromPlace?.name ?: label
     }
 
     private fun toDeparture(pattern: TripPattern, includeFirstWalk: Boolean): Departure? {

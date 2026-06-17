@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
@@ -6,6 +7,7 @@ import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/models/trip_filter.dart';
 import 'package:retur/models/trip_settings.dart';
+import 'package:retur/utils/widget_pin.dart';
 
 /// Owns the Flutter-side places (nodes) and journeys (edges that reference
 /// places by id), and mirrors the active journey to the 'trip' key the native
@@ -71,6 +73,20 @@ class JourneyStore {
     if (i < 0) return;
     list[i] = Place(id: list[i].id, label: label, stop: list[i].stop);
     await savePlaces(list);
+    await _refreshWidgetIfActive(id);
+  }
+
+  /// Re-pushes the widget snapshot if [placeId] is an endpoint of the active
+  /// journey, so a label change shows up without re-selecting the journey.
+  static Future<void> _refreshWidgetIfActive(String placeId) async {
+    final journeys = await load();
+    if (journeys.isEmpty) return;
+    final id = await activeId();
+    final active =
+        journeys.firstWhere((j) => j.id == id, orElse: () => journeys.first);
+    if (active.fromPlaceId == placeId || active.toPlaceId == placeId) {
+      await activate(active);
+    }
   }
 
 
@@ -218,6 +234,13 @@ class JourneyStore {
     revision.value++;
   }
 
+  /// Stop JSON for the widget, with [Place.displayName] as the name so the
+  /// native header can show the favorite label ("Home"). Routing is unaffected:
+  /// Entur resolves the trip from the place id + coordinates and treats name as
+  /// pass-through.
+  static Map<String, dynamic> _widgetStop(Place p) =>
+      p.stop.toJson()..['name'] = p.displayName;
+
   /// The active journey resolved to concrete endpoints (or null if none).
   static Future<JourneyDraft?> activeDraft() async {
     final journeys = await load();
@@ -239,27 +262,30 @@ class JourneyStore {
   /// read, mirrors it to the widget key, and refreshes the widget.
   static Future<void> activate(Journey j) async {
     final byId = await placesById();
-    final from = byId[j.fromPlaceId]?.stop;
-    final to = byId[j.toPlaceId]?.stop;
+    final from = byId[j.fromPlaceId];
+    final to = byId[j.toPlaceId];
     if (from == null || to == null) return;
 
     await HomeWidget.saveWidgetData<String>(
         _widgetKey,
         jsonEncode({
-          'from': from.toJson(),
-          'to': to.toJson(),
+          'from': _widgetStop(from),
+          'to': _widgetStop(to),
           'filter': j.filter.toJson(),
           'settings': j.settings.toJson(),
         }));
     if (j.id != null) await setActiveId(j.id!);
-    await HomeWidget.updateWidget(
-        name: "TripWidgetProvider",
-        iOSName: "TripWidget",
-        androidName: "TripWidget");
-    await HomeWidget.updateWidget(
-        name: "TripBoardWidgetProvider",
-        iOSName: "TripBoardWidget",
-        androidName: "TripBoardWidget");
+    if (Platform.isAndroid) {
+      // Glance's update path drops these for already-placed widgets, so push
+      // RemoteViews directly. One call re-renders both widget kinds.
+      await WidgetPin.refresh();
+    } else {
+      // iOS: reload each WidgetKit widget kind by name.
+      await HomeWidget.updateWidget(
+          name: "TripWidgetProvider", iOSName: "TripWidget");
+      await HomeWidget.updateWidget(
+          name: "TripBoardWidgetProvider", iOSName: "TripBoardWidget");
+    }
   }
 
   static Future<bool> routineEnabled() async =>

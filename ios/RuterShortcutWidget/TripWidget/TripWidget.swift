@@ -80,35 +80,39 @@ struct TripWidgetProvider: TimelineProvider {
                 let tripCount = trip.tripPatterns.count
                 
                 if (tripCount == 0) {
-                    let data = TripWidgetData(trip: nil, from: trip.fromPlace.name, to: trip.toPlace.name)
+                    let data = TripWidgetData(trip: nil, from: flutterData!.from.name, to: flutterData!.to.name)
                     let entry = TripWidgetEntry(date: entryDate, widgetData: data, type: .noTrips)
                     let timeline = Timeline(entries: [entry], policy: .after(entryDate.addingTimeInterval(60 * 60 * 2)))
                     completion(timeline)
                     return
                 }
-                
+
+                // Header names (resolve before stripping, which removes the leg the rule inspects)
+                let fromName = originDisplayName(firstPattern: trip.tripPatterns[0], label: flutterData!.from.name, includeFirstWalk: flutterData!.settings.includeFirstWalk)
+                let toName = flutterData!.to.name
+
                 // Remove first foot leg if requested
                 if (!flutterData!.settings.includeFirstWalk) {
                     removeFirstFootLegFromPatterns(patterns: &trip.tripPatterns)
                 }
-                
+
                 // Create first entry
-                let firstData = TripWidgetData(id: 0, trip: trip.tripPatterns[0], from: trip.fromPlace.name, to: trip.toPlace.name)
+                let firstData = TripWidgetData(id: 0, trip: trip.tripPatterns[0], from: fromName, to: toName)
                 let firstEntry = TripWidgetEntry(date: Date(), widgetData: firstData, type: .standard)
                 entries.append(firstEntry)
-            
+
 
                 for i in (1 ..< tripCount) {
                     let patterns = trip.tripPatterns
                     entryDate = ISO8601DateFormatter().date(from: patterns[i-1].legs[0].expectedStartTime)!
-                    let data = TripWidgetData(id: i, trip: patterns[i], from: trip.fromPlace.name, to: trip.toPlace.name)
+                    let data = TripWidgetData(id: i, trip: patterns[i], from: fromName, to: toName)
                     let entry = TripWidgetEntry(date: entryDate, widgetData: data, type: .standard)
                     entries.append(entry)
                 }
-                
+
                 // Add "tap to refresh" entry on last trip departure
                 entryDate = ISO8601DateFormatter().date(from: trip.tripPatterns[tripCount-1].legs[0].expectedStartTime)!
-                let data = TripWidgetData(trip: nil, from: trip.fromPlace.name, to: trip.toPlace.name)
+                let data = TripWidgetData(trip: nil, from: fromName, to: toName)
                 let entry = TripWidgetEntry(date: entryDate, widgetData: data, type: .expired)
                 entries.append(entry)
                 

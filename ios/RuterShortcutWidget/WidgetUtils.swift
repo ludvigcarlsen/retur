@@ -121,6 +121,15 @@ func removeFirstFootLegFromPatterns(patterns: inout [TripPattern]) {
     }
 }
 
+// Origin name for the widget header. With the first walk included it's the
+// favorite label; with the leading walk stripped, the listed times are
+// departures from the boarding stop, so we show that stop instead of the label.
+func originDisplayName(firstPattern: TripPattern, label: String, includeFirstWalk: Bool) -> String {
+    if includeFirstWalk { return label }
+    guard firstPattern.legs.first?.mode == .foot else { return label }
+    return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+}
+
 extension WidgetConfiguration {
     func contentMarginsDisabledIfAvailable() -> some WidgetConfiguration {
         if #available(iOSApplicationExtension 17.0, *) {
