@@ -7,6 +7,7 @@ import 'package:retur/models/trip_settings.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:retur/screens/search.dart';
+import 'package:retur/utils/journey_store.dart';
 import 'package:http/http.dart' as http;
 import 'package:home_widget/home_widget.dart';
 import 'package:retur/widgets/pull_refresh_state.dart';
@@ -37,11 +38,13 @@ class _JourneyEditorState extends State<JourneyEditor> {
   TripSettings settings = TripSettings.def();
   StopPlace? from, to;
   String? _id; // carried through so the journey keeps its identity
+  Map<String, String> _labels = {}; // stop id -> favorite label
 
   @override
   void initState() {
     HomeWidget.setAppGroupId('group.returwidget');
     super.initState();
+    _loadLabels();
     final draft = widget.draft;
     if (draft != null) {
       _id = draft.id;
@@ -52,6 +55,19 @@ class _JourneyEditorState extends State<JourneyEditor> {
       tripResponse = getTrip();
     }
   }
+
+  Future<void> _loadLabels() async {
+    final places = await JourneyStore.places();
+    if (!mounted) return;
+    setState(() {
+      _labels = {
+        for (final p in places)
+          if (p.label != null && p.stop.id != null) p.stop.id!: p.label!
+      };
+    });
+  }
+
+  String? _labelFor(StopPlace? s) => s?.id == null ? null : _labels[s!.id];
 
   Future<void> _pick({required bool isFrom}) async {
     final current = isFrom ? from : to;
@@ -122,8 +138,8 @@ class _JourneyEditorState extends State<JourneyEditor> {
                 alignment: Alignment.center,
                 children: [
                   TripInputCard(
-                    fromName: from?.name,
-                    toName: to?.name,
+                    fromName: _labelFor(from) ?? from?.name,
+                    toName: _labelFor(to) ?? to?.name,
                     onFromTap: () => _pick(isFrom: true),
                     onToTap: () => _pick(isFrom: false),
                   ),
