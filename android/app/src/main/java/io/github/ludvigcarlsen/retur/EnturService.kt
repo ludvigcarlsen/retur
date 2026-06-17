@@ -58,6 +58,7 @@ object EnturService {
                   legs {
                     mode
                     expectedStartTime
+                    fromPlace { name }
                     line { id publicCode }
                     fromEstimatedCall { destinationDisplay { frontText } }
                   }

@@ -81,38 +81,42 @@ struct TripBoardWidgetProvider: TimelineProvider {
                 let tripCount = trip.tripPatterns.count
                 
                 if (tripCount == 0) {
-                    let data = TripBoardWidgetData(trips: [], from: trip.fromPlace.name, to: trip.toPlace.name, lastUpdated: now)
+                    let data = TripBoardWidgetData(trips: [], from: flutterData!.from.name, to: flutterData!.to.name, lastUpdated: now)
                     let entry = TripBoardWidgetEntry(date: entryDate, widgetData: data, type: .noTrips)
                     let timeline = Timeline(entries: [entry], policy: .after(entryDate.addingTimeInterval(60 * 60 * 2)))
                     completion(timeline)
                     return
                 }
-                
+
+                // Header names (resolve before stripping, which removes the leg the rule inspects)
+                let fromName = originDisplayName(firstPattern: trip.tripPatterns[0], label: flutterData!.from.name, includeFirstWalk: flutterData!.settings.includeFirstWalk)
+                let toName = flutterData!.to.name
+
                 // Remove first foot leg if requested
                 if (!flutterData!.settings.includeFirstWalk) {
                     removeFirstFootLegFromPatterns(patterns: &trip.tripPatterns)
                 }
-                
+
                 // Create first entry
                 let firstPatterns = Array(trip.tripPatterns.prefix(3))
-                let firstData = TripBoardWidgetData(id: 0, trips: firstPatterns, from: trip.fromPlace.name, to: trip.toPlace.name, lastUpdated: now)
+                let firstData = TripBoardWidgetData(id: 0, trips: firstPatterns, from: fromName, to: toName, lastUpdated: now)
                 let firstEntry = TripBoardWidgetEntry(date: Date(), widgetData: firstData, type: .standard)
                 entries.append(firstEntry)
-                
+
                 // Create remaining entries
                 for i in 1..<(tripCount) {
                     let patterns = Array(trip.tripPatterns[i..<min(i+3, tripCount)])
-                    
+
                     entryDate = ISO8601DateFormatter().date(from: trip.tripPatterns[i-1].legs[0].expectedStartTime)!
-                    
-                    let data = TripBoardWidgetData(id: i, trips: patterns, from: trip.fromPlace.name, to: trip.toPlace.name, lastUpdated: now)
+
+                    let data = TripBoardWidgetData(id: i, trips: patterns, from: fromName, to: toName, lastUpdated: now)
                     let entry = TripBoardWidgetEntry(date: entryDate, widgetData: data, type: .standard)
                     entries.append(entry)
                 }
-                
+
                 // Add "tap to refresh" entry on last trip departure
                 entryDate = ISO8601DateFormatter().date(from: trip.tripPatterns[tripCount-1].legs[0].expectedStartTime)!
-                let data = TripBoardWidgetData(trips: [], from: trip.fromPlace.name, to: trip.toPlace.name, lastUpdated: now)
+                let data = TripBoardWidgetData(trips: [], from: fromName, to: toName, lastUpdated: now)
                 let entry = TripBoardWidgetEntry(date: entryDate, widgetData: data, type: .expired)
                 entries.append(entry)
                 

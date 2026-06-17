@@ -18,4 +18,14 @@ class WidgetPin {
   /// [which] is 'compact' or 'board'.
   static Future<void> request(String which) =>
       _channel.invokeMethod('pinWidget', {'widget': which});
+
+  /// Android-only: force an instant widget re-render after an app-driven trip
+  /// change. Routes through the native runComposition() push, which lands on
+  /// already-placed widgets — unlike `HomeWidget.updateWidget`, whose Glance
+  /// update is dropped inside the ~45s session lock. No-op on iOS (WidgetKit
+  /// reloads via `HomeWidget.updateWidget`).
+  static Future<void> refresh() async {
+    if (!Platform.isAndroid) return;
+    await _channel.invokeMethod('refresh');
+  }
 }

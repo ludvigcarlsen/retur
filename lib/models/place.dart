@@ -7,7 +7,7 @@ class Place {
 
   Place({required this.id, this.label, required this.stop});
 
-  String get displayName => label ?? stop.name ?? '?';
+  String get displayName => label ?? stop.name;
 
   Map<String, dynamic> toJson() =>
       {'id': id, 'label': label, 'stop': stop.toJson()};

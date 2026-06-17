@@ -88,7 +88,7 @@ private struct SmallStandard : View {
                         Image("pin").resizable().scaledToFit().frame(width: 8)
                     }
                     VStack( alignment: HorizontalAlignment.leading) {
-                        Text(legs[0].fromPlace.name).bold()
+                        Text(data.from).bold()
                         Spacer()
                         Text(data.to).opacity(0.7)
                     }

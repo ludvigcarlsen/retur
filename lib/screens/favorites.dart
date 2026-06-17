@@ -111,7 +111,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
           horizontalTitleGap: 10,
           leading: dim(LocationGlyph(id: p.stop.id, category: p.stop.category)),
           title: dim(Text(p.displayName)),
-          subtitle: p.label != null ? dim(Text(p.stop.name ?? "")) : null,
+          subtitle: p.label != null ? dim(Text(p.stop.name)) : null,
           trailing: orphaned
               ? _iconButton(Icons.delete_outline, () => _delete(p),
                   destructive: true)
