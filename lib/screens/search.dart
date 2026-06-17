@@ -166,7 +166,10 @@ class _SearchState extends State<Search> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   LocationGlyph(
-                      id: p.stop.id, category: p.stop.category, size: 16),
+                      id: p.stop.id,
+                      category: p.stop.category,
+                      size: 16,
+                      showTransport: false),
                   const SizedBox(width: 8),
                   Text(p.displayName,
                       maxLines: 1, overflow: TextOverflow.ellipsis),

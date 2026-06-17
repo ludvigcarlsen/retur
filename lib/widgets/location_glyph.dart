@@ -9,11 +9,19 @@ import 'package:retur/widgets/leg_card.dart';
 /// otherwise. Driven by the Entur [category] (plus [id] for the NSR check).
 class LocationGlyph extends StatelessWidget {
   const LocationGlyph(
-      {super.key, required this.id, required this.category, this.size = 18});
+      {super.key,
+      required this.id,
+      required this.category,
+      this.size = 18,
+      this.showTransport = true});
 
   final String? id;
   final List<String> category;
   final double size;
+
+  /// When false, stops fall back to the pin instead of transport-mode badges
+  /// (My places shows only house/pin).
+  final bool showTransport;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +34,7 @@ class LocationGlyph extends StatelessWidget {
 
     final isStopPlace = (id?.contains("NSR") ?? false) &&
         first != LocationCategory.GroupOfStopPlaces.name;
-    if (isStopPlace) {
+    if (showTransport && isStopPlace) {
       final badges = <Widget>[];
       for (final cat in category.toSet()) {
         final mode = toTransportMode[cat];

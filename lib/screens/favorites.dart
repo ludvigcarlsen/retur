@@ -109,7 +109,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
           minTileHeight: kCardMinHeight,
           minLeadingWidth: 0,
           horizontalTitleGap: 10,
-          leading: dim(LocationGlyph(id: p.stop.id, category: p.stop.category)),
+          leading: dim(LocationGlyph(
+              id: p.stop.id, category: p.stop.category, showTransport: false)),
           title: dim(Text(p.displayName)),
           subtitle: p.label != null ? dim(Text(p.stop.name)) : null,
           trailing: orphaned
