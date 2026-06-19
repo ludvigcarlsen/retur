@@ -159,4 +159,21 @@ void main() {
     final trip = jsonDecode(store['trip'] as String);
     expect(trip['from']['name'], 'Home');
   });
+
+  test('activateFromAnchor flips direction based on the entered anchor',
+      () async {
+    final j = await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+
+    // entering the destination anchor → outbound from there (reversed)
+    await JourneyStore.activateFromAnchor(j, j.toPlaceId);
+    var trip = jsonDecode(store['trip'] as String);
+    expect(trip['from']['id'], 'B');
+    expect(trip['to']['id'], 'A');
+
+    // entering the origin anchor → forward
+    await JourneyStore.activateFromAnchor(j, j.fromPlaceId);
+    trip = jsonDecode(store['trip'] as String);
+    expect(trip['from']['id'], 'A');
+    expect(trip['to']['id'], 'B');
+  });
 }

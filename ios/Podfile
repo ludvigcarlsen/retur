@@ -37,5 +37,15 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # permission_handler gates each permission's native code behind a compile-time
+    # macro that defaults to 0 (off); without this the location strategy is compiled
+    # out and every request returns permanentlyDenied with no dialog.
+    target.build_configurations.each do |config|
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
+        '$(inherited)',
+        'PERMISSION_LOCATION=1',
+      ]
+    end
   end
 end
