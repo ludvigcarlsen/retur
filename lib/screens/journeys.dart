@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/journey_editor.dart';
+import 'package:retur/screens/routine.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 
@@ -117,7 +118,10 @@ class _JourneysState extends State<Journeys> {
                       ? _intro()
                       : ListView(
                           padding: const EdgeInsets.all(15),
-                          children: _journeys.map(_journeyCard).toList(),
+                          children: [
+                            _routineCard(),
+                            ..._journeys.map(_journeyCard),
+                          ],
                         ),
                 ),
                 if (_journeys.isNotEmpty)
@@ -162,6 +166,57 @@ class _JourneysState extends State<Journeys> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _routineCard() {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const RoutinePage())),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Icon(Icons.near_me_outlined, color: scheme.primary),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text("Routine",
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text("Show the right journey based on where you are",
+                          style:
+                              Theme.of(context).listTileTheme.subtitleTextStyle),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text("New",
+                      style: TextStyle(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12)),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

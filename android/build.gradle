@@ -15,6 +15,18 @@ subprojects {
     def directory = "${rootProject.layout.buildDirectory.get().asFile}/${project.name}"
     project.layout.buildDirectory = file(directory)
 }
+// native_geofence 1.2.1 pins compileSdk 34 but pulls androidx.work 2.10.2
+// (requires 35+), so it fails its own AAR check. Force it up.
+subprojects {
+    if (project.name == "native_geofence") {
+        afterEvaluate {
+            android {
+                compileSdk = 36
+            }
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

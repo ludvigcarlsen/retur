@@ -18,6 +18,7 @@ class JourneyStore {
   static const _placesKey = 'places';
   static const _activeKey = 'activeId';
   static const _routineKey = 'routineEnabled';
+  static const _routineBgKey = 'routineBackgroundRequested';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
   static const _widgetKey = 'trip'; // read by the iOS/Android widgets
@@ -259,33 +260,65 @@ class JourneyStore {
   }
 
   /// Marks [j] active: resolves its places to the embedded from/to the widgets
-  /// read, mirrors it to the widget key, and refreshes the widget.
+  /// read, mirrors it to the widget key, and refreshes the widget. Called from
+  /// the foreground (UI), so it uses the reliable runComposition push.
   static Future<void> activate(Journey j) async {
     final byId = await placesById();
     final from = byId[j.fromPlaceId];
     final to = byId[j.toPlaceId];
     if (from == null || to == null) return;
 
+    await _writeTrip(from, to, j.filter, j.settings);
+    if (j.id != null) await setActiveId(j.id!);
+    // Android: Glance's update path drops these for placed widgets, so push
+    // RemoteViews directly (needs the foreground MethodChannel).
+    if (Platform.isAndroid) {
+      await WidgetPin.refresh();
+    } else {
+      await _reloadWidgets();
+    }
+  }
+
+  /// Activates [journey] with the origin at [originPlaceId] (direction outbound
+  /// from the entered geofence anchor). Refreshes widgets via `updateWidget`,
+  /// which works from a background isolate (the routine geofence callback runs
+  /// there, with no MethodChannel/Activity available for [WidgetPin.refresh]).
+  static Future<void> activateFromAnchor(
+      Journey journey, String originPlaceId) async {
+    final byId = await placesById();
+    final outbound = originPlaceId == journey.fromPlaceId;
+    final from = byId[outbound ? journey.fromPlaceId : journey.toPlaceId];
+    final to = byId[outbound ? journey.toPlaceId : journey.fromPlaceId];
+    if (from == null || to == null) return;
+
+    await _writeTrip(from, to, journey.filter, journey.settings);
+    if (journey.id != null) await setActiveId(journey.id!);
+    await _reloadWidgets();
+  }
+
+  /// Reloads both widget kinds via `updateWidget`. Works from a background
+  /// isolate (unlike [WidgetPin.refresh], which needs the foreground Activity).
+  static Future<void> _reloadWidgets() async {
+    await HomeWidget.updateWidget(
+        name: "TripWidgetProvider",
+        iOSName: "TripWidget",
+        androidName: "TripWidget");
+    await HomeWidget.updateWidget(
+        name: "TripBoardWidgetProvider",
+        iOSName: "TripBoardWidget",
+        androidName: "TripBoardWidget");
+  }
+
+  static Future<void> _writeTrip(
+      Place from, Place to, TripFilter filter, TripSettings settings) async {
     await HomeWidget.saveWidgetData<String>(
         _widgetKey,
         jsonEncode({
           'from': _widgetStop(from),
           'to': _widgetStop(to),
-          'filter': j.filter.toJson(),
-          'settings': j.settings.toJson(),
+          'filter': filter.toJson(),
+          'settings': settings.toJson(),
         }));
-    if (j.id != null) await setActiveId(j.id!);
-    if (Platform.isAndroid) {
-      // Glance's update path drops these for already-placed widgets, so push
-      // RemoteViews directly. One call re-renders both widget kinds.
-      await WidgetPin.refresh();
-    } else {
-      // iOS: reload each WidgetKit widget kind by name.
-      await HomeWidget.updateWidget(
-          name: "TripWidgetProvider", iOSName: "TripWidget");
-      await HomeWidget.updateWidget(
-          name: "TripBoardWidgetProvider", iOSName: "TripBoardWidget");
-    }
   }
 
   static Future<bool> routineEnabled() async =>
@@ -293,6 +326,15 @@ class JourneyStore {
 
   static Future<void> setRoutineEnabled(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routineKey, value);
+
+  // True once the Always / "Allow all the time" prompt has been offered. It's a
+  // one-shot on both platforms (silently no-ops after the first answer), so we
+  // persist this and route to Settings afterwards instead of a dead button.
+  static Future<bool> routineBackgroundRequested() async =>
+      (await HomeWidget.getWidgetData<bool>(_routineBgKey)) ?? false;
+
+  static Future<void> setRoutineBackgroundRequested(bool value) =>
+      HomeWidget.saveWidgetData<bool>(_routineBgKey, value);
 
   static Future<String?> defaultId() =>
       HomeWidget.getWidgetData<String>(_defaultKey);

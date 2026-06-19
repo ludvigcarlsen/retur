@@ -28,8 +28,6 @@
 	<true/>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Your location is used in the background to keep widgets up-to-date with more relevant route recommendations.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Your location is used in the background to keep widgets up-to-date with more relevant trip recommendations.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used to more accurately determine the best route to your destination.</string>
 	<key>NSUserActivityTypes</key>
