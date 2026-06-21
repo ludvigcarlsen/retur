@@ -79,7 +79,7 @@ class JourneyDraft {
 }
 
 class StopPlace {
-  final String? id;
+  final String id;
   final String name; // Entur geocoder always returns a name (Pelias contract)
   final double latitude;
   final double longitude;
@@ -98,7 +98,7 @@ class StopPlace {
 
   factory StopPlace.fromJson(Map<String, dynamic> json) {
     return StopPlace(
-      json['id'] as String?,
+      json['id'] as String,
       json['name'] as String,
       json['latitude'] as double,
       json['longitude'] as double,

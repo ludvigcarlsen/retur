@@ -25,8 +25,7 @@ class JourneyStore {
   static const _widgetKey = 'trip'; // read by the iOS/Android widgets
 
   static int _seq = 0;
-  static String newId() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
+  static String newId() => '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
   /// Bumped after any places/journeys/active change so live screens reload.
   static final ValueNotifier<int> revision = ValueNotifier(0);
@@ -50,8 +49,7 @@ class JourneyStore {
   static Future<Map<String, Place>> placesById() async =>
       {for (final p in await places()) p.id: p};
 
-  static bool _matches(Place p, StopPlace stop) =>
-      stop.id != null && p.stop.id == stop.id;
+  static bool _matches(Place p, StopPlace stop) => p.stop.id == stop.id;
 
   /// Returns the place with the same Entur id as [stop], refreshing its stop
   /// data (name/category) while keeping the id + label, or appends a new one.
@@ -90,7 +88,6 @@ class JourneyStore {
       await activate(active);
     }
   }
-
 
   // --- Journeys -----------------------------------------------------------
 
@@ -214,7 +211,8 @@ class JourneyStore {
   }
 
   static Future<void> deletePlace(String id) async {
-    final list = await places()..removeWhere((p) => p.id == id);
+    final list = await places()
+      ..removeWhere((p) => p.id == id);
     await savePlaces(list);
   }
 
@@ -299,6 +297,24 @@ class JourneyStore {
     await _reloadWidgets();
   }
 
+  /// Way-home from a bare coordinate (no Entur stop) to home, all-modes
+  /// defaults. No-op if no home is set. Background-safe.
+  static Future<void> wayHomeFromCoords(
+      double latitude, double longitude) async {
+    final home = await homePlace();
+    if (home == null) return;
+    final origin = {
+      'id': '',
+      'name': 'Current location',
+      'latitude': latitude,
+      'longitude': longitude,
+      'category': <String>[],
+    };
+    await _writeTripJson(
+        origin, _widgetStop(home), TripFilter.def(), TripSettings.def());
+    await _reloadWidgets();
+  }
+
   /// Reloads both widget kinds via `updateWidget`. Works from a background
   /// isolate (unlike [WidgetPin.refresh], which needs the foreground Activity).
   static Future<void> _reloadWidgets() async {
@@ -313,12 +329,16 @@ class JourneyStore {
   }
 
   static Future<void> _writeTrip(
-      Place from, Place to, TripFilter filter, TripSettings settings) async {
+          Place from, Place to, TripFilter filter, TripSettings settings) =>
+      _writeTripJson(_widgetStop(from), _widgetStop(to), filter, settings);
+
+  static Future<void> _writeTripJson(Map<String, dynamic> from,
+      Map<String, dynamic> to, TripFilter filter, TripSettings settings) async {
     await HomeWidget.saveWidgetData<String>(
         _widgetKey,
         jsonEncode({
-          'from': _widgetStop(from),
-          'to': _widgetStop(to),
+          'from': from,
+          'to': to,
           'filter': filter.toJson(),
           'settings': settings.toJson(),
         }));
