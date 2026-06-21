@@ -18,6 +18,11 @@ const _danger = Color(0xFFE5484D); // destructive actions
 /// Minimum height for the app's row/horizontal cards (My places, etc.).
 const double kCardMinHeight = 64;
 
+/// Padding inside the app's list/row cards (Journeys, Routine, …). One value so
+/// the card style stays consistent app-wide; layouts that genuinely differ
+/// (e.g. an icon-rail inset) may deviate.
+const double kCardPadding = 14;
+
 /// Single source of truth for corner radii. Boxes (cards, buttons, inputs)
 /// share [box]; small chips/pills use [pill]; sheets use [sheet]. A fixed value
 /// can't read the same at every size, so small pills get their own token rather

@@ -69,7 +69,7 @@ class TripCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 15.0),
       child: Padding(
-        padding: const EdgeInsets.all(15.0),
+        padding: const EdgeInsets.all(kCardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
