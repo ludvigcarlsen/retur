@@ -19,6 +19,7 @@ class JourneyStore {
   static const _activeKey = 'activeId';
   static const _routineKey = 'routineEnabled';
   static const _routineBgKey = 'routineBackgroundRequested';
+  static const _homeKey = 'homePlaceId';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
   static const _widgetKey = 'trip'; // read by the iOS/Android widgets
@@ -218,12 +219,14 @@ class JourneyStore {
   }
 
   /// Drops unlabelled places no journey references anymore. Labelled favorites
-  /// are kept (the user removes those by hand when unused).
+  /// (and the designated home) are kept; the user removes those by hand.
   static Future<void> _pruneOrphanPlaces() async {
     final used = await usedPlaceIds();
+    final home = await homePlaceId();
     final list = await places();
-    final kept =
-        list.where((p) => p.label != null || used.contains(p.id)).toList();
+    final kept = list
+        .where((p) => p.label != null || used.contains(p.id) || p.id == home)
+        .toList();
     if (kept.length != list.length) await savePlaces(kept);
   }
 
@@ -335,6 +338,69 @@ class JourneyStore {
 
   static Future<void> setRoutineBackgroundRequested(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routineBgKey, value);
+
+  // --- Home ---------------------------------------------------------------
+  // The one designated place way-home routes back to. A pointer to a place id,
+  // so it can be set from anywhere (Routine page now; journey flow / My Places
+  // later) and stays in sync if the place is edited.
+
+  static Future<String?> homePlaceId() async {
+    final id = await HomeWidget.getWidgetData<String>(_homeKey);
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
+  static Future<Place?> homePlace() async {
+    final id = await homePlaceId();
+    return id == null ? null : (await placesById())[id];
+  }
+
+  /// Designates the place [id] as home. The link is the id alone, never the
+  /// label. As a convenience an unlabelled home gets the default label "Home"
+  /// (kept singular by clearing the default off the previous home); the user can
+  /// rename it freely and it stays home, since the link is by id. A custom label
+  /// is never overwritten.
+  static Future<void> setHomePlaceId(String id) async {
+    final byId = await placesById();
+    final prev = await homePlaceId();
+    if (prev != null && prev != id && byId[prev]?.label == 'Home') {
+      await updatePlace(prev, label: null);
+    }
+    if ((byId[id]?.label ?? '').isEmpty) {
+      await updatePlace(id, label: 'Home');
+    }
+    await HomeWidget.saveWidgetData<String>(_homeKey, id);
+    revision.value++;
+  }
+
+  /// Designates [stop] as home, reusing/creating its place (deduped).
+  static Future<void> setHome(StopPlace stop) async {
+    final list = await places();
+    final place = _placeFor(list, stop);
+    await savePlaces(list);
+    await setHomePlaceId(place.id);
+  }
+
+  static Future<void> clearHome() async {
+    final prev = await homePlaceId();
+    if (prev != null && (await placesById())[prev]?.label == 'Home') {
+      await updatePlace(prev, label: null);
+    }
+    await HomeWidget.saveWidgetData<String>(_homeKey, '');
+    revision.value++;
+  }
+
+  /// The place most journeys start from — a sensible Home suggestion.
+  static Future<Place?> suggestedHome() async {
+    final journeys = await load();
+    if (journeys.isEmpty) return null;
+    final counts = <String, int>{};
+    for (final j in journeys) {
+      counts[j.fromPlaceId] = (counts[j.fromPlaceId] ?? 0) + 1;
+    }
+    final best =
+        counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+    return (await placesById())[best];
+  }
 
   static Future<String?> defaultId() =>
       HomeWidget.getWidgetData<String>(_defaultKey);
