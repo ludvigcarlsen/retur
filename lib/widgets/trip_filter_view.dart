@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/theme.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:retur/utils/extensions.dart';
@@ -152,7 +153,7 @@ class _TransportModeCardState extends State<TransportModeCard> {
         opacity: widget.selected ? 1.0 : 0.4,
         child: Card(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10.0),
+            borderRadius: BorderRadius.circular(AppRadius.box),
           ),
           child: Padding(
             padding: const EdgeInsets.all(15.0),

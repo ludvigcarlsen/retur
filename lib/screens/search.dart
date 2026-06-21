@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:retur/theme.dart';
 import 'package:http/http.dart' as http;
 import 'package:retur/models/place.dart';
 import 'package:retur/models/searchresponse.dart';
@@ -101,7 +102,7 @@ class _SearchState extends State<Search> {
                       controller: textController,
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.0),
+                          borderRadius: BorderRadius.circular(AppRadius.box),
                         ),
                         suffixIcon: IconButton(
                           onPressed: textController.clear,
@@ -156,7 +157,7 @@ class _SearchState extends State<Search> {
       constraints: const BoxConstraints(minWidth: 96),
       child: Card(
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.box),
           onTap: () => Navigator.pop(context, p.stop),
           child: SizedBox(
             height: _suggestionHeight,
