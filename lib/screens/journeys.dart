@@ -4,6 +4,7 @@ import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 
@@ -176,43 +177,38 @@ class _JourneysState extends State<Journeys> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const RoutinePage())),
+          borderRadius: BorderRadius.circular(AppRadius.box),
+          onTap: () => Navigator.push(
+              context, MaterialPageRoute(builder: (_) => const RoutinePage())),
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.near_me_outlined, color: scheme.primary),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("Routine",
+                Row(
+                  children: [
+                    const Text("Routine",
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Text("New",
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 2),
-                      Text("Show the right journey based on where you are",
-                          style:
-                              Theme.of(context).listTileTheme.subtitleTextStyle),
-                    ],
-                  ),
+                              color: scheme.primary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12)),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text("New",
-                      style: TextStyle(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12)),
-                ),
+                const SizedBox(height: 2),
+                Text("Show the right journey based on your location",
+                    style: Theme.of(context).listTileTheme.subtitleTextStyle),
               ],
             ),
           ),
@@ -237,23 +233,16 @@ class _JourneysState extends State<Journeys> {
           padding: const EdgeInsets.only(right: 20),
           decoration: BoxDecoration(
             color: Colors.red.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.box),
           ),
           child: const Icon(Icons.delete_outline),
         ),
         child: Card(
           color: isActive
-              ? Color.alphaBlend(
-                  accent.withValues(alpha: 0.12), scheme.surfaceContainerHighest)
-              : null,
-          shape: isActive
-              ? RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: accent, width: 1.5),
-                )
+              ? AppColors.of(context).accentFill.withValues(alpha: 50 / 255)
               : null,
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.box),
             onTap: () => _edit(journey),
             child: Stack(
               children: [
@@ -268,16 +257,21 @@ class _JourneysState extends State<Journeys> {
                   ),
                 ),
                 Positioned(
-                  right: 8,
-                  bottom: 4,
+                  right: 16,
+                  bottom: 16,
                   child: isActive
-                      ? Padding(
-                          padding: const EdgeInsets.only(right: 6, bottom: 6),
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
                           child: Text("Active",
                               style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: accent)),
+                                  color: accent,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12)),
                         )
                       : TextButton(
                           onPressed: () => _setActive(journey),

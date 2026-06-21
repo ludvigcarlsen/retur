@@ -170,7 +170,7 @@ class _NameSheetState extends State<_NameSheet> {
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.box)),
             suffixIcon: IconButton(
               onPressed: _controller.clear,
               icon: const Icon(Icons.clear),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:retur/theme.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:retur/models/trip_settings.dart';
 import 'package:retur/models/journey.dart';
@@ -314,7 +315,7 @@ class SwapButton extends StatelessWidget {
           minimumSize: const WidgetStatePropertyAll(Size.zero),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.box),
             ),
           ),
           backgroundColor: WidgetStatePropertyAll(

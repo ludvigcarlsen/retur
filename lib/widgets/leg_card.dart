@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/theme.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:retur/utils/transportmodes.dart';
 
@@ -18,7 +19,7 @@ class LegCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7.0)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
       color: color,
       child: Padding(
         padding: EdgeInsets.all(padding),

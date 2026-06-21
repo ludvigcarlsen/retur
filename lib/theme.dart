@@ -18,6 +18,17 @@ const _danger = Color(0xFFE5484D); // destructive actions
 /// Minimum height for the app's row/horizontal cards (My places, etc.).
 const double kCardMinHeight = 64;
 
+/// Single source of truth for corner radii. Boxes (cards, buttons, inputs)
+/// share [box]; small chips/pills use [pill]; sheets use [sheet]. A fixed value
+/// can't read the same at every size, so small pills get their own token rather
+/// than the box radius (which would clamp them to a capsule). Change here to
+/// restyle corners app-wide.
+abstract final class AppRadius {
+  static const box = 10.0;
+  static const pill = 8.0;
+  static const sheet = 24.0;
+}
+
 /// Colors that don't map onto a standard [ColorScheme] role.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -87,7 +98,8 @@ ThemeData get appTheme => ThemeData(
               WidgetStatePropertyAll(_accentFill.withValues(alpha: 50 / 255)),
           foregroundColor: const WidgetStatePropertyAll(_accent),
           shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.box)),
           ),
         ),
       ),
@@ -101,12 +113,13 @@ ThemeData get appTheme => ThemeData(
       cardTheme: CardThemeData(
         margin: EdgeInsets.zero,
         color: _card,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.box)),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: _surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
         ),
       ),
       listTileTheme: ListTileThemeData(

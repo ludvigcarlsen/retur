@@ -13,7 +13,7 @@ class TripCardSkeleton extends StatelessWidget {
         height: height,
         width: width,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           color: barColor,
         ),
       );
@@ -23,7 +23,7 @@ class TripCardSkeleton extends StatelessWidget {
       height: 92,
       padding: const EdgeInsets.all(15.0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.box),
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
       ),
       child: Column(
