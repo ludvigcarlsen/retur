@@ -176,4 +176,81 @@ void main() {
     expect(trip['from']['id'], 'A');
     expect(trip['to']['id'], 'B');
   });
+
+  test('setHome reuses an existing place and homePlace resolves it', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    final placesBefore = (await JourneyStore.places()).length;
+
+    await JourneyStore.setHome(stop('A')); // same stop as journey origin
+    expect((await JourneyStore.places()).length, placesBefore); // no new place
+    expect((await JourneyStore.homePlace())?.stop.id, 'A');
+  });
+
+  test('setHome creates a place for an unused stop', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+
+    await JourneyStore.setHome(stop('C'));
+    expect((await JourneyStore.homePlace())?.stop.id, 'C');
+    expect((await JourneyStore.places()).any((p) => p.stop.id == 'C'), isTrue);
+  });
+
+  test('clearHome unsets home and removes the default label', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.setHome(stop('A'));
+    await JourneyStore.clearHome();
+    expect(await JourneyStore.homePlace(), isNull);
+    expect(await JourneyStore.homePlaceId(), isNull);
+    expect((await placeForStop('A')).label, isNull); // default "Home" cleared
+  });
+
+  test('suggestedHome picks the most common journey origin', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.createJourney(draft(stop('A'), stop('C')));
+    await JourneyStore.createJourney(draft(stop('D'), stop('B')));
+
+    expect((await JourneyStore.suggestedHome())?.stop.id, 'A');
+  });
+
+  test('setHome gives an unlabelled home the default label "Home"', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.setHome(stop('A'));
+    expect((await JourneyStore.homePlace())?.label, 'Home');
+  });
+
+  test('setHome keeps a custom label instead of the default', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.updatePlace((await placeForStop('A')).id, label: 'Casa');
+    await JourneyStore.setHome(stop('A'));
+    expect((await JourneyStore.homePlace())?.label, 'Casa');
+  });
+
+  test('renaming the home label keeps it linked as home (by id)', () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.setHome(stop('A'));
+    final homeId = (await JourneyStore.homePlace())!.id;
+
+    await JourneyStore.updatePlace(homeId, label: 'Casa'); // user renames
+    expect(await JourneyStore.homePlaceId(), homeId); // still linked
+    expect((await JourneyStore.homePlace())?.label, 'Casa');
+  });
+
+  test('changing home moves the default "Home" label to the new place',
+      () async {
+    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.setHome(stop('A'));
+    await JourneyStore.setHome(stop('B'));
+
+    expect((await placeForStop('A')).label, isNull); // default cleared
+    expect((await placeForStop('B')).label, 'Home');
+  });
+
+  test('home place survives journey pruning even when unlabelled', () async {
+    final j = await JourneyStore.createJourney(draft(stop('A'), stop('B')));
+    await JourneyStore.setHome(stop('C')); // not a journey endpoint
+    await JourneyStore.updatePlace(
+        (await placeForStop('C')).id, label: null); // user clears the label
+    await JourneyStore.delete(j); // triggers prune
+
+    expect((await JourneyStore.homePlace())?.stop.id, 'C'); // kept by id
+  });
 }

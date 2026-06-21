@@ -1,15 +1,14 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/models/journey.dart' show StopPlace;
+import 'package:retur/models/place.dart';
+import 'package:retur/screens/search.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine.dart';
+import 'package:retur/utils/routine_permissions.dart';
 
-/// Routine opt-in. One toggle, driven by the live OS permission state. The
-/// foreground grant turns it on; "Always" / "Allow all the time" is required to
-/// run while the app is closed — nudged, never forced. When only Settings can
-/// change the permission the toggle is disabled, rather than a live control
-/// that silently fails.
 class RoutinePage extends StatefulWidget {
   const RoutinePage({super.key});
 
@@ -18,19 +17,16 @@ class RoutinePage extends StatefulWidget {
 }
 
 class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
-  PermissionStatus _whenInUse = PermissionStatus.denied;
-  PermissionStatus _always = PermissionStatus.denied;
+  RoutinePermissionState _perm = RoutinePermissionState.initial;
   bool _enabled = false; // user intent, persisted (distinct from permission)
   bool _bgRequested = false;
   bool _wasAlwaysGranted = false;
   bool _busy = false;
+  Place? _home;
+  Place? _suggestedHome; // most common journey origin, when home isn't set
 
-  bool get _fgGranted => _whenInUse.isGranted || _always.isGranted;
-  bool get _fgBlocked =>
-      !_fgGranted &&
-      (_whenInUse.isPermanentlyDenied || _whenInUse.isRestricted);
-  bool get _isOn => _enabled && _fgGranted;
-  bool get _needsBackground => _isOn && !_always.isGranted;
+  bool get _isOn => _enabled && _perm.foregroundGranted;
+  bool get _needsBackground => _isOn && !_perm.alwaysGranted;
 
   @override
   void initState() {
@@ -51,21 +47,23 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   }
 
   Future<void> _refresh() async {
-    final whenInUse = await Permission.locationWhenInUse.status;
-    final always = await Permission.locationAlways.status;
+    final perm = await RoutinePermissions.read();
     final enabled = await JourneyStore.routineEnabled();
     final bgRequested = await JourneyStore.routineBackgroundRequested();
+    final home = await JourneyStore.homePlace();
+    final suggested = home == null ? await JourneyStore.suggestedHome() : null;
     // Background just became available while enabled → register geofences now.
-    if (enabled && always.isGranted && !_wasAlwaysGranted) {
+    if (enabled && perm.alwaysGranted && !_wasAlwaysGranted) {
       await Routine.sync();
     }
-    _wasAlwaysGranted = always.isGranted;
+    _wasAlwaysGranted = perm.alwaysGranted;
     if (!mounted) return;
     setState(() {
-      _whenInUse = whenInUse;
-      _always = always;
+      _perm = perm;
       _enabled = enabled;
       _bgRequested = bgRequested;
+      _home = home;
+      _suggestedHome = suggested;
     });
   }
 
@@ -87,8 +85,8 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
           await Routine.disable();
           return;
         }
-        final fg = await Permission.locationWhenInUse.request();
-        if (!fg.isGranted) return;
+        final perm = await RoutinePermissions.requestForeground();
+        if (!perm.foregroundGranted) return;
         await JourneyStore.setRoutineEnabled(true);
         await Routine.sync();
       });
@@ -97,10 +95,20 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   // no-ops, so record that it was offered and route to Settings from then on.
   Future<void> _requestBackground() => _run(() async {
         await JourneyStore.setRoutineBackgroundRequested(true);
-        await Permission.locationAlways.request();
+        await RoutinePermissions.requestBackground();
       });
 
-  Future<void> _openSettings() => _run(() async => openAppSettings());
+  Future<void> _openSettings() => _run(RoutinePermissions.openSettings);
+
+  Future<void> _pickHome() async {
+    final stop = await Navigator.push<StopPlace>(
+        context, MaterialPageRoute(builder: (_) => const Search()));
+    if (stop == null || !mounted) return;
+    await _run(() => JourneyStore.setHome(stop));
+  }
+
+  Future<void> _useSuggested(Place p) =>
+      _run(() => JourneyStore.setHomePlaceId(p.id));
 
   @override
   Widget build(BuildContext context) {
@@ -113,24 +121,18 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           const Text(
-            "Routine shows the journey for wherever you are and flips its "
-            "direction automatically as you move between your places.",
+            "When you're away from home, your widget automatically shows the "
+            "fastest way back.",
             style: TextStyle(height: 1.4),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            "It needs background location (“Always” / “Allow all "
-            "the time”) so the widget stays right even when Retur is "
-            "closed. Retur only uses it on your phone to match you to your "
-            "journeys.",
-            style: TextStyle(height: 1.4),
-          ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
+          _homeCard(),
+          const SizedBox(height: 12),
           Card(
             child: SwitchListTile(
               title: const Text("Enable Routine"),
               value: _isOn,
-              onChanged: (_busy || _fgBlocked) ? null : _toggle,
+              onChanged: (_busy || _perm.foregroundBlocked) ? null : _toggle,
             ),
           ),
           ..._note(),
@@ -139,8 +141,69 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     );
   }
 
+  Widget _houseIcon() => SizedBox(
+        width: 22,
+        height: 22,
+        child: SvgPicture.asset('assets/house.svg', fit: BoxFit.contain),
+      );
+
+  Widget _homeCard() {
+    final home = _home;
+    if (home != null) {
+      return Card(
+        child: ListTile(
+          leading: _houseIcon(),
+          title: const Text("Home"),
+          subtitle: Text(home.stop.name),
+          trailing: TextButton(
+            onPressed: _busy ? null : _pickHome,
+            child: const Text("Change"),
+          ),
+        ),
+      );
+    }
+    final suggested = _suggestedHome;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _houseIcon(),
+                const SizedBox(width: 12),
+                const Expanded(
+                    child: Text("Set your home",
+                        style: TextStyle(fontWeight: FontWeight.bold))),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text("Routine shows the way back here whenever you're out.",
+                style: TextStyle(height: 1.4)),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                children: [
+                  if (suggested != null)
+                    TextButton(
+                      onPressed: _busy ? null : () => _useSuggested(suggested),
+                      child: Text("Use ${suggested.stop.name}"),
+                    ),
+                  TextButton(
+                      onPressed: _busy ? null : _pickHome,
+                      child: const Text("Choose")),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<Widget> _note() {
-    if (_fgBlocked) {
+    if (_perm.foregroundBlocked) {
       return [
         _card(
           icon: Icons.location_off,
