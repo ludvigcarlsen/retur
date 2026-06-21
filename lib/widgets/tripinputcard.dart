@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/theme.dart';
 
 class TripInputCard extends StatelessWidget {
   final VoidCallback onFromTap;
@@ -57,7 +58,7 @@ class _LocationCardState extends State<LocationCard> {
       child: Card(
         margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(37, 15, 15, 15),
+          padding: const EdgeInsets.fromLTRB(37, kCardPadding, kCardPadding, kCardPadding),
           child: Row(
             children: [
               Expanded(

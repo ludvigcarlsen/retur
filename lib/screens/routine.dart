@@ -4,6 +4,7 @@ import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/routine_onboarding.dart';
 import 'package:retur/screens/search.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/routine_illustration.dart';
@@ -113,6 +114,9 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
       children: [
         Card(
           child: ListTile(
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: kCardPadding),
+            titleAlignment: ListTileTitleAlignment.center,
             leading: SizedBox(
               width: 22,
               height: 22,

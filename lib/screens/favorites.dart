@@ -103,20 +103,42 @@ class _FavoritesPageState extends State<FavoritesPage> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
-        child: ListTile(
+        child: InkWell(
           onTap: orphaned ? null : () => _rename(p),
-          contentPadding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
-          minTileHeight: kCardMinHeight,
-          minLeadingWidth: 0,
-          horizontalTitleGap: 10,
-          leading: dim(LocationGlyph(
-              id: p.stop.id, category: p.stop.category, showTransport: false)),
-          title: dim(Text(p.displayName)),
-          subtitle: p.label != null ? dim(Text(p.stop.name)) : null,
-          trailing: orphaned
-              ? _iconButton(Icons.delete_outline, () => _delete(p),
-                  destructive: true)
-              : _iconButton(Icons.edit, () => _rename(p)),
+          borderRadius: BorderRadius.circular(AppRadius.box),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: kCardMinHeight),
+            padding: const EdgeInsets.symmetric(horizontal: kCardPadding),
+            child: Row(
+              children: [
+                dim(LocationGlyph(
+                    id: p.stop.id,
+                    category: p.stop.category,
+                    showTransport: false)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      dim(Text(p.displayName,
+                          style: Theme.of(context).textTheme.bodyLarge)),
+                      if (p.label != null)
+                        dim(Text(p.stop.name,
+                            style: Theme.of(context)
+                                .listTileTheme
+                                .subtitleTextStyle)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                orphaned
+                    ? _iconButton(Icons.delete_outline, () => _delete(p),
+                        destructive: true)
+                    : _iconButton(Icons.edit, () => _rename(p)),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -170,7 +192,8 @@ class _NameSheetState extends State<_NameSheet> {
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
           decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.box)),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.box)),
             suffixIcon: IconButton(
               onPressed: _controller.clear,
               icon: const Icon(Icons.clear),

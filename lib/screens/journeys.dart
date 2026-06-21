@@ -181,7 +181,7 @@ class _JourneysState extends State<Journeys> {
           onTap: () => Navigator.push(
               context, MaterialPageRoute(builder: (_) => const RoutinePage())),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(kCardPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -247,7 +247,7 @@ class _JourneysState extends State<Journeys> {
             child: Stack(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(kCardPadding),
                   child: Row(
                     children: [
                       _stopsRail(),
@@ -257,8 +257,8 @@ class _JourneysState extends State<Journeys> {
                   ),
                 ),
                 Positioned(
-                  right: 16,
-                  bottom: 16,
+                  right: kCardPadding,
+                  bottom: kCardPadding,
                   child: isActive
                       ? Container(
                           padding: const EdgeInsets.symmetric(
