@@ -63,7 +63,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
     setState(() {
       _labels = {
         for (final p in places)
-          if (p.label != null && p.stop.id != null) p.stop.id!: p.label!
+          if (p.label != null) p.stop.id: p.label!
       };
     });
   }
