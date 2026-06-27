@@ -88,7 +88,7 @@ struct TripWidgetProvider: TimelineProvider {
                 }
 
                 // Header names (resolve before stripping, which removes the leg the rule inspects)
-                let fromName = originDisplayName(firstPattern: trip.tripPatterns[0], label: flutterData!.from.name, includeFirstWalk: flutterData!.settings.includeFirstWalk)
+                let fromName = originDisplayName(firstPattern: trip.tripPatterns[0], label: flutterData!.from.name, includeFirstWalk: flutterData!.settings.includeFirstWalk, isWayHome: (flutterData!.from.id ?? "").isEmpty)
                 let toName = flutterData!.to.name
 
                 // Remove first foot leg if requested
