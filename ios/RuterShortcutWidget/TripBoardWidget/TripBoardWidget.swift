@@ -57,11 +57,12 @@ struct TripBoardWidgetProvider: TimelineProvider {
     }
     
     func getTimeline(in context: Context, completion: @escaping (Timeline<TripBoardWidgetEntry>) -> ()) {
-        let sharedDefaults = UserDefaults.init(suiteName: "group.returwidget")
-        let flutterData: FlutterData? = try? JSONDecoder().decode(FlutterData.self, from: (sharedDefaults?
-            .string(forKey: "trip")?.data(using: .utf8)) ?? Data())
+        loadWidgetTrip { flutterData in self.buildTimeline(flutterData, completion) }
+    }
+
+    private func buildTimeline(_ flutterData: FlutterData?, _ completion: @escaping (Timeline<TripBoardWidgetEntry>) -> ()) {
         let now = Date()
-        
+
         // No trip saved in memory
         if (flutterData == nil) {
             let data = TripBoardWidgetData(trips: [], from: "", to: "", lastUpdated: now)
