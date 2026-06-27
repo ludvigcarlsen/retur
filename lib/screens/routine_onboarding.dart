@@ -7,7 +7,6 @@ import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/utils/journey_store.dart';
-import 'package:retur/utils/routine.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -86,7 +85,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     if (_finalizing) return;
     _finalizing = true;
     await JourneyStore.setRoutineEnabled(true);
-    await Routine.sync();
     if (mounted) Navigator.pop(context, true);
   }
 

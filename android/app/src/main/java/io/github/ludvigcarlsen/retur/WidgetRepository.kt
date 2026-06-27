@@ -41,8 +41,13 @@ object WidgetRepository {
     suspend fun getDepartures(context: Context, maxAgeMillis: Long = DEFAULT_MAX_AGE_MS): WidgetState {
         var config = TripData.fromSharedPreferences(HomeWidgetPlugin.getData(context))
             ?: return WidgetState.NoData
-        // Widget-only direction swap (never written back to the app's saved trip).
-        if (cachePrefs(context).getBoolean(SWAP_KEY, false)) {
+        // Routine resolves the trip from the current location; when it's off or
+        // can't resolve, fall back to the manual trip (with its widget-only swap,
+        // which is never written back to the app's saved trip).
+        val resolved = RoutineResolver.resolve(context)
+        if (resolved != null) {
+            config = resolved
+        } else if (cachePrefs(context).getBoolean(SWAP_KEY, false)) {
             config = config.copy(from = config.to, to = config.from)
         }
 
