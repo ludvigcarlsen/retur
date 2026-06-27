@@ -1,20 +1,22 @@
 //
 //  RoutineResolver.swift
-//  RuterShortcutWidget
+//  Runner
 //
-//  Routine v2: the widget resolves which trip to show from the device's current
-//  location + the saved journeys, instead of the app pushing it. See the Flutter
-//  side (JourneyStore) for the data shapes; this mirrors its resolve logic.
+//  Routine v2: the APP resolves which trip the widget shows from the device's
+//  current location (via significant-location-change in AppDelegate), and writes
+//  it to the shared `trip` key. The widget stays dumb (reads `trip`), so its
+//  departure refresh is unaffected. Mirrors the Flutter-side data shapes.
 //
 
 import Foundation
 import CoreLocation
+import WidgetKit
 
 private let appGroup = "group.returwidget"
 private let routineRadiusMeters = 300.0
 
-// Stored Flutter shapes (subset we need). Unknown JSON keys (e.g. `category`) are
-// ignored by Codable, so `StopPlace` is reused as-is for a place's stop.
+// Stored Flutter shapes (subset). Unknown JSON keys (e.g. `category`) are ignored
+// by Codable, so `StopPlace` is reused as-is for a place's stop.
 private struct StoredPlace: Codable {
     let id: String
     let label: String?
@@ -30,30 +32,17 @@ private struct StoredJourney: Codable {
     let settings: TripSettings
 }
 
-/// The trip the widget should render. With Routine on, resolved from the current
-/// location; otherwise the manually-activated trip. Async because location is.
-func loadWidgetTrip(completion: @escaping (FlutterData?) -> Void) {
+/// Resolve the trip for [coord] and push it to the widget. Called from the
+/// significant-location-change handler. No-op (leaves the manual trip) when
+/// Routine is off or there's nothing to show.
+func applyRoutine(_ coord: CLLocationCoordinate2D) {
     let defaults = UserDefaults(suiteName: appGroup)
-    let stored = decodeTrip(defaults)
-
-    if !(defaults?.bool(forKey: "routineEnabled") ?? false) {
-        completion(stored)
-        return
-    }
-
-    WidgetLocation.shared.fetch { location in
-        guard let coord = location?.coordinate,
-              let resolved = resolveRoutine(coord, defaults) else {
-            completion(stored) // no fix / nothing to show → fall back to manual
-            return
-        }
-        completion(resolved)
-    }
-}
-
-private func decodeTrip(_ defaults: UserDefaults?) -> FlutterData? {
-    guard let s = defaults?.string(forKey: "trip"), let d = s.data(using: .utf8) else { return nil }
-    return try? JSONDecoder().decode(FlutterData.self, from: d)
+    guard defaults?.bool(forKey: "routineEnabled") ?? false else { return }
+    guard let resolved = resolveRoutine(coord, defaults),
+          let data = try? JSONEncoder().encode(resolved),
+          let json = String(data: data, encoding: .utf8) else { return }
+    defaults?.set(json, forKey: "trip")
+    WidgetCenter.shared.reloadAllTimelines()
 }
 
 private func decodeArray<T: Decodable>(_ defaults: UserDefaults?, _ key: String) -> [T] {
@@ -78,10 +67,9 @@ private func resolveRoutine(_ coord: CLLocationCoordinate2D, _ defaults: UserDef
         return FlutterData(from: stop(from), to: stop(to), filter: journey.filter, settings: journey.settings)
     }
 
-    // Away → way home. Suppress the degenerate home→home (home not a journey
-    // endpoint) by leaving the widget as-is.
+    // Away → way home. (If Entur returns no trip — e.g. too close to walk — the
+    // widget shows its no-trips state; the manual trip is untouched.)
     guard let homeId = defaults?.string(forKey: "homePlaceId"), let home = byId[homeId] else { return nil }
-    if distance(coord, home.stop) <= routineRadiusMeters { return nil }
     let origin = StopPlace(id: "", name: "Current location", latitude: coord.latitude, longitude: coord.longitude)
     let defaultFilter = Filter(not: ExcludeModes(transportModes: []), walkSpeed: 4.8)
     return FlutterData(from: origin, to: stop(home), filter: defaultFilter, settings: TripSettings(includeFirstWalk: true))
@@ -113,48 +101,4 @@ private func stop(_ p: StoredPlace) -> StopPlace {
 private func distance(_ coord: CLLocationCoordinate2D, _ stop: StopPlace) -> Double {
     CLLocation(latitude: coord.latitude, longitude: coord.longitude)
         .distance(from: CLLocation(latitude: stop.latitude, longitude: stop.longitude))
-}
-
-/// One-shot location for the widget. Retained as a singleton so the manager
-/// outlives the `getTimeline` call (delegate callbacks won't fire otherwise).
-final class WidgetLocation: NSObject, CLLocationManagerDelegate {
-    static let shared = WidgetLocation()
-    private let manager = CLLocationManager()
-    private var completion: ((CLLocation?) -> Void)?
-
-    func fetch(_ completion: @escaping (CLLocation?) -> Void) {
-        guard manager.isAuthorizedForWidgetUpdates else {
-            completion(nil)
-            return
-        }
-        // Prefer the system-maintained cached fix — synchronous, so getTimeline
-        // never blocks. A slow/absent requestLocation callback here would hang
-        // the provider and make iOS throttle the widget's refresh budget.
-        if let cached = manager.location {
-            completion(cached)
-            return
-        }
-        self.completion = completion
-        manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        manager.requestLocation()
-        // Hard cap: a missing callback must never hang the timeline.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            self?.finish(self?.manager.location)
-        }
-    }
-
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        finish(locations.last)
-    }
-
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        finish(nil)
-    }
-
-    private func finish(_ location: CLLocation?) {
-        let c = completion
-        completion = nil
-        c?(location)
-    }
 }
