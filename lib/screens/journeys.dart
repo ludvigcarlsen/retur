@@ -21,6 +21,9 @@ class _JourneysState extends State<Journeys> {
   List<Journey> _journeys = [];
   Map<String, Place> _places = {};
   String? _activeId;
+  bool _routineEnabled = false;
+  bool _routinePromoDismissed = false;
+  Place? _home;
   bool _loading = true;
 
   @override
@@ -40,10 +43,16 @@ class _JourneysState extends State<Journeys> {
     var journeys = <Journey>[];
     var places = <String, Place>{};
     String? active;
+    var routineEnabled = false;
+    var promoDismissed = false;
+    Place? home;
     try {
       journeys = await JourneyStore.load();
       places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
+      routineEnabled = await JourneyStore.routineEnabled();
+      promoDismissed = await JourneyStore.routinePromoDismissed();
+      home = await JourneyStore.homePlace();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
     }
@@ -52,6 +61,9 @@ class _JourneysState extends State<Journeys> {
       _journeys = journeys;
       _places = places;
       _activeId = active;
+      _routineEnabled = routineEnabled;
+      _routinePromoDismissed = promoDismissed;
+      _home = home;
       _loading = false;
     });
   }
@@ -171,44 +183,104 @@ class _JourneysState extends State<Journeys> {
     );
   }
 
+  Widget _pill(String text, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Text(text,
+            style: TextStyle(
+                color: color, fontWeight: FontWeight.bold, fontSize: 12)),
+      );
+
+  Future<void> _dismissRoutinePromo() async {
+    await JourneyStore.setRoutinePromoDismissed(true);
+    await _load();
+  }
+
   Widget _routineCard() {
     final scheme = Theme.of(context).colorScheme;
+    // Active card stays; the not-set-up promo can be dismissed (then Routine
+    // lives in Settings).
+    if (!_routineEnabled && _routinePromoDismissed) {
+      return const SizedBox.shrink();
+    }
+    final active = _routineEnabled;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.box),
-          onTap: () => Navigator.push(
-              context, MaterialPageRoute(builder: (_) => const RoutinePage())),
+          onTap: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const RoutinePage()))
+              .then((_) => _load()),
           child: Padding(
             padding: const EdgeInsets.all(kCardPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    const Text("Routine",
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: scheme.primary.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Text("Routine",
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.bold)),
+                          const SizedBox(width: 8),
+                          active
+                              ? _pill("On", scheme.primary)
+                              : _pill("New", scheme.primary),
+                          if (!active) ...[
+                            const Spacer(),
+                            GestureDetector(
+                              onTap: _dismissRoutinePromo,
+                              behavior: HitTestBehavior.opaque,
+                              child: Icon(Icons.close,
+                                  size: 16,
+                                  color:
+                                      scheme.onSurface.withValues(alpha: 0.4)),
+                            ),
+                          ],
+                        ],
                       ),
-                      child: Text("New",
-                          style: TextStyle(
-                              color: scheme.primary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12)),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      if (active)
+                        Row(
+                          children: [
+                            SvgPicture.asset('assets/house.svg', width: 10),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(_home?.stop.name ?? "",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .listTileTheme
+                                      .subtitleTextStyle),
+                            ),
+                          ],
+                        )
+                      else
+                        Text("Show the right journey based on your location",
+                            style: Theme.of(context)
+                                .listTileTheme
+                                .subtitleTextStyle),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 2),
-                Text("Show the right journey based on your location",
-                    style: Theme.of(context).listTileTheme.subtitleTextStyle),
+                if (active) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.chevron_right,
+                        size: 18, color: scheme.primary),
+                  ),
+                ],
               ],
             ),
           ),
