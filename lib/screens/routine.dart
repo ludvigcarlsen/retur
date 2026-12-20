@@ -6,7 +6,6 @@ import 'package:retur/screens/routine_onboarding.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
-import 'package:retur/utils/routine_permissions.dart';
 
 class RoutinePage extends StatefulWidget {
   const RoutinePage({super.key});
@@ -16,12 +15,16 @@ class RoutinePage extends StatefulWidget {
 }
 
 class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
-  RoutinePermissionState _perm = RoutinePermissionState.initial;
   Place? _home;
+  bool _enabled = false;
   bool _busy = false;
   bool _loading = true;
 
-  bool get _isSetUp => _perm.alwaysGranted && _home != null;
+  // Routine is "set up" once the user finished onboarding (enabled + a home),
+  // NOT based on the live permission — iOS grants Always provisionally and
+  // confirms it later, so gating on alwaysGranted would bounce a configured user
+  // back to the first-run promo. Permission gaps are surfaced inside management.
+  bool get _isSetUp => _enabled && _home != null;
 
   @override
   void initState() {
@@ -42,12 +45,12 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   }
 
   Future<void> _refresh() async {
-    final perm = await RoutinePermissions.read();
     final home = await JourneyStore.homePlace();
+    final enabled = await JourneyStore.routineEnabled();
     if (!mounted) return;
     setState(() {
-      _perm = perm;
       _home = home;
+      _enabled = enabled;
       _loading = false;
     });
   }

@@ -18,7 +18,6 @@ class JourneyStore {
   static const _placesKey = 'places';
   static const _activeKey = 'activeId';
   static const _routineKey = 'routineEnabled';
-  static const _routineBgKey = 'routineBackgroundRequested';
   static const _routinePromoKey = 'routinePromoDismissed';
   static const _homeKey = 'homePlaceId';
   static const _defaultKey = 'defaultId';
@@ -350,15 +349,6 @@ class JourneyStore {
 
   static Future<void> setRoutineEnabled(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routineKey, value);
-
-  // True once the Always / "Allow all the time" prompt has been offered. It's a
-  // one-shot on both platforms (silently no-ops after the first answer), so we
-  // persist this and route to Settings afterwards instead of a dead button.
-  static Future<bool> routineBackgroundRequested() async =>
-      (await HomeWidget.getWidgetData<bool>(_routineBgKey)) ?? false;
-
-  static Future<void> setRoutineBackgroundRequested(bool value) =>
-      HomeWidget.saveWidgetData<bool>(_routineBgKey, value);
 
   // Whether the user dismissed the "Routine" promo card on the Journeys page.
   // Only the not-yet-set-up promo is dismissable; once active the card stays.

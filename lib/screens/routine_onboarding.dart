@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,9 +10,15 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// The Routine setup flow. The current step is DERIVED from live state on every
 /// refresh (never stored), so it resumes wherever the user left off, self-heals
-/// if permissions change in Settings, and cancelling just pops. Pops `true` once
-/// Always is granted and a home is set (Routine active).
-enum _Step { foreground, foregroundBlocked, always, alwaysBlocked, home }
+/// if permissions change in Settings, and cancelling just pops. Once a home is
+/// set and location is granted, a done step confirms it; its button pops `true`.
+///
+/// Background (Always) is NOT a separate step: granting When-In-Use plus firing
+/// the Always request yields iOS "provisional Always", and iOS surfaces its own
+/// "Change to Always Allow" prompt later, when the widget first uses location in
+/// the background. Forcing it here (and dead-ending to Settings) fights that
+/// model, so we request it inline and let iOS own the upgrade.
+enum _Step { home, foreground, foregroundBlocked, done }
 
 class RoutineOnboarding extends StatefulWidget {
   const RoutineOnboarding({super.key});
@@ -26,11 +30,10 @@ class RoutineOnboarding extends StatefulWidget {
 class _RoutineOnboardingState extends State<RoutineOnboarding>
     with WidgetsBindingObserver {
   RoutinePermissionState _perm = RoutinePermissionState.initial;
-  bool _bgRequested = false;
   bool _homeSet = false;
   Place? _suggestedHome;
   bool _busy = false;
-  bool _finalizing = false;
+  bool _enabled = false;
 
   @override
   void initState() {
@@ -52,40 +55,35 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
 
   // Home first: by the time we ask for location, the user has set their home,
   // so the permission prompt is self-explanatory ("show the way back to here").
-  // null = nothing left to do → finalize and pop.
-  _Step? get _step {
+  _Step get _step {
     if (!_homeSet) return _Step.home;
     if (!_perm.foregroundGranted) {
       return _perm.foregroundBlocked
           ? _Step.foregroundBlocked
           : _Step.foreground;
     }
-    if (!_perm.alwaysGranted) {
-      return _bgRequested ? _Step.alwaysBlocked : _Step.always;
-    }
-    return null;
+    // When-In-Use granted. The location action also fired the Always request, so
+    // iOS now has provisional Always and will prompt to confirm it later — setup
+    // is complete.
+    return _Step.done;
   }
 
   Future<void> _refresh() async {
     final perm = await RoutinePermissions.read();
-    final bgRequested = await JourneyStore.routineBackgroundRequested();
     final home = await JourneyStore.homePlaceId();
     final suggested = home == null ? await JourneyStore.suggestedHome() : null;
     if (!mounted) return;
     setState(() {
       _perm = perm;
-      _bgRequested = bgRequested;
       _homeSet = home != null;
       _suggestedHome = suggested;
     });
-    if (_step == null) await _finish();
-  }
-
-  Future<void> _finish() async {
-    if (_finalizing) return;
-    _finalizing = true;
-    await JourneyStore.setRoutineEnabled(true);
-    if (mounted) Navigator.pop(context, true);
+    // Persist on reaching done so the state is correct even if the user quits on
+    // the success screen; the Done button is what pops.
+    if (_step == _Step.done && !_enabled) {
+      _enabled = true;
+      await JourneyStore.setRoutineEnabled(true);
+    }
   }
 
   Future<void> _run(Future<void> Function() action) async {
@@ -101,11 +99,11 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     }
   }
 
-  Future<void> _requestForeground() =>
-      _run(() => RoutinePermissions.requestForeground());
-
-  Future<void> _requestAlways() => _run(() async {
-        await JourneyStore.setRoutineBackgroundRequested(true);
+  // Request When-In-Use, then immediately Always. iOS grants provisional Always
+  // off the When-In-Use approval and defers its own "Always" confirmation prompt
+  // to later background use, so this is one prompt now, not two.
+  Future<void> _requestLocation() => _run(() async {
+        await RoutinePermissions.requestForeground();
         await RoutinePermissions.requestBackground();
       });
 
@@ -149,14 +147,14 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     );
   }
 
-  static const _totalSteps = 3;
+  static const _totalSteps = 2;
 
   // Fixed top offset for each step's content, so the icon/title stay anchored as
   // you move between pages instead of re-centering to each page's height.
-  static const _contentTop = 56.0;
+  static const _contentTop = 48.0;
 
-  // Home → Location → Background. The "blocked" variants are the same logical
-  // step (stuck), so they share an index.
+  // Home → Location. The "blocked" variant is the same logical step (stuck), so
+  // it shares an index.
   int get _stepIndex {
     switch (_step) {
       case _Step.home:
@@ -164,35 +162,76 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       case _Step.foreground:
       case _Step.foregroundBlocked:
         return 1;
-      case _Step.always:
-      case _Step.alwaysBlocked:
-        return 2;
-      case null:
+      case _Step.done:
         return _totalSteps;
     }
   }
 
+  // The progress indicator as a little transit line: each step is a stop you
+  // pass, the line fills behind you, and the route ends at the destination pin
+  // (reached on the done step) — echoing the app's dot→line→pin journey motif.
   Widget _stepIndicator() {
     final scheme = Theme.of(context).colorScheme;
+    final idx = _stepIndex;
+    final done = idx >= _totalSteps;
+    final dur = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
+    final faint = scheme.onSurface.withValues(alpha: 0.2);
+
+    Widget segment(bool filled) => Expanded(
+          child: AnimatedContainer(
+            duration: dur,
+            height: 2,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            color: filled ? scheme.primary : faint,
+          ),
+        );
+
+    Widget stop(int i) {
+      final passed = i < idx;
+      final current = i == idx && !done;
+      final dot = AnimatedContainer(
+        duration: dur,
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: (passed || current) ? scheme.primary : Colors.transparent,
+          border: (passed || current)
+              ? null
+              : Border.all(color: faint, width: 2),
+        ),
+      );
+      if (!current) return dot;
+      // "You are here" halo on the current stop.
+      return Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: scheme.primary.withValues(alpha: 0.2),
+        ),
+        child: dot,
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 4),
+      padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
       child: Row(
         children: [
-          for (var i = 0; i < _totalSteps; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                height: 4,
-                decoration: BoxDecoration(
-                  color: i <= _stepIndex
-                      ? scheme.primary
-                      : scheme.onSurface.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+          stop(0),
+          segment(idx > 0),
+          stop(1),
+          segment(idx > 1),
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: SvgPicture.asset(
+              'assets/pin.svg',
+              colorFilter: ColorFilter.mode(
+                  done ? scheme.primary : faint, BlendMode.srcIn),
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -202,58 +241,33 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     switch (_step) {
       case _Step.foreground:
         return _actionStep(
-          key: 'fg',
+          key: 'loc',
           icon: _stepSvg('assets/pin.svg'),
-          title: "Location",
-          body: "Routine uses your location to know when you've left home, so "
-              "your widget can show the way back.",
+          title: "Share your location",
+          body:
+              "Routine shows the right journey as you move and keeps your widget up to date.",
           action: "Enable location",
-          onAction: _requestForeground,
-          footer: _privacyLink(),
-        );
-      case _Step.always:
-        final allow = Platform.isIOS ? "Always" : "Allow all the time";
-        return _actionStep(
-          key: 'always',
-          icon: _stepSvg('assets/pin.svg'),
-          title: "Background location",
-          body: "To keep showing the way home while Retur is closed, your "
-              "widget needs location set to “$allow”.",
-          action: "Enable background location",
-          onAction: _requestAlways,
+          onAction: _requestLocation,
           footer: _privacyLink(),
         );
       case _Step.foregroundBlocked:
         return _actionStep(
-          key: 'fgblocked',
+          key: 'locblocked',
           icon: _stepIcon(Icons.location_off),
           title: "Location is off",
-          body: "Routine needs your location to know when you've left home. "
-              "Turn it on for Retur in Settings, then come back.",
-          action: "Open Settings",
-          onAction: _openSettings,
-          footer: _privacyLink(),
-        );
-      case _Step.alwaysBlocked:
-        final allow = Platform.isIOS ? "Always" : "Allow all the time";
-        return _actionStep(
-          key: 'alwaysblocked',
-          icon: _stepSvg('assets/pin.svg'),
-          title: "Enable background location",
-          body: "To keep showing the way home while Retur is closed, your "
-              "widget needs location set to “$allow”.",
+          body: "Turn on location for Retur in Settings, then come back.",
           action: "Open Settings",
           onAction: _openSettings,
           footer: _privacyLink(),
         );
       case _Step.home:
         return _homeStep();
-      case null:
-        return const Center(child: CircularProgressIndicator());
+      case _Step.done:
+        return _doneStep();
     }
   }
 
-  // 56px theme-blue step illustration, from a Material icon or an SVG asset.
+  // 56px theme-blue step glyph, from a Material icon or an SVG asset.
   Widget _stepIcon(IconData icon) =>
       Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary);
 
@@ -265,6 +279,37 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
             colorFilter: ColorFilter.mode(
                 Theme.of(context).colorScheme.primary, BlendMode.srcIn)),
       );
+
+  // Centered header: the glyph anchors the eye, title and body stacked below it.
+  // Wrapped in Center because _stepScaffold's column stretches its children.
+  Widget _stepHeader(Widget icon, String title, String body) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          icon,
+          const SizedBox(height: 24),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2)),
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 300),
+            child: Text(body,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 15,
+                    height: 1.45,
+                    color: scheme.onSurface.withValues(alpha: 0.60))),
+          ),
+        ],
+      ),
+    );
+  }
 
   // Fixed-top content with a bottom-anchored action, that scrolls instead of
   // clipping when it doesn't fit (short screens, landscape, large text).
@@ -288,7 +333,9 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     );
   }
 
-  // Single-action step layout.
+  // Single-action step layout. Both location grants are required, so there's no
+  // per-step skip; the AppBar back arrow abandons setup and the derived step
+  // resumes where it left off next time.
   Widget _actionStep({
     required String key,
     required Widget icon,
@@ -300,40 +347,38 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
   }) {
     return _stepScaffold(key, [
       const SizedBox(height: _contentTop),
-      icon,
-      const SizedBox(height: 24),
-      Text(title,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      Text(body,
-          textAlign: TextAlign.center, style: const TextStyle(height: 1.4)),
+      _stepHeader(icon, title, body),
+      const Spacer(),
+      ElevatedButton(
+        style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: _busy ? null : onAction,
+        child: Text(action, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ),
       if (footer != null) ...[
         const SizedBox(height: 16),
         footer,
       ],
-      const Spacer(),
-      ElevatedButton(
-        onPressed: _busy ? null : onAction,
-        child: Text(action),
-      ),
+      const SizedBox(height: 8),
     ]);
   }
 
   Widget _privacyLink() {
     final color = Theme.of(context).colorScheme.primary;
-    return InkWell(
-      onTap: () => launchUrl(
-          Uri.parse('https://ludvigcarlsen.github.io/retur/'),
-          mode: LaunchMode.externalApplication),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text("Privacy policy",
-              style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-          const SizedBox(width: 4),
-          Icon(Icons.open_in_new, size: 14, color: color),
-        ],
+    return Center(
+      child: InkWell(
+        onTap: () => launchUrl(
+            Uri.parse('https://ludvigcarlsen.github.io/retur/'),
+            mode: LaunchMode.externalApplication),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("Privacy policy",
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w600, fontSize: 13)),
+            const SizedBox(width: 4),
+            Icon(Icons.open_in_new, size: 14, color: color),
+          ],
+        ),
       ),
     );
   }
@@ -342,30 +387,48 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     final suggested = _suggestedHome;
     return _stepScaffold('home', [
       const SizedBox(height: _contentTop),
-      _stepSvg('assets/house.svg'),
-      const SizedBox(height: 24),
-      const Text("Set your home",
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      const Text("Routine shows the way back here whenever you're out.",
-          textAlign: TextAlign.center, style: TextStyle(height: 1.4)),
+      _stepHeader(_stepSvg('assets/house.svg'), "Set your home",
+          "Routine shows the way back here when you're out."),
       const Spacer(),
       if (suggested != null) ...[
         ElevatedButton(
+          style:
+              ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           onPressed: _busy ? null : () => _useSuggested(suggested),
-          child: Text("Use ${suggested.stop.name}"),
+          child: Text("Use ${suggested.stop.name}",
+              style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 8),
         TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
           onPressed: _busy ? null : _pickHome,
           child: const Text("Choose another place"),
         ),
       ] else
         ElevatedButton(
+          style:
+              ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           onPressed: _busy ? null : _pickHome,
-          child: const Text("Choose your home"),
+          child: const Text("Choose your home",
+              style: TextStyle(fontWeight: FontWeight.w600)),
         ),
+      const SizedBox(height: 8),
+    ]);
+  }
+
+  Widget _doneStep() {
+    return _stepScaffold('done', [
+      const SizedBox(height: _contentTop),
+      _stepHeader(_stepIcon(Icons.check_circle), "You're all set",
+          "Your widget now updates as you move."),
+      const Spacer(),
+      ElevatedButton(
+        style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        onPressed: () => Navigator.pop(context, true),
+        child: const Text("Done",
+            style: TextStyle(fontWeight: FontWeight.w600)),
+      ),
+      const SizedBox(height: 8),
     ]);
   }
 }
