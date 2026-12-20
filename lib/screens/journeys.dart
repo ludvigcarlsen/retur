@@ -199,6 +199,20 @@ class _JourneysState extends State<Journeys> {
     await _load();
   }
 
+  Widget _newBadge(ColorScheme scheme) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Text("NEW",
+            style: TextStyle(
+                color: scheme.onPrimary,
+                fontWeight: FontWeight.bold,
+                fontSize: 10,
+                letterSpacing: 0.5)),
+      );
+
   Widget _routineCard() {
     final scheme = Theme.of(context).colorScheme;
     // Active card stays; the not-set-up promo can be dismissed (then Routine
@@ -218,54 +232,52 @@ class _JourneysState extends State<Journeys> {
           onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const RoutinePage()))
               .then((_) => _load()),
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(kCardPadding),
-                child: Row(
-                  children: [
-                    SvgPicture.asset('assets/house.svg', width: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
+          child: Padding(
+            padding: const EdgeInsets.all(kCardPadding),
+            child: Row(
+              children: [
+                SvgPicture.asset('assets/house.svg', width: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
                         children: [
                           const Text("Routine",
                               style: TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 2),
-                          Text(subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .listTileTheme
-                                  .subtitleTextStyle),
+                          if (!active) ...[
+                            const SizedBox(width: 8),
+                            _newBadge(scheme),
+                          ],
                         ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context)
+                              .listTileTheme
+                              .subtitleTextStyle),
+                    ],
+                  ),
                 ),
-              ),
-              // Status pill in the same corner + style as the journey "Active" pill.
-              Positioned(
-                right: kCardPadding,
-                bottom: kCardPadding,
-                child: _pill(active ? "On" : "New", scheme.primary),
-              ),
-              if (!active)
-                Positioned(
-                  top: kCardPadding,
-                  right: kCardPadding,
-                  child: GestureDetector(
+                const SizedBox(width: 8),
+                if (active)
+                  Icon(Icons.chevron_right,
+                      color: scheme.onSurface.withValues(alpha: 0.3))
+                else
+                  GestureDetector(
                     onTap: _dismissRoutinePromo,
                     behavior: HitTestBehavior.opaque,
                     child: Icon(Icons.close,
-                        size: 16,
+                        size: 18,
                         color: scheme.onSurface.withValues(alpha: 0.4)),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
