@@ -1,7 +1,9 @@
 default_platform(:ios)
 
 ROOT = File.expand_path("../..", __dir__)
+TEAM_ID = "S82B9C278U"
 APP_ID = "com.example.rutershortcut"
+WIDGET_ID = "com.example.rutershortcut.widget"
 
 platform :ios do
   def asc_key
@@ -17,10 +19,12 @@ platform :ios do
     UI.success("Live App Store build: #{app_store_build_number(api_key: asc_key, live: true)}")
   end
 
-  desc "Provision a distribution cert and App Store profile on this machine"
+  desc "Provision distribution cert and App Store profiles for the app and widget"
   lane :certs do
-    get_certificates(api_key: asc_key, platform: "ios")
-    get_provisioning_profile(api_key: asc_key, app_identifier: APP_ID)
+    key = asc_key
+    get_certificates(api_key: key, platform: "ios")
+    get_provisioning_profile(api_key: key, app_identifier: APP_ID)
+    get_provisioning_profile(api_key: key, app_identifier: WIDGET_ID)
   end
 
   desc "Build a signed App Store IPA"
@@ -31,6 +35,14 @@ platform :ios do
       scheme: "Runner",
       export_method: "app-store",
       output_directory: "#{ROOT}/build/ios/ipa",
+      export_options: {
+        signingStyle: "manual",
+        teamID: TEAM_ID,
+        provisioningProfiles: {
+          APP_ID => "#{APP_ID} AppStore",
+          WIDGET_ID => "#{WIDGET_ID} AppStore",
+        },
+      },
     )
   end
 
