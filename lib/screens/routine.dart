@@ -7,7 +7,6 @@ import 'package:retur/screens/search.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
-import 'package:retur/widgets/routine_illustration.dart';
 
 class RoutinePage extends StatefulWidget {
   const RoutinePage({super.key});
@@ -97,7 +96,10 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
           style: TextStyle(height: 1.4),
         ),
         const SizedBox(height: 16),
-        const RoutineIllustration(),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.box),
+          child: Image.asset('assets/routine_hero.png'),
+        ),
         const SizedBox(height: 24),
         ElevatedButton(
           onPressed: _busy ? null : _startSetup,
