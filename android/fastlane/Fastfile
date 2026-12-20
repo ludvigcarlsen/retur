@@ -1,0 +1,47 @@
+default_platform(:android)
+
+ROOT = File.expand_path("../..", __dir__)
+PKG = "io.github.ludvigcarlsen.retur"
+
+platform :android do
+  desc "Read-only auth check: list internal-track release names"
+  lane :info do
+    names = google_play_track_release_names(package_name: PKG, track: "internal", json_key: ENV.fetch("PLAY_JSON"))
+    UI.success("Internal track releases: #{names}")
+  end
+
+  desc "Build a signed release AAB"
+  lane :build do
+    sh("cd #{ROOT} && flutter build appbundle --release")
+  end
+
+  desc "Build and upload to the internal track"
+  lane :beta do
+    build
+    upload_to_play_store(
+      track: "internal",
+      aab: "#{ROOT}/build/app/outputs/bundle/release/app-release.aab",
+      json_key: ENV.fetch("PLAY_JSON"),
+      release_status: "completed",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  desc "Promote an internal build to production at 10% rollout"
+  lane :release do
+    upload_to_play_store(
+      track: "production",
+      version_code: ENV.fetch("VERSION_CODE").to_i,
+      track_promote_to: "production",
+      rollout: "0.1",
+      json_key: ENV.fetch("PLAY_JSON"),
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+end

@@ -1,0 +1,48 @@
+default_platform(:ios)
+
+ROOT = File.expand_path("../..", __dir__)
+APP_ID = "com.example.rutershortcut"
+
+platform :ios do
+  def asc_key
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH"),
+    )
+  end
+
+  desc "Read-only auth check: print the live App Store build number"
+  lane :info do
+    UI.success("Live App Store build: #{app_store_build_number(api_key: asc_key, live: true)}")
+  end
+
+  desc "Provision a distribution cert and App Store profile on this machine"
+  lane :certs do
+    get_certificates(api_key: asc_key, platform: "ios")
+    get_provisioning_profile(api_key: asc_key, app_identifier: APP_ID)
+  end
+
+  desc "Build a signed App Store IPA"
+  lane :build do
+    sh("cd #{ROOT} && flutter build ios --release --no-codesign")
+    build_app(
+      workspace: "#{ROOT}/ios/Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+      output_directory: "#{ROOT}/build/ios/ipa",
+    )
+  end
+
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    build
+    upload_to_testflight(api_key: asc_key, skip_waiting_for_build_processing: true)
+  end
+
+  desc "Build and submit to App Store review"
+  lane :release do
+    build
+    upload_to_app_store(api_key: asc_key, submit_for_review: true, automatic_release: true, force: true)
+  end
+end
