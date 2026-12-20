@@ -54,3 +54,7 @@ app.*.map.json
 **/fastlane/Preview.html
 **/fastlane/test_output
 **/fastlane/README.md
+*.mobileprovision
+*.cer
+*.p12
+*.certSigningRequest
