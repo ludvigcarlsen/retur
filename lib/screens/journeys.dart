@@ -207,6 +207,9 @@ class _JourneysState extends State<Journeys> {
       return const SizedBox.shrink();
     }
     final active = _routineEnabled;
+    final subtitle = active
+        ? (_home?.stop.name ?? "")
+        : "Show the right journey based on your location";
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
@@ -215,74 +218,54 @@ class _JourneysState extends State<Journeys> {
           onTap: () => Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const RoutinePage()))
               .then((_) => _load()),
-          child: Padding(
-            padding: const EdgeInsets.all(kCardPadding),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(kCardPadding),
+                child: Row(
+                  children: [
+                    SvgPicture.asset('assets/house.svg', width: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Text("Routine",
                               style: TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.bold)),
-                          const SizedBox(width: 8),
-                          active
-                              ? _pill("On", scheme.primary)
-                              : _pill("New", scheme.primary),
-                          if (!active) ...[
-                            const Spacer(),
-                            GestureDetector(
-                              onTap: _dismissRoutinePromo,
-                              behavior: HitTestBehavior.opaque,
-                              child: Icon(Icons.close,
-                                  size: 16,
-                                  color:
-                                      scheme.onSurface.withValues(alpha: 0.4)),
-                            ),
-                          ],
+                          const SizedBox(height: 2),
+                          Text(subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .listTileTheme
+                                  .subtitleTextStyle),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      if (active)
-                        Row(
-                          children: [
-                            SvgPicture.asset('assets/house.svg', width: 10),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(_home?.stop.name ?? "",
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .listTileTheme
-                                      .subtitleTextStyle),
-                            ),
-                          ],
-                        )
-                      else
-                        Text("Show the right journey based on your location",
-                            style: Theme.of(context)
-                                .listTileTheme
-                                .subtitleTextStyle),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              // Status pill in the same corner + style as the journey "Active" pill.
+              Positioned(
+                right: kCardPadding,
+                bottom: kCardPadding,
+                child: _pill(active ? "On" : "New", scheme.primary),
+              ),
+              if (!active)
+                Positioned(
+                  top: kCardPadding,
+                  right: kCardPadding,
+                  child: GestureDetector(
+                    onTap: _dismissRoutinePromo,
+                    behavior: HitTestBehavior.opaque,
+                    child: Icon(Icons.close,
+                        size: 16,
+                        color: scheme.onSurface.withValues(alpha: 0.4)),
                   ),
                 ),
-                if (active) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.chevron_right,
-                        size: 18, color: scheme.primary),
-                  ),
-                ],
-              ],
-            ),
+            ],
           ),
         ),
       ),
