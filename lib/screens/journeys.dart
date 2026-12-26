@@ -234,14 +234,13 @@ class _JourneysState extends State<Journeys> {
   }
 
   Widget _intro() {
-    final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Spacer(flex: 2),
+            const Spacer(flex: 3),
             IgnorePointer(
               child: MediumWidgetPreview(
                 fromName: "Home",
@@ -250,25 +249,16 @@ class _JourneysState extends State<Journeys> {
                     [sampleLeg("metro", "M2"), sampleLeg("bus", "21")]),
               ),
             ),
-            const Spacer(flex: 2),
-            const Text("Your departures, on your Home Screen",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            Text(
-              "Add a widget that always shows when your next ride leaves.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  height: 1.4,
-                  fontSize: 15,
-                  color: scheme.onSurface.withValues(alpha: 0.6)),
-            ),
-            const Spacer(flex: 3),
+            const SizedBox(height: 40),
+            const Text("Your next departure,\nright on your Home Screen",
+                style: TextStyle(
+                    fontSize: 26, fontWeight: FontWeight.bold, height: 1.25)),
+            const Spacer(flex: 4),
             ElevatedButton(
               onPressed: _create,
               child: const Padding(
                 padding: EdgeInsets.all(15),
-                child: Text("Get started"),
+                child: Text("Add your first journey"),
               ),
             ),
           ],
