@@ -14,6 +14,11 @@ class Queries {
 
   static String trip(StopPlace from, StopPlace to, TripFilter? filter) {
     filter ??= TripFilter.def();
+    // Entur rejects an empty transportModes exclusion object; send a bare empty
+    // filter (as the native widgets do) when the user excludes nothing.
+    final filters = filter.not.transportModes.isNotEmpty
+        ? 'filters: ${filter.toQueryJson()}'
+        : 'filters: {}';
     return """
       {
         trip(
@@ -25,7 +30,7 @@ class Queries {
             place: "${to.id}", 
             coordinates: {latitude: ${to.latitude}, longitude: ${to.longitude}},
             name: "${to.name}"}
-          filters: ${filter.toQueryJson()}
+          $filters
           modes: {accessMode: foot, egressMode: foot}
           walkSpeed: ${filter.walkSpeed / 3.6}
           ) {
