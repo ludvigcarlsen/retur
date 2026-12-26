@@ -10,6 +10,7 @@ import 'package:retur/screens/search.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
+import 'package:retur/utils/sample_trip.dart';
 import 'package:retur/widgets/medium_widget_preview.dart';
 
 class RoutinePage extends StatefulWidget {
@@ -194,14 +195,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
             onChanged: _busy ? null : _toggle,
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(4, 24, 4, 10),
-          child: Text("YOUR HOME",
-              style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5)),
-        ),
+        const SizedBox(height: 16),
         Card(
           child: ListTile(
             contentPadding:
@@ -232,24 +226,13 @@ class _PromoSlide {
   final List<Leg> legs;
 }
 
-Leg _leg(String mode, String code) =>
-    Leg(mode, null, null, Line(null, code, null));
-
 List<_PromoSlide> _buildPromoSlides() => [
-      _PromoSlide("Home", "Work", [_leg("metro", "M2"), _leg("bus", "21")]),
-      _PromoSlide("Work", "Home", [_leg("tram", "17")]),
       _PromoSlide(
-          "Majorstuen", "Home", [_leg("metro", "M1"), _leg("bus", "54")]),
+          "Home", "Work", [sampleLeg("metro", "M2"), sampleLeg("bus", "21")]),
+      _PromoSlide("Work", "Home", [sampleLeg("tram", "17")]),
+      _PromoSlide("Majorstuen", "Home",
+          [sampleLeg("metro", "M1"), sampleLeg("bus", "54")]),
     ];
-
-TripPattern _sample(_PromoSlide slide) {
-  final start = DateTime.now().add(const Duration(minutes: 4));
-  final end = start.add(const Duration(minutes: 21));
-  final startIso = start.toIso8601String();
-  final endIso = end.toIso8601String();
-  return TripPattern(
-      startIso, 21 * 60, slide.legs, null, endIso, endIso, startIso);
-}
 
 class _PromoCarousel extends StatefulWidget {
   const _PromoCarousel();
@@ -304,7 +287,7 @@ class _PromoCarouselState extends State<_PromoCarousel> {
               key: ValueKey(_index),
               fromName: slide.from,
               toName: slide.to,
-              pattern: _sample(slide),
+              pattern: sampleTripPattern(slide.legs),
             ),
           ),
           const SizedBox(height: 16),

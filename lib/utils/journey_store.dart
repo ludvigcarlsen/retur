@@ -377,8 +377,10 @@ class JourneyStore {
   static Future<bool> routineEnabled() async =>
       (await HomeWidget.getWidgetData<bool>(_routineKey)) ?? false;
 
-  static Future<void> setRoutineEnabled(bool value) =>
-      HomeWidget.saveWidgetData<bool>(_routineKey, value);
+  static Future<void> setRoutineEnabled(bool value) async {
+    await HomeWidget.saveWidgetData<bool>(_routineKey, value);
+    revision.value++;
+  }
 
   // Whether the user dismissed the "Routine" promo card on the Journeys page.
   // Only the not-yet-set-up promo is dismissable; once active the card stays.
