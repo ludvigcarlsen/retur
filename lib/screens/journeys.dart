@@ -8,14 +8,12 @@ import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
-import 'package:retur/utils/sample_trip.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_service.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/journey_widget_preview.dart';
 import 'package:retur/widgets/leg_card.dart';
-import 'package:retur/widgets/medium_widget_preview.dart';
 
 class Journeys extends StatefulWidget {
   const Journeys({super.key});
@@ -234,34 +232,67 @@ class _JourneysState extends State<Journeys> {
   }
 
   Widget _intro() {
+    final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Spacer(flex: 3),
-            IgnorePointer(
-              child: MediumWidgetPreview(
-                fromName: "Home",
-                toName: "Work",
-                pattern: sampleTripPattern(
-                    [sampleLeg("metro", "M2"), sampleLeg("bus", "21")]),
-              ),
-            ),
-            const SizedBox(height: 40),
-            const Text("Your next departure,\nright on your Home Screen",
+            const Text("Add your first journey",
+                style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            Text("Its next departures appear on your Home Screen.",
                 style: TextStyle(
-                    fontSize: 26, fontWeight: FontWeight.bold, height: 1.25)),
+                    fontSize: 15,
+                    height: 1.4,
+                    color: scheme.onSurface.withValues(alpha: 0.6))),
+            const SizedBox(height: 28),
+            _starterCard(scheme),
             const Spacer(flex: 4),
-            ElevatedButton(
-              onPressed: _create,
-              child: const Padding(
-                padding: EdgeInsets.all(15),
-                child: Text("Add your first journey"),
-              ),
-            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _starterCard(ColorScheme scheme) {
+    Widget field(String label) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Text(label,
+              style: TextStyle(
+                  fontSize: 16, color: scheme.onSurface.withValues(alpha: 0.4))),
+        );
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        onTap: _create,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(kCardPadding, 4, kCardPadding, 4),
+          child: Row(
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset('assets/dot.svg', height: 11),
+                  Container(width: 2, height: 22, color: scheme.outlineVariant),
+                  SvgPicture.asset('assets/pin.svg', height: 15),
+                ],
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    field("From"),
+                    Divider(height: 1, color: scheme.outlineVariant),
+                    field("To"),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
