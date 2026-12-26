@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
+import 'package:retur/models/trip_filter.dart';
+import 'package:retur/models/tripresponse.dart';
 import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/transportmodes.dart';
+import 'package:retur/utils/trip_service.dart';
+import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
+import 'package:retur/widgets/leg_card.dart';
+import 'package:retur/widgets/medium_widget_preview.dart';
 
-/// Lists the saved journeys, lets the user pick which one drives the widget,
-/// and opens the editor to create/edit one.
 class Journeys extends StatefulWidget {
   const Journeys({super.key});
 
@@ -23,7 +28,6 @@ class _JourneysState extends State<Journeys> {
   String? _activeId;
   bool _routineEnabled = false;
   bool _routinePromoDismissed = false;
-  Place? _home;
   bool _loading = true;
 
   @override
@@ -45,14 +49,12 @@ class _JourneysState extends State<Journeys> {
     String? active;
     var routineEnabled = false;
     var promoDismissed = false;
-    Place? home;
     try {
       journeys = await JourneyStore.load();
       places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
       routineEnabled = await JourneyStore.routineEnabled();
       promoDismissed = await JourneyStore.routinePromoDismissed();
-      home = await JourneyStore.homePlace();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
     }
@@ -63,53 +65,32 @@ class _JourneysState extends State<Journeys> {
       _activeId = active;
       _routineEnabled = routineEnabled;
       _routinePromoDismissed = promoDismissed;
-      _home = home;
       _loading = false;
     });
   }
 
-  Future<JourneyDraft?> _openEditor(JourneyEditor editor) =>
-      Navigator.push<JourneyDraft>(
-          context, MaterialPageRoute(builder: (_) => editor));
-
-  JourneyDraft _draftFor(Journey j) => JourneyDraft(
-        id: j.id,
-        from: _places[j.fromPlaceId]?.stop,
-        to: _places[j.toPlaceId]?.stop,
-        filter: j.filter,
-        settings: j.settings,
-      );
-
-  Future<void> _edit(Journey journey) async {
-    final draft = await _openEditor(JourneyEditor(draft: _draftFor(journey)));
-    if (draft == null) return;
-    final updated = await JourneyStore.updateJourney(journey.id!, draft);
-    // only take over "active" if nothing is active yet, or we edited the
-    // active one (re-push its updated data); otherwise switching is manual
-    if (updated != null && (_noneActive() || updated.id == _activeId)) {
-      await JourneyStore.activate(updated);
-    }
-    await _load();
+  Journey? get _active {
+    if (_journeys.isEmpty) return null;
+    return _journeys.firstWhere((j) => j.id == _activeId,
+        orElse: () => _journeys.first);
   }
 
+  String _displayName(String placeId) => _places[placeId]?.displayName ?? "?";
+  StopPlace? _stop(String placeId) => _places[placeId]?.stop;
+
   Future<void> _create() async {
-    final draft = await _openEditor(const JourneyEditor(isNew: true));
-    if (draft == null) return;
-    final created = await JourneyStore.createJourney(draft);
-    if (_noneActive()) await JourneyStore.activate(created);
-    // first-ever journey for a new user → nudge them to add the widget (once)
-    if (!await JourneyStore.widgetPromptShown()) {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const JourneyEditor(isNew: true)));
+    await _load();
+    if (_journeys.isNotEmpty && !await JourneyStore.widgetPromptShown()) {
       await JourneyStore.setWidgetPromptShown(true);
       if (mounted) showAddWidgetSheet(context);
     }
-    await _load();
   }
 
-  bool _noneActive() =>
-      _activeId == null || !_journeys.any((j) => j.id == _activeId);
-
-  Future<void> _setActive(Journey journey) async {
-    await JourneyStore.activate(journey);
+  Future<void> _open(Journey journey) async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => JourneyEditor(journeyId: journey.id)));
     await _load();
   }
 
@@ -118,41 +99,121 @@ class _JourneysState extends State<Journeys> {
     await _load();
   }
 
+  Future<void> _dismissPromo() async {
+    await JourneyStore.setRoutinePromoDismissed(true);
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final active = _active;
+    final others = _journeys.where((j) => j.id != active?.id).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text("Journeys")),
+      appBar: AppBar(
+        title: const Text("Journeys"),
+        actions: [
+          if (_journeys.isNotEmpty)
+            IconButton(
+              onPressed: _create,
+              icon: const Icon(Icons.add),
+              color: Theme.of(context).colorScheme.primary,
+              iconSize: 28,
+            ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Expanded(
-                  child: _journeys.isEmpty
-                      ? _intro()
-                      : ListView(
-                          padding: const EdgeInsets.all(15),
-                          children: [
-                            _routineCard(),
-                            ..._journeys.map(_journeyCard),
-                          ],
-                        ),
+          : _journeys.isEmpty
+              ? _intro()
+              : ListView(
+                  padding: const EdgeInsets.all(15),
+                  children: [
+                    if (active != null) _hero(active),
+                    if (_showPromo) ...[
+                      const SizedBox(height: 10),
+                      _promoBanner(),
+                    ],
+                    if (others.isNotEmpty) const SizedBox(height: 20),
+                    for (final j in others) ...[
+                      _dismissibleCard(j),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
                 ),
-                if (_journeys.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _create,
-                        child: const Padding(
-                          padding: EdgeInsets.all(15),
-                          child: Text("New journey"),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+    );
+  }
+
+  bool get _showPromo => !_routineEnabled && !_routinePromoDismissed;
+
+  Widget _hero(Journey active) => _JourneyHero(
+        key: ValueKey('hero-${active.id}'),
+        fromName: _displayName(active.fromPlaceId),
+        toName: _displayName(active.toPlaceId),
+        from: _stop(active.fromPlaceId),
+        to: _stop(active.toPlaceId),
+        filter: active.filter,
+        includeFirstWalk: active.settings.includeFirstWalk,
+        onTap: () => _open(active),
+      );
+
+  Widget _dismissibleCard(Journey journey) => Dismissible(
+        key: ValueKey(journey.id),
+        direction: DismissDirection.endToStart,
+        onDismissed: (_) => _delete(journey),
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 20),
+          decoration: BoxDecoration(
+            color: Colors.red.withValues(alpha: 0.2),
+            borderRadius: BorderRadius.circular(AppRadius.box),
+          ),
+          child: const Icon(Icons.delete_outline),
+        ),
+        child: _JourneyCard(
+          fromName: _displayName(journey.fromPlaceId),
+          toName: _displayName(journey.toPlaceId),
+          from: _stop(journey.fromPlaceId),
+          to: _stop(journey.toPlaceId),
+          filter: journey.filter,
+          onTap: () => _open(journey),
+        ),
+      );
+
+  Widget _promoBanner() {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const RoutinePage()))
+            .then((_) => _load()),
+        child: Padding(
+          padding: const EdgeInsets.all(kCardPadding),
+          child: Row(
+            children: [
+              SvgPicture.asset('assets/house.svg', width: 20),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text("Let your widget follow you",
+                    style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+              Text("Set up",
+                  style: TextStyle(
+                      color: scheme.primary, fontWeight: FontWeight.w600)),
+              GestureDetector(
+                onTap: _dismissPromo,
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Icon(Icons.close,
+                      size: 18,
+                      color: scheme.onSurface.withValues(alpha: 0.4)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -182,213 +243,190 @@ class _JourneysState extends State<Journeys> {
       ),
     );
   }
+}
 
-  Widget _pill(String text, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        child: Text(text,
-            style: TextStyle(
-                color: color, fontWeight: FontWeight.bold, fontSize: 12)),
-      );
+TripPattern? _firstPattern(TripResponse? resp, {bool includeFirstWalk = true}) {
+  final patterns = resp?.data.trip.tripPatterns ?? const [];
+  if (patterns.isEmpty) return null;
+  final first = patterns.first;
+  return includeFirstWalk ? first : (first.withoutAccessWalk() ?? first);
+}
 
-  Future<void> _dismissRoutinePromo() async {
-    await JourneyStore.setRoutinePromoDismissed(true);
-    await _load();
+class _JourneyHero extends StatefulWidget {
+  const _JourneyHero({
+    super.key,
+    required this.fromName,
+    required this.toName,
+    required this.from,
+    required this.to,
+    required this.filter,
+    required this.includeFirstWalk,
+    required this.onTap,
+  });
+
+  final String fromName;
+  final String toName;
+  final StopPlace? from;
+  final StopPlace? to;
+  final TripFilter filter;
+  final bool includeFirstWalk;
+  final VoidCallback onTap;
+
+  @override
+  State<_JourneyHero> createState() => _JourneyHeroState();
+}
+
+class _JourneyHeroState extends State<_JourneyHero> {
+  Future<TripResponse?>? _trip;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetch();
   }
 
-  Widget _newBadge(ColorScheme scheme) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-        ),
-        child: Text("NEW",
-            style: TextStyle(
-                color: scheme.onPrimary,
-                fontWeight: FontWeight.bold,
-                fontSize: 10,
-                letterSpacing: 0.5)),
-      );
-
-  Widget _routineCard() {
-    final scheme = Theme.of(context).colorScheme;
-    // Active card stays; the not-set-up promo can be dismissed (then Routine
-    // lives in Settings).
-    if (!_routineEnabled && _routinePromoDismissed) {
-      return const SizedBox.shrink();
+  void _fetch() {
+    if (widget.from != null && widget.to != null) {
+      _trip = fetchTrip(widget.from!, widget.to!, widget.filter);
     }
-    final active = _routineEnabled;
-    final subtitle = active
-        ? (_home?.stop.name ?? "")
-        : "Show the right journey based on your location";
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.box),
-          onTap: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const RoutinePage()))
-              .then((_) => _load()),
-          child: Padding(
-            padding: const EdgeInsets.all(kCardPadding),
-            child: Row(
-              children: [
-                SvgPicture.asset('assets/house.svg', width: 22),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          const Text("Routine",
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.bold)),
-                          if (!active) ...[
-                            const SizedBox(width: 8),
-                            _newBadge(scheme),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .listTileTheme
-                              .subtitleTextStyle),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                if (active)
-                  Icon(Icons.chevron_right,
-                      color: scheme.onSurface.withValues(alpha: 0.3))
-                else
-                  GestureDetector(
-                    onTap: _dismissRoutinePromo,
-                    behavior: HitTestBehavior.opaque,
-                    child: Icon(Icons.close,
-                        size: 18,
-                        color: scheme.onSurface.withValues(alpha: 0.4)),
-                  ),
-              ],
-            ),
-          ),
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      behavior: HitTestBehavior.opaque,
+      child: FutureBuilder<TripResponse?>(
+        future: _trip,
+        builder: (context, snap) => MediumWidgetPreview(
+          fromName: widget.fromName,
+          toName: widget.toName,
+          loading: snap.connectionState == ConnectionState.waiting,
+          pattern: _firstPattern(snap.data,
+              includeFirstWalk: widget.includeFirstWalk),
         ),
       ),
     );
   }
+}
 
-  Widget _journeyCard(Journey journey) {
-    final isActive = journey.id != null && journey.id == _activeId;
+class _JourneyCard extends StatefulWidget {
+  const _JourneyCard({
+    required this.fromName,
+    required this.toName,
+    required this.from,
+    required this.to,
+    required this.filter,
+    required this.onTap,
+  });
+
+  final String fromName;
+  final String toName;
+  final StopPlace? from;
+  final StopPlace? to;
+  final TripFilter filter;
+  final VoidCallback onTap;
+
+  @override
+  State<_JourneyCard> createState() => _JourneyCardState();
+}
+
+class _JourneyCardState extends State<_JourneyCard> {
+  Future<TripResponse?>? _trip;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.from != null && widget.to != null) {
+      _trip = fetchTrip(widget.from!, widget.to!, widget.filter);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final accent = scheme.primary;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Dismissible(
-        key: ValueKey(journey.id),
-        direction: DismissDirection.endToStart,
-        onDismissed: (_) => _delete(journey),
-        background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
-          decoration: BoxDecoration(
-            color: Colors.red.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(AppRadius.box),
-          ),
-          child: const Icon(Icons.delete_outline),
-        ),
-        child: Card(
-          color: isActive
-              ? AppColors.of(context).accentFill.withValues(alpha: 50 / 255)
-              : null,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.box),
-            onTap: () => _edit(journey),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(kCardPadding),
-                  child: Row(
-                    children: [
-                      _stopsRail(),
-                      const SizedBox(width: 12),
-                      Expanded(child: _stops(journey)),
-                    ],
-                  ),
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(kCardPadding),
+          child: Row(
+            children: [
+              _rail(scheme),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.fromName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text(widget.toName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 15,
+                            color: scheme.onSurface.withValues(alpha: 0.55))),
+                  ],
                 ),
-                Positioned(
-                  right: kCardPadding,
-                  bottom: kCardPadding,
-                  child: isActive
-                      ? Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Text("Active",
-                              style: TextStyle(
-                                  color: accent,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12)),
-                        )
-                      : TextButton(
-                          onPressed: () => _setActive(journey),
-                          style: TextButton.styleFrom(
-                            minimumSize: Size.zero,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 4),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          child: const Text("Set active",
-                              style: TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w600)),
-                        ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              _nextDeparture(scheme),
+              const SizedBox(width: 8),
+              Icon(Icons.chevron_right,
+                  size: 18, color: scheme.onSurface.withValues(alpha: 0.33)),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _stopsRail() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SvgPicture.asset('assets/dot.svg', height: 10),
-        Container(
-            width: 2,
-            height: 10,
-            color: Theme.of(context).colorScheme.outlineVariant),
-        SvgPicture.asset('assets/pin.svg', height: 14),
-      ],
-    );
-  }
+  Widget _rail(ColorScheme scheme) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset('assets/dot.svg', height: 7),
+          Container(width: 1, height: 15, color: scheme.outlineVariant),
+          SvgPicture.asset('assets/pin.svg', height: 10),
+        ],
+      );
 
-  Widget _stops(Journey journey) {
-    const style = TextStyle(fontSize: 15);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(_places[journey.fromPlaceId]?.displayName ?? "?",
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-        const SizedBox(height: 4),
-        Text(_places[journey.toPlaceId]?.displayName ?? "?",
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-      ],
+  Widget _nextDeparture(ColorScheme scheme) {
+    return FutureBuilder<TripResponse?>(
+      future: _trip,
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) {
+          return const SizedBox.shrink();
+        }
+        final pattern = _firstPattern(snap.data);
+        final leg = pattern?.legs
+            .where((l) => l.mode != TransportMode.foot.name)
+            .firstOrNull;
+        if (pattern == null) {
+          return Text("No departures",
+              style: TextStyle(
+                  fontSize: 13,
+                  color: scheme.onSurface.withValues(alpha: 0.55)));
+        }
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leg != null) ...[
+              LegCard.forLeg(leg, height: 20, padding: 4),
+              const SizedBox(width: 8),
+            ],
+            Text(minutesUntil(pattern.expectedStartTime),
+                style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurface.withValues(alpha: 0.55))),
+          ],
+        );
+      },
     );
   }
 }

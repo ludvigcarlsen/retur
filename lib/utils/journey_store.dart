@@ -197,10 +197,14 @@ class JourneyStore {
   }
 
   static Future<void> delete(Journey journey) async {
+    final wasActive = (await activeId()) == journey.id;
     final journeys = await load()
       ..removeWhere((j) => j.id == journey.id);
     await save(journeys);
     await _pruneOrphanPlaces();
+    if (wasActive && journeys.isNotEmpty) {
+      await activate(journeys.first);
+    }
   }
 
   static Future<Set<String>> usedPlaceIds() async {
@@ -242,6 +246,32 @@ class JourneyStore {
   /// pass-through.
   static Map<String, dynamic> _widgetStop(Place p) =>
       p.stop.toJson()..['name'] = p.displayName;
+
+  static Future<Journey?> byId(String id) async {
+    for (final j in await load()) {
+      if (j.id == id) return j;
+    }
+    return null;
+  }
+
+  /// Journey [id] resolved to concrete endpoints for the editor (null if gone).
+  static Future<JourneyDraft?> draftById(String id) async {
+    final j = await byId(id);
+    if (j == null) return null;
+    final byIdMap = await placesById();
+    return JourneyDraft(
+      id: j.id,
+      from: byIdMap[j.fromPlaceId]?.stop,
+      to: byIdMap[j.toPlaceId]?.stop,
+      filter: j.filter,
+      settings: j.settings,
+    );
+  }
+
+  static Future<void> activateById(String id) async {
+    final j = await byId(id);
+    if (j != null) await activate(j);
+  }
 
   /// The active journey resolved to concrete endpoints (or null if none).
   static Future<JourneyDraft?> activeDraft() async {
