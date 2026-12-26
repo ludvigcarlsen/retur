@@ -8,6 +8,7 @@ import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/sample_trip.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_service.dart';
 import 'package:retur/utils/trip_time.dart';
@@ -108,38 +109,39 @@ class _JourneysState extends State<Journeys> {
   Widget build(BuildContext context) {
     final active = _active;
     final others = _journeys.where((j) => j.id != active?.id).toList();
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_journeys.isEmpty) {
+      return Scaffold(body: _intro());
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text("Journeys"),
         actions: [
-          if (_journeys.isNotEmpty)
-            IconButton(
-              onPressed: _create,
-              icon: const Icon(Icons.add),
-              color: Theme.of(context).colorScheme.primary,
-              iconSize: 28,
-            ),
+          IconButton(
+            onPressed: _create,
+            icon: const Icon(Icons.add),
+            color: Theme.of(context).colorScheme.primary,
+            iconSize: 28,
+          ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _journeys.isEmpty
-              ? _intro()
-              : ListView(
-                  padding: const EdgeInsets.all(15),
-                  children: [
-                    if (active != null) _hero(active),
-                    if (_showPromo) ...[
-                      const SizedBox(height: 10),
-                      _promoBanner(),
-                    ],
-                    if (others.isNotEmpty) const SizedBox(height: 20),
-                    for (final j in others) ...[
-                      _dismissibleCard(j),
-                      const SizedBox(height: 10),
-                    ],
-                  ],
-                ),
+      body: ListView(
+        padding: const EdgeInsets.all(15),
+        children: [
+          if (_showPromo) ...[
+            _promoBanner(),
+            const SizedBox(height: 14),
+          ],
+          if (active != null) _hero(active),
+          if (others.isNotEmpty) const SizedBox(height: 20),
+          for (final j in others) ...[
+            _dismissibleCard(j),
+            const SizedBox(height: 10),
+          ],
+        ],
+      ),
     );
   }
 
@@ -181,33 +183,43 @@ class _JourneysState extends State<Journeys> {
 
   Widget _promoBanner() {
     final scheme = Theme.of(context).colorScheme;
-    return Card(
+    return Material(
+      color: scheme.primary.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppRadius.box),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.box),
         onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const RoutinePage()))
             .then((_) => _load()),
         child: Padding(
-          padding: const EdgeInsets.all(kCardPadding),
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
           child: Row(
             children: [
-              SvgPicture.asset('assets/house.svg', width: 20),
+              Icon(Icons.near_me, size: 22, color: scheme.primary),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text("Let your widget follow you",
-                    style: TextStyle(fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text("Let your widget follow you",
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text("Switch journeys automatically as you move",
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: scheme.onSurface.withValues(alpha: 0.6))),
+                  ],
+                ),
               ),
-              Text("Set up",
-                  style: TextStyle(
-                      color: scheme.primary, fontWeight: FontWeight.w600)),
               GestureDetector(
                 onTap: _dismissPromo,
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 12),
+                  padding: const EdgeInsets.all(4),
                   child: Icon(Icons.close,
-                      size: 18,
-                      color: scheme.onSurface.withValues(alpha: 0.4)),
+                      size: 18, color: scheme.onSurface.withValues(alpha: 0.4)),
                 ),
               ),
             ],
@@ -218,28 +230,45 @@ class _JourneysState extends State<Journeys> {
   }
 
   Widget _intro() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text("Welcome to Retur!",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          const Text(
-            "See your favorite journeys right on your Home Screen",
-            style: TextStyle(height: 1.4),
-          ),
-          const SizedBox(height: 28),
-          ElevatedButton(
-            onPressed: _create,
-            child: const Padding(
-              padding: EdgeInsets.all(15),
-              child: Text("Get started"),
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Spacer(flex: 2),
+            IgnorePointer(
+              child: MediumWidgetPreview(
+                fromName: "Home",
+                toName: "Work",
+                pattern: sampleTripPattern(
+                    [sampleLeg("metro", "M2"), sampleLeg("bus", "21")]),
+              ),
             ),
-          ),
-        ],
+            const Spacer(flex: 2),
+            const Text("Your departures, on your Home Screen",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Text(
+              "Add a widget that always shows when your next ride leaves.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  height: 1.4,
+                  fontSize: 15,
+                  color: scheme.onSurface.withValues(alpha: 0.6)),
+            ),
+            const Spacer(flex: 3),
+            ElevatedButton(
+              onPressed: _create,
+              child: const Padding(
+                padding: EdgeInsets.all(15),
+                child: Text("Get started"),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:retur/screens/journeys.dart';
 import 'package:retur/screens/settings.dart';
 import 'package:retur/theme.dart';
+import 'package:retur/utils/journey_store.dart';
 
 /// Root scaffold holding the bottom navbar. Pages are kept alive in an
 /// IndexedStack so switching tabs preserves their state.
@@ -14,17 +15,41 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _index = 0;
+  bool _hasJourneys = true;
 
   static const _pages = [Journeys(), Settings()];
 
   @override
+  void initState() {
+    super.initState();
+    _loadHasJourneys();
+    JourneyStore.revision.addListener(_loadHasJourneys);
+  }
+
+  @override
+  void dispose() {
+    JourneyStore.revision.removeListener(_loadHasJourneys);
+    super.dispose();
+  }
+
+  Future<void> _loadHasJourneys() async {
+    final has = (await JourneyStore.load()).isNotEmpty;
+    if (mounted && has != _hasJourneys) setState(() => _hasJourneys = has);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Before the first journey exists, the Journeys page is a full-screen
+    // welcome: no tabs to switch to yet.
     return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
-      bottomNavigationBar: _NavBar(
-        index: _index,
-        onSelect: (i) => setState(() => _index = i),
-      ),
+      body: IndexedStack(
+          index: _hasJourneys ? _index : 0, children: _pages),
+      bottomNavigationBar: _hasJourneys
+          ? _NavBar(
+              index: _index,
+              onSelect: (i) => setState(() => _index = i),
+            )
+          : null,
     );
   }
 }
