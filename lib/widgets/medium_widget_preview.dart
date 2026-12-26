@@ -4,7 +4,6 @@ import 'package:retur/models/tripresponse.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
-import 'package:retur/widgets/leg_card.dart';
 
 /// In-app render of the medium home-screen widget, matched to the native
 /// TripWidgetMedium layout. Pure presentation: the caller resolves the trip and
@@ -97,9 +96,11 @@ class MediumWidgetPreview extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 34, fontWeight: FontWeight.bold, height: 1)),
             ),
-            const SizedBox(height: 2),
             Text(minutesUntil(p.expectedStartTime),
-                style: const TextStyle(fontSize: 13, color: Colors.white70)),
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white70)),
           ],
         ),
         Text(hhmm(p.expectedEndTime),
@@ -139,14 +140,46 @@ class MediumWidgetPreview extends StatelessWidget {
             .where((l) => l.mode != TransportMode.foot.name)
             .toList() ??
         const [];
-    if (legs.isEmpty) return const SizedBox(height: 23);
+    if (legs.isEmpty) return const SizedBox(height: 25);
     return Row(
       children: [
         for (final leg in legs.take(4)) ...[
-          LegCard.forLeg(leg),
+          _legChip(leg),
           const SizedBox(width: 2),
         ],
       ],
+    );
+  }
+
+  // Mirrors the native TransportModeCard: 13px glyph, 12pt bold code, 3px
+  // padding, 5px corners, mode color.
+  Widget _legChip(Leg leg) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: TransportMode.getColor(leg.mode),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            TransportMode.transportAssetMap[leg.mode] ?? '',
+            width: 13,
+            height: 13,
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          ),
+          if (leg.line?.publicCode != null) ...[
+            const SizedBox(width: 1.5),
+            Text(leg.line!.publicCode!,
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    height: 1)),
+          ],
+        ],
+      ),
     );
   }
 
