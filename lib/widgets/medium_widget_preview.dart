@@ -6,8 +6,9 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/widgets/leg_card.dart';
 
-/// In-app render of the medium home-screen widget. Pure presentation: the
-/// caller resolves the trip and passes the pattern.
+/// In-app render of the medium home-screen widget, matched to the native
+/// TripWidgetMedium layout. Pure presentation: the caller resolves the trip and
+/// passes the pattern.
 class MediumWidgetPreview extends StatelessWidget {
   const MediumWidgetPreview({
     super.key,
@@ -22,12 +23,14 @@ class MediumWidgetPreview extends StatelessWidget {
   final TripPattern? pattern;
   final bool loading;
 
-  static const _topHeight = 74.0;
+  static const _height = 176.0;
+  static const _topBlock = 82.0;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
+      height: _height,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -36,21 +39,22 @@ class MediumWidgetPreview extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            height: _topHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(width: 62, child: _times(context)),
-                _rail(),
-                const SizedBox(width: 2),
-                Expanded(child: _names()),
-              ],
+          Expanded(
+            child: Center(
+              child: SizedBox(
+                height: _topBlock,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _times(context),
+                    _rail(),
+                    Expanded(child: _names()),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 11),
           _legs(),
         ],
       ),
@@ -63,18 +67,17 @@ class MediumWidgetPreview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _skeleton(context, 54, 26),
-          _skeleton(context, 40, 14),
+          _skeleton(context, 62, 30),
+          _skeleton(context, 44, 15),
         ],
       );
     }
     final p = pattern;
     if (p == null) {
       return const Align(
-        alignment: Alignment.centerRight,
+        alignment: Alignment.centerLeft,
         child: Text("No departures",
-            textAlign: TextAlign.right,
-            style: TextStyle(fontSize: 13, color: Colors.white70)),
+            style: TextStyle(fontSize: 14, color: Colors.white70)),
       );
     }
     return Column(
@@ -85,28 +88,33 @@ class MediumWidgetPreview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(hhmm(p.expectedStartTime),
-                style: const TextStyle(
-                    fontSize: 29, fontWeight: FontWeight.bold, height: 1)),
-            const SizedBox(height: 3),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(hhmm(p.expectedStartTime),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(
+                      fontSize: 34, fontWeight: FontWeight.bold, height: 1)),
+            ),
+            const SizedBox(height: 2),
             Text(minutesUntil(p.expectedStartTime),
-                style: const TextStyle(fontSize: 12, color: Colors.white70)),
+                style: const TextStyle(fontSize: 13, color: Colors.white70)),
           ],
         ),
         Text(hhmm(p.expectedEndTime),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
       ],
     );
   }
 
   Widget _rail() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6),
         child: Column(
           children: [
             SvgPicture.asset('assets/dot.svg', height: 8),
-            Expanded(
-                child: Container(width: 1, color: Colors.grey, margin: const EdgeInsets.symmetric(vertical: 3))),
-            SvgPicture.asset('assets/pin.svg', height: 11),
+            Expanded(child: Container(width: 1, color: Colors.grey)),
+            SvgPicture.asset('assets/pin.svg', height: 8),
           ],
         ),
       );
@@ -118,11 +126,11 @@ class MediumWidgetPreview extends StatelessWidget {
           Text(fromName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           Text(toName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         ],
       );
 
@@ -136,7 +144,7 @@ class MediumWidgetPreview extends StatelessWidget {
       children: [
         for (final leg in legs.take(4)) ...[
           LegCard.forLeg(leg),
-          const SizedBox(width: 4),
+          const SizedBox(width: 2),
         ],
       ],
     );
