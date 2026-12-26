@@ -11,6 +11,8 @@ import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/sample_trip.dart';
+import 'package:retur/utils/trip_service.dart';
+import 'package:retur/widgets/journey_widget_preview.dart';
 import 'package:retur/widgets/medium_widget_preview.dart';
 
 class RoutinePage extends StatefulWidget {
@@ -26,6 +28,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   bool _busy = false;
   bool _loading = true;
   RoutinePermissionState _perm = RoutinePermissionState.initial;
+  List<_PromoSlide> _slides = _sampleSlides();
 
   bool get _isSetUp => _home != null;
 
@@ -39,6 +42,25 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refresh();
+    _loadRealSlides();
+  }
+
+  /// Replaces the illustrative slides with the user's own journeys (live) when
+  /// they have any, so the promo shows their real places rather than samples.
+  Future<void> _loadRealSlides() async {
+    final journeys = await JourneyStore.load();
+    if (journeys.isEmpty) return;
+    final byId = await JourneyStore.placesById();
+    final slides = <_PromoSlide>[];
+    for (final j in journeys.take(3)) {
+      final from = byId[j.fromPlaceId];
+      final to = byId[j.toPlaceId];
+      if (from == null || to == null) continue;
+      final resp = await fetchTrip(from.stop, to.stop, j.filter);
+      slides.add(_PromoSlide(from.displayName, to.displayName,
+          firstPattern(resp, includeFirstWalk: j.settings.includeFirstWalk)));
+    }
+    if (mounted && slides.isNotEmpty) setState(() => _slides = slides);
   }
 
   @override
@@ -106,7 +128,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
       padding: const EdgeInsets.all(20),
       children: [
         const SizedBox(height: 8),
-        const _PromoCarousel(),
+        _PromoCarousel(slides: _slides),
         const SizedBox(height: 28),
         const Text("Your widget follows you",
             textAlign: TextAlign.center,
@@ -220,29 +242,40 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
 }
 
 class _PromoSlide {
-  const _PromoSlide(this.from, this.to, this.legs);
+  const _PromoSlide(this.from, this.to, this.pattern);
   final String from;
   final String to;
-  final List<Leg> legs;
+  final TripPattern? pattern;
 }
 
-List<_PromoSlide> _buildPromoSlides() => [
+/// Illustrative slides when the user has no journeys yet. Varied times/lines so
+/// the carousel doesn't look like the same trip three times.
+List<_PromoSlide> _sampleSlides() => [
       _PromoSlide(
-          "Home", "Work", [sampleLeg("metro", "M2"), sampleLeg("bus", "21")]),
-      _PromoSlide("Work", "Home", [sampleLeg("tram", "17")]),
-      _PromoSlide("Majorstuen", "Home",
-          [sampleLeg("metro", "M1"), sampleLeg("bus", "54")]),
+          "Home",
+          "Work",
+          sampleTripPattern([sampleLeg("metro", "M2"), sampleLeg("bus", "21")],
+              startInMin: 3, durationMin: 21)),
+      _PromoSlide("Work", "Home",
+          sampleTripPattern([sampleLeg("tram", "17")], startInMin: 8, durationMin: 24)),
+      _PromoSlide(
+          "Majorstuen",
+          "Home",
+          sampleTripPattern([sampleLeg("metro", "M1"), sampleLeg("bus", "54")],
+              startInMin: 1, durationMin: 18)),
     ];
 
 class _PromoCarousel extends StatefulWidget {
-  const _PromoCarousel();
+  const _PromoCarousel({required this.slides});
+
+  final List<_PromoSlide> slides;
 
   @override
   State<_PromoCarousel> createState() => _PromoCarouselState();
 }
 
 class _PromoCarouselState extends State<_PromoCarousel> {
-  final _slides = _buildPromoSlides();
+  List<_PromoSlide> get _slides => widget.slides;
   int _index = 0;
   Timer? _timer;
 
@@ -259,7 +292,7 @@ class _PromoCarouselState extends State<_PromoCarousel> {
   }
 
   void _advance() {
-    if (!mounted) return;
+    if (!mounted || _slides.isEmpty) return;
     setState(() => _index = (_index + 1) % _slides.length);
   }
 
@@ -272,7 +305,8 @@ class _PromoCarouselState extends State<_PromoCarousel> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final slide = _slides[_index];
+    final idx = _slides.isEmpty ? 0 : _index % _slides.length;
+    final slide = _slides[idx];
     return GestureDetector(
       onTap: () {
         _advance();
@@ -284,10 +318,10 @@ class _PromoCarouselState extends State<_PromoCarousel> {
           AnimatedSwitcher(
             duration: Duration(milliseconds: reduceMotion ? 0 : 400),
             child: MediumWidgetPreview(
-              key: ValueKey(_index),
+              key: ValueKey(idx),
               fromName: slide.from,
               toName: slide.to,
-              pattern: sampleTripPattern(slide.legs),
+              pattern: slide.pattern,
             ),
           ),
           const SizedBox(height: 16),
@@ -295,7 +329,7 @@ class _PromoCarouselState extends State<_PromoCarousel> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (var i = 0; i < _slides.length; i++)
-                _dot(context, i == _index),
+                _dot(context, i == idx),
             ],
           ),
         ],
