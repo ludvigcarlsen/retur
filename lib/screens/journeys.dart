@@ -13,6 +13,7 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_service.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
+import 'package:retur/widgets/journey_widget_preview.dart';
 import 'package:retur/widgets/leg_card.dart';
 import 'package:retur/widgets/medium_widget_preview.dart';
 
@@ -147,15 +148,18 @@ class _JourneysState extends State<Journeys> {
 
   bool get _showPromo => !_routineEnabled && !_routinePromoDismissed;
 
-  Widget _hero(Journey active) => _JourneyHero(
-        key: ValueKey('hero-${active.id}'),
-        fromName: _displayName(active.fromPlaceId),
-        toName: _displayName(active.toPlaceId),
-        from: _stop(active.fromPlaceId),
-        to: _stop(active.toPlaceId),
-        filter: active.filter,
-        includeFirstWalk: active.settings.includeFirstWalk,
+  Widget _hero(Journey active) => GestureDetector(
         onTap: () => _open(active),
+        behavior: HitTestBehavior.opaque,
+        child: JourneyWidgetPreview(
+          key: ValueKey('hero-${active.id}'),
+          fromName: _displayName(active.fromPlaceId),
+          toName: _displayName(active.toPlaceId),
+          from: _stop(active.fromPlaceId),
+          to: _stop(active.toPlaceId),
+          filter: active.filter,
+          includeFirstWalk: active.settings.includeFirstWalk,
+        ),
       );
 
   Widget _dismissibleCard(Journey journey) => Dismissible(
@@ -274,71 +278,6 @@ class _JourneysState extends State<Journeys> {
   }
 }
 
-TripPattern? _firstPattern(TripResponse? resp, {bool includeFirstWalk = true}) {
-  final patterns = resp?.data.trip.tripPatterns ?? const [];
-  if (patterns.isEmpty) return null;
-  final first = patterns.first;
-  return includeFirstWalk ? first : (first.withoutAccessWalk() ?? first);
-}
-
-class _JourneyHero extends StatefulWidget {
-  const _JourneyHero({
-    super.key,
-    required this.fromName,
-    required this.toName,
-    required this.from,
-    required this.to,
-    required this.filter,
-    required this.includeFirstWalk,
-    required this.onTap,
-  });
-
-  final String fromName;
-  final String toName;
-  final StopPlace? from;
-  final StopPlace? to;
-  final TripFilter filter;
-  final bool includeFirstWalk;
-  final VoidCallback onTap;
-
-  @override
-  State<_JourneyHero> createState() => _JourneyHeroState();
-}
-
-class _JourneyHeroState extends State<_JourneyHero> {
-  Future<TripResponse?>? _trip;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetch();
-  }
-
-  void _fetch() {
-    if (widget.from != null && widget.to != null) {
-      _trip = fetchTrip(widget.from!, widget.to!, widget.filter);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      behavior: HitTestBehavior.opaque,
-      child: FutureBuilder<TripResponse?>(
-        future: _trip,
-        builder: (context, snap) => MediumWidgetPreview(
-          fromName: widget.fromName,
-          toName: widget.toName,
-          loading: snap.connectionState == ConnectionState.waiting,
-          pattern: _firstPattern(snap.data,
-              includeFirstWalk: widget.includeFirstWalk),
-        ),
-      ),
-    );
-  }
-}
-
 class _JourneyCard extends StatefulWidget {
   const _JourneyCard({
     required this.fromName,
@@ -432,7 +371,7 @@ class _JourneyCardState extends State<_JourneyCard> {
         if (snap.connectionState == ConnectionState.waiting) {
           return const SizedBox.shrink();
         }
-        final pattern = _firstPattern(snap.data);
+        final pattern = firstPattern(snap.data);
         final leg = pattern?.legs
             .where((l) => l.mode != TransportMode.foot.name)
             .firstOrNull;
