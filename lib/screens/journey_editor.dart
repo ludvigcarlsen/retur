@@ -130,7 +130,12 @@ class _JourneyEditorState extends State<JourneyEditor> {
   Future<void> _addJourney() async {
     final created = await JourneyStore.createJourney(JourneyDraft(
         from: from, to: to, filter: filter, settings: settings));
-    await JourneyStore.activate(created);
+    // Only the first journey claims the widget; later ones are added as cards
+    // and promoted manually via "Show on widget".
+    final activeId = await JourneyStore.activeId();
+    final hasActive =
+        activeId != null && await JourneyStore.byId(activeId) != null;
+    if (!hasActive) await JourneyStore.activate(created);
     if (mounted) Navigator.pop(context);
   }
 
@@ -141,11 +146,43 @@ class _JourneyEditorState extends State<JourneyEditor> {
     if (mounted) Navigator.pop(context);
   }
 
+  Future<void> _delete() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Delete journey?"),
+        content: const Text("This removes it from your journeys."),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Cancel")),
+          TextButton(
+              style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text("Delete")),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+    final journey = await JourneyStore.byId(widget.journeyId!);
+    if (journey != null) await JourneyStore.delete(journey);
+    if (mounted) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:
-          AppBar(title: Text(widget.isNew ? "New journey" : "Edit journey")),
+      appBar: AppBar(
+        title: Text(widget.isNew ? "New journey" : "Edit journey"),
+        actions: [
+          if (!widget.isNew && widget.journeyId != null)
+            IconButton(
+              onPressed: _loading ? null : _delete,
+              icon: const Icon(Icons.delete_outline),
+            ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
