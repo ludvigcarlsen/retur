@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/models/tripresponse.dart';
 import 'package:retur/theme.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:retur/utils/transportmodes.dart';
@@ -27,6 +28,18 @@ class LegCard extends StatelessWidget {
             constraints: BoxConstraints(minHeight: height, minWidth: height),
             child: Center(child: child)),
       ),
+    );
+  }
+
+  static Widget forLeg(Leg leg, {double height = 23, double padding = 6}) {
+    final isWalk = leg.mode == TransportMode.foot.name;
+    return LegCard(
+      height: height,
+      padding: padding,
+      color: TransportMode.getColor(leg.mode),
+      child: isWalk
+          ? LegCard.walkLeg(leg.duration)
+          : LegCard.transportLeg(leg.mode, leg.line?.publicCode),
     );
   }
 

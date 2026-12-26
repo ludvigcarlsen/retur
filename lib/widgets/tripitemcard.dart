@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:intl/intl.dart';
-import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/theme.dart';
 
 import 'leg_card.dart';
@@ -43,17 +42,7 @@ class TripCard extends StatelessWidget {
         break;
       }
 
-      var leg = patterns.legs[i];
-      Widget child = leg.mode == TransportMode.foot.name
-          ? LegCard.walkLeg(leg.duration)
-          : LegCard.transportLeg(leg.mode, leg.line?.publicCode);
-
-      children.add(LegCard(
-        height: legCardHeight,
-        padding: 6,
-        color: TransportMode.getColor(leg.mode),
-        child: child,
-      ));
+      children.add(LegCard.forLeg(patterns.legs[i], height: legCardHeight));
       children.add(const SizedBox(width: 4));
     }
     children.add(const Spacer());
