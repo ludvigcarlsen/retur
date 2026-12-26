@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:retur/models/tripresponse.dart';
@@ -25,6 +26,14 @@ class MediumWidgetPreview extends StatelessWidget {
   static const _refWidth = 361.0;
   static const _aspect = 2.146;
 
+  // Widgets use the OS system font, not the app's brand font, so the preview
+  // matches what's actually on the Home Screen.
+  static String get _systemFont =>
+      defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.macOS
+          ? 'CupertinoSystemText'
+          : 'Roboto';
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
@@ -32,35 +41,38 @@ class MediumWidgetPreview extends StatelessWidget {
       final s = w / _refWidth;
       final h = w / _aspect;
       final scheme = Theme.of(context).colorScheme;
-      return Container(
-        height: h,
-        padding: EdgeInsets.all(15 * s),
-        decoration: BoxDecoration(
-          color: scheme.surface,
-          borderRadius: BorderRadius.circular(22 * s),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Center(
-                child: SizedBox(
-                  height: h * 0.5,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _times(context, s),
-                      _rail(s),
-                      Flexible(child: _names(s)),
-                    ],
+      return DefaultTextStyle.merge(
+        style: TextStyle(fontFamily: _systemFont),
+        child: Container(
+          height: h,
+          padding: EdgeInsets.all(15 * s),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(22 * s),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Center(
+                  child: SizedBox(
+                    height: h * 0.5,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _times(context, s),
+                        _rail(s),
+                        Flexible(child: _names(s)),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            _legs(s),
-          ],
+              _legs(s),
+            ],
+          ),
         ),
       );
     });
