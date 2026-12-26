@@ -2,12 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/screens/favorites.dart';
 import 'package:retur/screens/routine.dart';
+import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 
 /// App-level settings, distinct from the per-journey filter/settings that live
 /// inside a journey.
-class Settings extends StatelessWidget {
+class Settings extends StatefulWidget {
   const Settings({super.key});
+
+  @override
+  State<Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<Settings> {
+  bool _routineEnabled = false;
+  bool _permissionGap = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final enabled = await JourneyStore.routineEnabled();
+    final perm = await RoutinePermissions.read();
+    if (!mounted) return;
+    setState(() {
+      _routineEnabled = enabled;
+      _permissionGap =
+          enabled && perm.foregroundGranted && !perm.alwaysGranted;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +52,23 @@ class Settings extends StatelessWidget {
           ListTile(
             leading: SvgPicture.asset('assets/pin.svg', height: 24),
             title: const Text("Routine"),
-            subtitle: const Text("Show the way home based on your location"),
+            subtitle: const Text("Let your widget follow you"),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_permissionGap)
+                  Icon(Icons.error_outline,
+                      size: 18, color: Theme.of(context).colorScheme.error)
+                else
+                  Text(_routineEnabled ? "On" : "Off",
+                      style: Theme.of(context).listTileTheme.subtitleTextStyle),
+                const SizedBox(width: 6),
+                const Icon(Icons.chevron_right, size: 20),
+              ],
+            ),
             onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const RoutinePage())),
+                    MaterialPageRoute(builder: (_) => const RoutinePage()))
+                .then((_) => _load()),
           ),
           ListTile(
             leading: const Icon(Icons.smartphone),
