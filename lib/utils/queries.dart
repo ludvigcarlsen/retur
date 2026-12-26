@@ -46,6 +46,11 @@ class Queries {
                 publicCode
                 name
               }
+              fromEstimatedCall {
+                destinationDisplay {
+                  frontText
+                }
+              }
             }
             distance
             expectedEndTime

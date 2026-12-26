@@ -1,7 +1,7 @@
 import 'package:retur/models/tripresponse.dart';
 
-Leg sampleLeg(String mode, String code) =>
-    Leg(mode, null, null, Line(null, code, null));
+Leg sampleLeg(String mode, String code, [String? dest]) =>
+    Leg(mode, null, null, Line(null, code, null), frontText: dest);
 
 TripPattern sampleTripPattern(List<Leg> legs,
     {int startInMin = 4, int durationMin = 21}) {

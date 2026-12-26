@@ -79,12 +79,15 @@ class Leg {
   double? distance;
   int? duration;
   Line? line;
+  String? frontText;
 
-  Leg(this.mode, this.distance, this.duration, this.line);
+  Leg(this.mode, this.distance, this.duration, this.line, {this.frontText});
 
   factory Leg.fromJson(Map<String, dynamic> json) {
     return Leg(json['mode'], json['distance'], json['duration'],
-        json['line'] != null ? Line.fromJson(json['line']) : null);
+        json['line'] != null ? Line.fromJson(json['line']) : null,
+        frontText: json['fromEstimatedCall']?['destinationDisplay']
+            ?['frontText'] as String?);
   }
 }
 
