@@ -153,14 +153,18 @@ class MediumWidgetPreview extends StatelessWidget {
             .toList() ??
         const [];
     if (legs.isEmpty) return SizedBox(height: 25 * s);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (final leg in legs.take(3)) ...[
-          _legChip(leg, s),
-          SizedBox(width: 3 * s),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (final leg in legs.take(3)) ...[
+            _legChip(leg, s),
+            SizedBox(width: 3 * s),
+          ],
         ],
-      ],
+      ),
     );
   }
 
