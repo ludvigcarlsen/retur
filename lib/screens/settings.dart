@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/constants.dart';
 import 'package:retur/screens/favorites.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
+import 'package:retur/widgets/brand_mark.dart';
 
 /// App-level settings, distinct from the per-journey filter/settings that live
 /// inside a journey.
@@ -76,6 +78,23 @@ class _SettingsState extends State<Settings> {
             subtitle: const Text("A quick walkthrough"),
             onTap: () => openAddWidget(context),
           ),
+          _brandFooter(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _brandFooter(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      child: Column(
+        children: [
+          BrandMark(height: 22, color: muted),
+          const SizedBox(height: 10),
+          Text(kAppName,
+              style: TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w600, color: muted)),
         ],
       ),
     );

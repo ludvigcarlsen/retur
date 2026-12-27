@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:retur/constants.dart';
 import 'package:retur/screens/main_navigation.dart';
 import 'package:retur/theme.dart';
 
@@ -15,7 +16,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "Retur",
+      title: kAppName,
       theme: appTheme,
       debugShowCheckedModeBanner: false,
       home: const MainNavigation(),
