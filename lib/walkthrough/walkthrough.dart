@@ -3,9 +3,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/models/journey.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/widget_pin.dart';
+import 'package:retur/widgets/journey_widget_preview.dart';
 import 'package:retur/widgets/modal_wrapper.dart';
 
 part 'common.dart';
@@ -15,26 +17,25 @@ part 'ios.dart';
 /// supports it, otherwise the how-to (iOS animation / Android text steps).
 Future<void> openAddWidget(BuildContext context) async {
   if (await WidgetPin.isSupported()) {
-    if (context.mounted) showAddWidgetSheet(context, canPin: true);
+    if (context.mounted) showAddWidgetSheet(context);
   } else if (context.mounted) {
     showWidgetWalkthrough(context);
   }
 }
 
-/// Lets the user pick a widget layout (Compact / Board) and add it. On Android
-/// with a supporting launcher each layout pins directly; on iOS (and older /
-/// unsupported Android) the previews are reference + a link to the walkthrough.
-Future<void> showAddWidgetSheet(BuildContext context, {bool? canPin}) async {
-  final pin = canPin ?? await WidgetPin.isSupported();
-  final active = await JourneyStore.activeDraft();
+/// First-run / Settings sheet. Where the launcher can pin (Android) it's the
+/// Compact/Board carousel; otherwise (iOS) the live widget preview with a link
+/// to the how-to.
+Future<void> showAddWidgetSheet(BuildContext context) async {
+  final canPin = await WidgetPin.isSupported();
+  final draft = await JourneyStore.activeDraft();
   if (!context.mounted) return;
   showModalBottomSheet(
     isScrollControlled: true,
     useSafeArea: true,
     context: context,
     builder: (_) => ModalWrapper(
-      child: _AddWidgetChooser(
-          canPin: pin, from: active?.from?.name, to: active?.to?.name),
+      child: _AddWidgetChooser(canPin: canPin, draft: draft),
     ),
   );
 }
@@ -51,7 +52,7 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Platform.isAndroid
-                ? _androidSteps()
+                ? _stepRows(_androidStepText)
                 : LayoutBuilder(
                     builder: (context, c) {
                       // as large as fits the available box
@@ -73,20 +74,21 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
   );
 }
 
-Widget _androidSteps() {
-  const steps = [
-    "Long-press your Home Screen",
-    "Tap Widgets",
-    "Find Retur",
-    "Drag a widget to your Home Screen",
-  ];
+const _androidStepText = [
+  "Touch and hold the Home Screen",
+  "Tap Widgets",
+  "Find Retur",
+  "Drag it to your Home Screen",
+];
+
+Widget _stepRows(List<String> steps) {
   return Column(
-    mainAxisAlignment: MainAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       for (var i = 0; i < steps.length; i++)
         Padding(
-          padding: EdgeInsets.only(bottom: i < steps.length - 1 ? 22 : 0),
+          padding: EdgeInsets.only(bottom: i < steps.length - 1 ? 20 : 0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -116,21 +118,19 @@ Widget _androidSteps() {
   );
 }
 
-/// Sheet body. On Android (supporting launcher) it's an iOS-gallery-style
-/// carousel of the layouts with a big Add button; otherwise the walkthrough link.
+/// Sheet body: an iOS-gallery-style carousel of the widget layouts with a big
+/// button that pins the chosen one.
 class _AddWidgetChooser extends StatefulWidget {
-  const _AddWidgetChooser({required this.canPin, this.from, this.to});
+  const _AddWidgetChooser({required this.canPin, this.draft});
 
   final bool canPin;
-  final String? from;
-  final String? to;
+  final JourneyDraft? draft;
 
   @override
   State<_AddWidgetChooser> createState() => _AddWidgetChooserState();
 }
 
 class _AddWidgetChooserState extends State<_AddWidgetChooser> {
-  // peeking viewport so the next/previous layout shows at the edges
   final _controller = PageController(viewportFraction: 0.74);
   int _page = 0;
 
@@ -144,12 +144,76 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
   }
 
   Widget _mock(int i) => i == 0
-      ? _CompactMock(from: widget.from, to: widget.to)
-      : _ReturMock(from: widget.from, to: widget.to);
+      ? _CompactMock(from: widget.draft?.from?.name, to: widget.draft?.to?.name)
+      : _ReturMock(from: widget.draft?.from?.name, to: widget.draft?.to?.name);
 
   @override
-  Widget build(BuildContext context) {
-    return widget.canPin ? _carousel(context) : _guide(context);
+  Widget build(BuildContext context) =>
+      widget.canPin ? _carousel(context) : _preview(context);
+
+  Widget _preview(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final d = widget.draft;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text("Your journey is ready!",
+              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 40),
+          if (d?.from != null && d?.to != null)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 22,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: JourneyWidgetPreview(
+                fromName: d!.from!.name,
+                toName: d.to!.name,
+                from: d.from,
+                to: d.to,
+                filter: d.filter,
+              ),
+            ),
+          const SizedBox(height: 42),
+          Text("Add your first widget to see it on your Home Screen.",
+              style: TextStyle(
+                  fontSize: 15,
+                  height: 1.45,
+                  color: scheme.onSurface.withValues(alpha: 0.65))),
+          const SizedBox(height: 2),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => showWidgetWalkthrough(context),
+              style: TextButton.styleFrom(
+                foregroundColor: scheme.primary,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text("How to add a widget",
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Icon(Icons.chevron_right, size: 18),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _carousel(BuildContext context) {
@@ -217,41 +281,4 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
-
-  // iOS / unsupported: can't pre-select, so point to the walkthrough.
-  Widget _guide(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.5,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text("Add a widget",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 14),
-          const Text(
-            "Close the app to add your journey as a widget on your Home Screen",
-            style: TextStyle(height: 1.4),
-          ),
-          const SizedBox(height: 24),
-          TextButton(
-            onPressed: () => showWidgetWalkthrough(context),
-            style: TextButton.styleFrom(
-              foregroundColor: _accent,
-              padding: const EdgeInsets.all(0),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              alignment: Alignment.centerLeft,
-            ),
-            child: const Text("How to add a widget?"),
-          ),
-          Text(
-            "You can always view this later in Settings",
-            style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
 }

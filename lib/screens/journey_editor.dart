@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:retur/theme.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:retur/models/trip_settings.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/tripresponse.dart';
@@ -132,10 +130,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
         from: from, to: to, filter: filter, settings: settings));
     // Only the first journey claims the widget; later ones are added as cards
     // and promoted manually via "Show on widget".
-    final activeId = await JourneyStore.activeId();
-    final hasActive =
-        activeId != null && await JourneyStore.byId(activeId) != null;
-    if (!hasActive) await JourneyStore.activate(created);
+    await JourneyStore.activateIfNone(created);
     if (mounted) Navigator.pop(context);
   }
 
@@ -191,48 +186,20 @@ class _JourneyEditorState extends State<JourneyEditor> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        TripInputCard(
-                          fromName: _labelFor(from) ?? from?.name,
-                          toName: _labelFor(to) ?? to?.name,
-                          onFromTap: () => _pick(isFrom: true),
-                          onToTap: () => _pick(isFrom: false),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Row(
-                            children: [
-                              Column(
-                                children: [
-                                  SvgPicture.asset('assets/dot.svg', height: 13),
-                                  Container(
-                                    width: 2,
-                                    height: 32,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outlineVariant,
-                                  ),
-                                  SvgPicture.asset('assets/pin.svg', height: 18),
-                                ],
-                              ),
-                              const Spacer(),
-                              SwapButton(
-                                onPressed: () {
-                                  final temp = from;
-                                  setState(() {
-                                    from = to;
-                                    to = temp;
-                                    tripResponse = getTrip();
-                                  });
-                                  _autosave();
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    TripInputHeader(
+                      fromName: _labelFor(from) ?? from?.name,
+                      toName: _labelFor(to) ?? to?.name,
+                      onFromTap: () => _pick(isFrom: true),
+                      onToTap: () => _pick(isFrom: false),
+                      onSwap: () {
+                        final temp = from;
+                        setState(() {
+                          from = to;
+                          to = temp;
+                          tripResponse = getTrip();
+                        });
+                        _autosave();
+                      },
                     ),
                     const SizedBox(height: 10.0),
                     Expanded(
@@ -363,25 +330,3 @@ class FlexButton extends StatelessWidget {
   }
 }
 
-class SwapButton extends StatelessWidget {
-  final Function()? onPressed;
-  const SwapButton({super.key, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ButtonStyle(
-          padding: const WidgetStatePropertyAll(EdgeInsets.all(8)),
-          minimumSize: const WidgetStatePropertyAll(Size.zero),
-          shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.box),
-            ),
-          ),
-          backgroundColor: WidgetStatePropertyAll(
-              Theme.of(context).colorScheme.secondaryContainer)),
-      onPressed: onPressed,
-      child: const RotatedBox(quarterTurns: 1, child: Icon(Icons.sync_alt)),
-    );
-  }
-}

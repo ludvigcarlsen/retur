@@ -14,6 +14,7 @@ import 'package:retur/widgets/quick_return_header.dart';
 
 import '../models/journey.dart';
 
+/// Full-page stop picker: a search bar that pops the chosen [StopPlace].
 class Search extends StatefulWidget {
   final String? locationName;
   const Search({super.key, this.locationName});
@@ -23,61 +24,13 @@ class Search extends StatefulWidget {
 }
 
 class _SearchState extends State<Search> {
-  static const _suggestionHeight = 52.0;
-
-  late TextEditingController textController;
-  Future<SearchResponse>? searchResponse;
-  List<Place> _places = [];
-  final _debouncer = Debouncer(milliseconds: 500);
-
-  @override
-  void initState() {
-    super.initState();
-
-    textController = TextEditingController(text: widget.locationName);
-    textController.addListener(_onTextChanged);
-    _loadPlaces();
-  }
-
-  Future<void> _loadPlaces() async {
-    final places = await JourneyStore.places();
-    if (mounted) setState(() => _places = places);
-  }
-
-  void _onTextChanged() {
-    // rebuild so the body swaps between suggestions-only and results
-    setState(() {});
-    if (textController.text.isEmpty) return;
-
-    _debouncer.run(
-      () {
-        if (mounted) {
-          setState(() {
-            searchResponse = _search(textController.text);
-          });
-        }
-      },
-    );
-  }
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.locationName);
 
   @override
   void dispose() {
-    _debouncer.cancel();
-    textController.removeListener(_onTextChanged);
-    textController.dispose();
+    _controller.dispose();
     super.dispose();
-  }
-
-  String getURL(String text, {String lang = "no", int size = 20}) {
-    return "${Queries.geocoderBaseUrl}/autocomplete?lang=$lang&text=$text&size=$size";
-  }
-
-  Future<SearchResponse> _search(String text) async {
-    final url = getURL(text);
-    final headers = Queries.headers;
-
-    final response = await http.get(Uri.parse(url), headers: headers);
-    return SearchResponse.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
   }
 
   @override
@@ -99,13 +52,17 @@ class _SearchState extends State<Search> {
                   Expanded(
                     child: TextField(
                       autofocus: true,
-                      controller: textController,
+                      controller: _controller,
+                      onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.box),
                         ),
                         suffixIcon: IconButton(
-                          onPressed: textController.clear,
+                          onPressed: () {
+                            _controller.clear();
+                            setState(() {});
+                          },
                           icon: const Icon(Icons.clear),
                         ),
                       ),
@@ -114,26 +71,100 @@ class _SearchState extends State<Search> {
                 ],
               ),
               Expanded(
-                child: QuickReturnHeader(
-                  // re-keyed on clear so a hidden header springs back when the
-                  // results go away
-                  key: ValueKey(textController.text.isEmpty),
-                  header: _places.isEmpty
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          child: SizedBox(
-                              height: _suggestionHeight, child: _suggestions()),
-                        ),
-                  builder: (context, topInset) => textController.text.isEmpty
-                      ? const SizedBox.shrink()
-                      : _results(topInset),
+                child: StopSearchResults(
+                  query: _controller.text,
+                  onPick: (stop) => Navigator.pop(context, stop),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Debounced Entur stop search: a row of saved-place suggestions above the
+/// geocoder results, driven by [query] and reporting the pick via [onPick].
+/// Shared by the standalone [Search] page and the combined journey setup.
+class StopSearchResults extends StatefulWidget {
+  const StopSearchResults({
+    super.key,
+    required this.query,
+    required this.onPick,
+  });
+
+  final String query;
+  final void Function(StopPlace) onPick;
+
+  @override
+  State<StopSearchResults> createState() => _StopSearchResultsState();
+}
+
+class _StopSearchResultsState extends State<StopSearchResults> {
+  static const _suggestionHeight = 52.0;
+
+  Future<SearchResponse>? _response;
+  List<Place> _places = [];
+  final _debouncer = Debouncer(milliseconds: 500);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlaces();
+    if (widget.query.isNotEmpty) _response = _search(widget.query);
+  }
+
+  @override
+  void didUpdateWidget(StopSearchResults old) {
+    super.didUpdateWidget(old);
+    if (old.query == widget.query) return;
+    if (widget.query.isEmpty) {
+      _debouncer.cancel();
+      setState(() => _response = null);
+      return;
+    }
+    _debouncer.run(() {
+      if (!mounted) return;
+      final response = _search(widget.query);
+      setState(() {
+        _response = response;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _debouncer.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadPlaces() async {
+    final places = await JourneyStore.places();
+    if (mounted) setState(() => _places = places);
+  }
+
+  Future<SearchResponse> _search(String text) async {
+    final url =
+        "${Queries.geocoderBaseUrl}/autocomplete?lang=no&text=$text&size=20";
+    final response = await http.get(Uri.parse(url), headers: Queries.headers);
+    return SearchResponse.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return QuickReturnHeader(
+      // re-keyed on clear so a hidden header springs back when results go away
+      key: ValueKey(widget.query.isEmpty),
+      header: _places.isEmpty
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              child:
+                  SizedBox(height: _suggestionHeight, child: _suggestions()),
+            ),
+      builder: (context, topInset) =>
+          widget.query.isEmpty ? const SizedBox.shrink() : _results(topInset),
     );
   }
 
@@ -158,7 +189,7 @@ class _SearchState extends State<Search> {
       child: Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.box),
-          onTap: () => Navigator.pop(context, p.stop),
+          onTap: () => widget.onPick(p.stop),
           child: SizedBox(
             height: _suggestionHeight,
             child: Padding(
@@ -185,7 +216,7 @@ class _SearchState extends State<Search> {
 
   Widget _results(double topInset) {
     return FutureBuilder(
-      future: searchResponse,
+      future: _response,
       builder: (context, snapshot) {
         if (snapshot.hasError) return Text(snapshot.error.toString());
         if (!snapshot.hasData) return const SizedBox.shrink();
@@ -195,8 +226,7 @@ class _SearchState extends State<Search> {
           itemCount: features.length,
           itemBuilder: (context, index) => LocationCard(
             feature: features[index],
-            onTap: () =>
-                Navigator.pop(context, StopPlace.fromFeature(features[index])),
+            onTap: () => widget.onPick(StopPlace.fromFeature(features[index])),
           ),
         );
       },

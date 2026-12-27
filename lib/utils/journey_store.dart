@@ -273,6 +273,14 @@ class JourneyStore {
     if (j != null) await activate(j);
   }
 
+  /// Activates [j] only when no live journey is active, so the first journey
+  /// added claims the widget while later ones are promoted manually.
+  static Future<void> activateIfNone(Journey j) async {
+    final id = await activeId();
+    final hasActive = id != null && await byId(id) != null;
+    if (!hasActive) await activate(j);
+  }
+
   /// The active journey resolved to concrete endpoints (or null if none).
   static Future<JourneyDraft?> activeDraft() async {
     final journeys = await load();

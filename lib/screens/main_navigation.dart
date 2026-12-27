@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:retur/models/journey.dart';
+import 'package:retur/screens/first_run_welcome.dart';
 import 'package:retur/screens/journeys.dart';
 import 'package:retur/screens/settings.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 
-/// Root scaffold holding the bottom navbar. Pages are kept alive in an
-/// IndexedStack so switching tabs preserves their state.
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -15,47 +15,73 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _index = 0;
-  bool _hasJourneys = true;
+  bool _loading = true;
+  bool _hasJourneys = false;
+  bool _onboarding = false;
 
   static const _pages = [Journeys(), Settings()];
 
   @override
   void initState() {
     super.initState();
-    _loadHasJourneys();
-    JourneyStore.revision.addListener(_loadHasJourneys);
+    _load();
+    JourneyStore.revision.addListener(_load);
   }
 
   @override
   void dispose() {
-    JourneyStore.revision.removeListener(_loadHasJourneys);
+    JourneyStore.revision.removeListener(_load);
     super.dispose();
   }
 
-  Future<void> _loadHasJourneys() async {
+  Future<void> _load() async {
     final has = (await JourneyStore.load()).isNotEmpty;
-    if (mounted && has != _hasJourneys) setState(() => _hasJourneys = has);
+    if (!mounted) return;
+    setState(() {
+      _hasJourneys = has;
+      _loading = false;
+    });
+  }
+
+  Future<void> _persistOnboarding(StopPlace from, StopPlace to) async {
+    _onboarding = true;
+    final created =
+        await JourneyStore.createJourney(JourneyDraft(from: from, to: to));
+    await JourneyStore.activateIfNone(created);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Before the first journey exists, the Journeys page is a full-screen
-    // welcome: no tabs to switch to yet.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      child: _screen(),
+    );
+  }
+
+  Widget _screen() {
+    if (_loading) {
+      return const Scaffold(
+          key: ValueKey('loading'),
+          body: Center(child: CircularProgressIndicator()));
+    }
+    if (_onboarding || !_hasJourneys) {
+      return FirstRunWelcome(
+        key: const ValueKey('onboarding'),
+        onPersist: _persistOnboarding,
+        onFinish: () => setState(() => _onboarding = false),
+      );
+    }
     return Scaffold(
-      body: IndexedStack(
-          index: _hasJourneys ? _index : 0, children: _pages),
-      bottomNavigationBar: _hasJourneys
-          ? _NavBar(
-              index: _index,
-              onSelect: (i) => setState(() => _index = i),
-            )
-          : null,
+      key: const ValueKey('home'),
+      body: IndexedStack(index: _index, children: _pages),
+      bottomNavigationBar: _NavBar(
+        index: _index,
+        onSelect: (i) => setState(() => _index = i),
+      ),
     );
   }
 }
 
-/// Each tab is a pill (icon + label together) styled like the app's buttons:
-/// the selected one borrows the ElevatedButton theme's colors.
 class _NavBar extends StatelessWidget {
   const _NavBar({required this.index, required this.onSelect});
 
@@ -107,7 +133,7 @@ class _NavBar extends StatelessWidget {
       top: false,
       child: Container(
         color: theme.scaffoldBackgroundColor,
-        height: 66, // a bottom bar needs a bounded height; pills center within it
+        height: 66,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [

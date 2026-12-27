@@ -29,6 +29,7 @@ class _JourneysState extends State<Journeys> {
   bool _routineEnabled = false;
   bool _routinePromoDismissed = false;
   bool _loading = true;
+  bool _promptChecked = false;
 
   @override
   void initState() {
@@ -67,6 +68,15 @@ class _JourneysState extends State<Journeys> {
       _routinePromoDismissed = promoDismissed;
       _loading = false;
     });
+    _maybePromptWidget();
+  }
+
+  Future<void> _maybePromptWidget() async {
+    if (_promptChecked || _journeys.isEmpty) return;
+    _promptChecked = true;
+    if (await JourneyStore.widgetPromptShown()) return;
+    await JourneyStore.setWidgetPromptShown(true);
+    if (mounted) showAddWidgetSheet(context);
   }
 
   Journey? get _active {
@@ -82,10 +92,6 @@ class _JourneysState extends State<Journeys> {
     await Navigator.push(context,
         MaterialPageRoute(builder: (_) => const JourneyEditor(isNew: true)));
     await _load();
-    if (_journeys.isNotEmpty && !await JourneyStore.widgetPromptShown()) {
-      await JourneyStore.setWidgetPromptShown(true);
-      if (mounted) showAddWidgetSheet(context);
-    }
   }
 
   Future<void> _open(Journey journey) async {
@@ -111,9 +117,6 @@ class _JourneysState extends State<Journeys> {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    if (_journeys.isEmpty) {
-      return Scaffold(body: _intro());
-    }
     return Scaffold(
       appBar: AppBar(
         title: const Text("Journeys"),
@@ -133,10 +136,8 @@ class _JourneysState extends State<Journeys> {
             _promoBanner(),
             const SizedBox(height: 14),
           ],
-          if (active != null) _hero(active),
-          if (others.isNotEmpty) const SizedBox(height: 20),
-          for (final j in others) ...[
-            _dismissibleCard(j),
+          for (final j in [if (active != null) active, ...others]) ...[
+            _dismissibleCard(j, active: j.id == active?.id),
             const SizedBox(height: 10),
           ],
         ],
@@ -146,21 +147,7 @@ class _JourneysState extends State<Journeys> {
 
   bool get _showPromo => !_routineEnabled && !_routinePromoDismissed;
 
-  Widget _hero(Journey active) => GestureDetector(
-        onTap: () => _open(active),
-        behavior: HitTestBehavior.opaque,
-        child: JourneyWidgetPreview(
-          key: ValueKey('hero-${active.id}'),
-          fromName: _displayName(active.fromPlaceId),
-          toName: _displayName(active.toPlaceId),
-          from: _stop(active.fromPlaceId),
-          to: _stop(active.toPlaceId),
-          filter: active.filter,
-          includeFirstWalk: active.settings.includeFirstWalk,
-        ),
-      );
-
-  Widget _dismissibleCard(Journey journey) => Dismissible(
+  Widget _dismissibleCard(Journey journey, {bool active = false}) => Dismissible(
         key: ValueKey(journey.id),
         direction: DismissDirection.endToStart,
         onDismissed: (_) => _delete(journey),
@@ -179,6 +166,7 @@ class _JourneysState extends State<Journeys> {
           from: _stop(journey.fromPlaceId),
           to: _stop(journey.toPlaceId),
           filter: journey.filter,
+          active: active,
           onTap: () => _open(journey),
         ),
       );
@@ -231,72 +219,6 @@ class _JourneysState extends State<Journeys> {
     );
   }
 
-  Widget _intro() {
-    final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Spacer(flex: 3),
-            const Text("Add your first journey",
-                style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 10),
-            Text("Its next departures appear on your Home Screen.",
-                style: TextStyle(
-                    fontSize: 15,
-                    height: 1.4,
-                    color: scheme.onSurface.withValues(alpha: 0.6))),
-            const SizedBox(height: 28),
-            _starterCard(scheme),
-            const Spacer(flex: 4),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _starterCard(ColorScheme scheme) {
-    Widget field(String label) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: 16, color: scheme.onSurface.withValues(alpha: 0.4))),
-        );
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.box),
-        onTap: _create,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(kCardPadding, 4, kCardPadding, 4),
-          child: Row(
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset('assets/dot.svg', height: 11),
-                  Container(width: 2, height: 22, color: scheme.outlineVariant),
-                  SvgPicture.asset('assets/pin.svg', height: 15),
-                ],
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    field("From"),
-                    Divider(height: 1, color: scheme.outlineVariant),
-                    field("To"),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _JourneyCard extends StatefulWidget {
@@ -307,6 +229,7 @@ class _JourneyCard extends StatefulWidget {
     required this.to,
     required this.filter,
     required this.onTap,
+    this.active = false,
   });
 
   final String fromName;
@@ -315,6 +238,7 @@ class _JourneyCard extends StatefulWidget {
   final StopPlace? to;
   final TripFilter filter;
   final VoidCallback onTap;
+  final bool active;
 
   @override
   State<_JourneyCard> createState() => _JourneyCardState();
@@ -335,6 +259,12 @@ class _JourneyCardState extends State<_JourneyCard> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
+      shape: widget.active
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.box),
+              side: BorderSide(color: scheme.primary, width: 1.5),
+            )
+          : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.box),
         onTap: widget.onTap,
