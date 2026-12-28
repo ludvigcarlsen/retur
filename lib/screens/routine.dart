@@ -10,6 +10,7 @@ import 'package:retur/screens/search.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
+import 'package:retur/widgets/app_switch.dart';
 
 class RoutinePage extends StatefulWidget {
   const RoutinePage({super.key});
@@ -27,10 +28,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
 
   bool get _isSetUp => _home != null;
 
-  // iOS grants Always provisionally and confirms later, so a real gap only
-  // shows once foreground is held but Always still isn't.
-  bool get _permissionGap =>
-      _enabled && _perm.foregroundGranted && !_perm.alwaysGranted;
+  bool get _permissionGap => _enabled && !_perm.alwaysGranted;
 
   @override
   void initState() {
@@ -92,7 +90,20 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Auto journeys")),
+      appBar: AppBar(
+        title: const Text("Auto journeys"),
+        actions: (_loading || !_isSetUp)
+            ? null
+            : [
+                Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: AppSwitch(
+                    value: _enabled,
+                    onChanged: _busy ? null : _toggle,
+                  ),
+                ),
+              ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : (_isSetUp ? _management() : _promo()),
@@ -121,8 +132,22 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     );
   }
 
+  Future<void> _reRequestLocation() async {
+    setState(() => _busy = true);
+    try {
+      await RoutinePermissions.requestForeground();
+      await RoutinePermissions.requestBackground();
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+        await _refresh();
+      }
+    }
+  }
+
   Widget _permissionWarning() {
     final scheme = Theme.of(context).colorScheme;
+    final canReask = !_perm.foregroundGranted && !_perm.foregroundBlocked;
     return Container(
       padding: const EdgeInsets.all(kCardPadding),
       decoration: BoxDecoration(
@@ -134,30 +159,33 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
         children: [
           Row(
             children: [
-              Icon(Icons.error_outline, size: 20, color: scheme.error),
+              Icon(Icons.info_outline, size: 20, color: scheme.error),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text("Background location is off",
-                    style: TextStyle(fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text("Your widget isn't updating",
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600, color: scheme.error)),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            "This needs Always location access to update your widget as you move.",
-            style: TextStyle(
-                height: 1.4, color: scheme.onSurface.withValues(alpha: 0.7)),
-          ),
+          Text("It needs access to your location in the background.",
+              style: TextStyle(
+                  height: 1.4, color: scheme.onSurface.withValues(alpha: 0.7))),
           const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: RoutinePermissions.openSettings,
+              onPressed: _busy
+                  ? null
+                  : (canReask
+                      ? _reRequestLocation
+                      : RoutinePermissions.openSettings),
               style: TextButton.styleFrom(
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: const Text("Open Settings"),
+              child: Text(canReask ? "Enable location" : "Open Settings"),
             ),
           ),
         ],
@@ -166,44 +194,68 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   }
 
   Widget _management() {
-    final home = _home!;
-    return ListView(
-      padding: const EdgeInsets.all(20),
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_permissionGap) ...[
           _permissionWarning(),
           const SizedBox(height: 16),
         ],
-        Card(
-          child: SwitchListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: kCardPadding),
-            title: const Text("Auto journeys"),
-            subtitle: const Text("Updates your widget as you move"),
-            value: _enabled,
-            onChanged: _busy ? null : _toggle,
-          ),
-        ),
-        const SizedBox(height: 16),
-        Card(
-          child: ListTile(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: kCardPadding),
-            titleAlignment: ListTileTitleAlignment.center,
-            leading: SizedBox(
-              width: 22,
-              height: 22,
-              child: SvgPicture.asset('assets/house.svg', fit: BoxFit.contain),
-            ),
-            title: const Text("Home"),
-            subtitle: Text(home.stop.name),
-            trailing: TextButton(
-              onPressed: _busy ? null : _changeHome,
-              child: const Text("Change"),
-            ),
-          ),
-        ),
+        _homeCard(_home!),
       ],
+    );
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        _enabled
+            ? body
+            : Opacity(opacity: 0.4, child: IgnorePointer(child: body)),
+      ],
+    );
+  }
+
+  Widget _homeCard(Place home) {
+    return Card(
+      child: InkWell(
+        onTap: _busy ? null : _changeHome,
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: kCardMinHeight),
+          padding: const EdgeInsets.symmetric(horizontal: kCardPadding),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: SvgPicture.asset('assets/house.svg', fit: BoxFit.contain),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("Home", style: Theme.of(context).textTheme.bodyLarge),
+                    Text(home.stop.name,
+                        style:
+                            Theme.of(context).listTileTheme.subtitleTextStyle),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: _busy ? null : _changeHome,
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.all(10),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Icon(Icons.edit, size: 18),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

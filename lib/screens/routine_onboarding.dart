@@ -14,11 +14,9 @@ import 'package:url_launcher/url_launcher.dart';
 /// if permissions change in Settings, and cancelling just pops. Once a home is
 /// set and location is granted, a done step confirms it; its button pops `true`.
 ///
-/// Background (Always) is NOT a separate step: granting When-In-Use plus firing
-/// the Always request yields iOS "provisional Always", and iOS surfaces its own
-/// "Change to Always Allow" prompt later, when the widget first uses location in
-/// the background. Forcing it here (and dead-ending to Settings) fights that
-/// model, so we request it inline and let iOS own the upgrade.
+/// Background (Always) isn't its own step: iOS requires When-In-Use before it,
+/// so the one location step asks for both (two system dialogs) rather than
+/// deferring to iOS's provisional-Always prompt, whose timing we can't control.
 enum _Step { home, foreground, foregroundBlocked, done }
 
 class RoutineOnboarding extends StatefulWidget {
@@ -148,7 +146,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     );
   }
 
-  static const _totalSteps = 2;
+  static const _totalSteps = 3;
 
   // Fixed top offset for each step's content, so the icon/title stay anchored as
   // you move between pages instead of re-centering to each page's height.
@@ -164,75 +162,35 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       case _Step.foregroundBlocked:
         return 1;
       case _Step.done:
-        return _totalSteps;
+        return 2;
     }
   }
 
-  // The progress indicator as a little transit line: each step is a stop you
-  // pass, the line fills behind you, and the route ends at the destination pin
-  // (reached on the done step) — echoing the app's dot→line→pin journey motif.
   Widget _stepIndicator() {
     final scheme = Theme.of(context).colorScheme;
     final idx = _stepIndex;
-    final done = idx >= _totalSteps;
     final dur = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 300);
-    final faint = scheme.onSurface.withValues(alpha: 0.2);
-
-    Widget segment(bool filled) => Expanded(
-          child: AnimatedContainer(
-            duration: dur,
-            height: 2,
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            color: filled ? scheme.primary : faint,
-          ),
-        );
-
-    Widget stop(int i) {
-      final passed = i < idx;
-      final current = i == idx && !done;
-      final dot = AnimatedContainer(
-        duration: dur,
-        width: 12,
-        height: 12,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: (passed || current) ? scheme.primary : Colors.transparent,
-          border: (passed || current)
-              ? null
-              : Border.all(color: faint, width: 2),
-        ),
-      );
-      if (!current) return dot;
-      // "You are here" halo on the current stop.
-      return Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: scheme.primary.withValues(alpha: 0.2),
-        ),
-        child: dot,
-      );
-    }
+    final rail = scheme.outlineVariant;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
       child: Row(
         children: [
-          stop(0),
-          segment(idx > 0),
-          stop(1),
-          segment(idx > 1),
-          SizedBox(
-            width: 20,
-            height: 20,
-            child: SvgPicture.asset(
-              'assets/pin.svg',
-              colorFilter: ColorFilter.mode(
-                  done ? scheme.primary : faint, BlendMode.srcIn),
+          for (var i = 0; i < _totalSteps; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: AnimatedContainer(
+                duration: dur,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: idx >= i ? scheme.primary : rail,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -246,7 +204,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
           icon: _stepSvg('assets/pin.svg'),
           title: "Location access",
           body:
-              "Your widget uses your location to show the right journey for where you are. It updates in the background, so it needs Always access.",
+              "Your widget shows the right journey for wherever you are and updates as you move, even when the app is closed.",
           action: "Enable location",
           onAction: _requestLocation,
           footer: _privacyLink(),
