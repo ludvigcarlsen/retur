@@ -1,6 +1,6 @@
 {
-    "name": "retur",
-    "short_name": "retur",
+    "name": "Rutine",
+    "short_name": "Rutine",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#hexcode",

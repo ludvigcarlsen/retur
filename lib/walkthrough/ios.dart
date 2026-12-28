@@ -253,7 +253,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
         (_seg(ms, searchStart, searchStart + 700, curve: Curves.linear) * 5)
             .round()
             .clamp(0, 5);
-    final searchStr = 'Retur'.substring(0, typed);
+    final searchStr = 'Rutine'.substring(0, typed);
     final cursorOn = ms >= searchStart && ms < _spans['pickApp']!.start;
     final resultOpacity = _seg(ms, searchStart + 650, _spans['search']!.end,
         curve: Curves.easeOut);
@@ -605,7 +605,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                   width: w * 0.1, height: w * 0.1, fit: BoxFit.cover),
             ),
             SizedBox(width: w * 0.03),
-            const Text("Retur",
+            const Text("Rutine",
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 13,

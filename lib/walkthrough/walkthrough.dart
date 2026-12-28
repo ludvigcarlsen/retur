@@ -81,7 +81,7 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
 const _androidStepText = [
   "Touch and hold the Home Screen",
   "Tap Widgets",
-  "Find Retur",
+  "Find Rutine",
   "Drag it to your Home Screen",
 ];
 

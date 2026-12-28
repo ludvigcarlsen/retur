@@ -12,7 +12,7 @@
     <application
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
-        android:label="retur">
+        android:label="Rutine">
         <receiver
             android:name=".TripBoardWidget"
             android:exported="false">
