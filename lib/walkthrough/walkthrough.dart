@@ -4,8 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart';
+import 'package:retur/models/tripresponse.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/transportmodes.dart';
+import 'package:retur/utils/trip_service.dart';
+import 'package:retur/utils/trip_time.dart';
 import 'package:retur/utils/widget_pin.dart';
 import 'package:retur/widgets/journey_widget_preview.dart';
 import 'package:retur/widgets/modal_wrapper.dart';
@@ -133,9 +136,19 @@ class _AddWidgetChooser extends StatefulWidget {
 class _AddWidgetChooserState extends State<_AddWidgetChooser> {
   final _controller = PageController(viewportFraction: 0.74);
   int _page = 0;
+  late final Future<TripResponse?> _trip;
 
   static const _labels = ["Compact", "Board"];
   static const _which = ["compact", "board"];
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.draft;
+    _trip = widget.canPin && d?.from != null && d?.to != null
+        ? fetchTrip(d!.from!, d.to!, d.filter)
+        : Future.value(null);
+  }
 
   @override
   void dispose() {
@@ -143,9 +156,28 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
     super.dispose();
   }
 
-  Widget _mock(int i) => i == 0
-      ? _CompactMock(from: widget.draft?.from?.name, to: widget.draft?.to?.name)
-      : _ReturMock(from: widget.draft?.from?.name, to: widget.draft?.to?.name);
+  Widget _mock(int i) {
+    final d = widget.draft;
+    return FutureBuilder<TripResponse?>(
+      future: _trip,
+      builder: (_, snap) {
+        final loading = snap.connectionState == ConnectionState.waiting;
+        final patterns =
+            snap.data?.data.trip.tripPatterns ?? const <TripPattern>[];
+        return i == 0
+            ? _CompactMock(
+                from: d?.from?.name,
+                to: d?.to?.name,
+                pattern: patterns.isEmpty ? null : patterns.first,
+                loading: loading)
+            : _ReturMock(
+                from: d?.from?.name,
+                to: d?.to?.name,
+                patterns: patterns,
+                loading: loading);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -217,67 +249,86 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
   }
 
   Widget _carousel(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Text("Your journey is ready!",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        Text("Pick a widget for your Home Screen.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 15,
+                height: 1.45,
+                color: scheme.onSurface.withValues(alpha: 0.65))),
+        const SizedBox(height: 28),
         SizedBox(
-          // PageView needs a bounded height; this lets the sheet size to content
-          height: MediaQuery.sizeOf(context).height * 0.42,
+          height: 230,
           child: PageView.builder(
             controller: _controller,
             onPageChanged: (i) => setState(() => _page = i),
             itemCount: _labels.length,
-            itemBuilder: (_, i) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    children: [
-                      Expanded(child: Center(child: _mock(i))),
-                      const SizedBox(height: 10),
-                      Text(_labels[i],
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
-                    ],
+            itemBuilder: (_, i) => GestureDetector(
+              onTap: () => _goToPage(i),
+              behavior: HitTestBehavior.opaque,
+              child: Center(
+                child: Semantics(
+                  label: _labels[i],
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.28),
+                          blurRadius: 22,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: SizedBox(width: 186, height: 186, child: _mock(i)),
                   ),
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 28),
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left),
-              color: _accent,
-              onPressed: _page > 0 ? () => _animatePage(-1) : null,
-            ),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: () => WidgetPin.request(_which[_page]),
-                child: const Padding(
-                  padding: EdgeInsets.all(15),
-                  child: Text("Add widget"),
+            for (var i = 0; i < _labels.length; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOut,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: i == _page ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i == _page
+                      ? _accent
+                      : scheme.onSurface.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.chevron_right),
-              color: _accent,
-              onPressed:
-                  _page < _labels.length - 1 ? () => _animatePage(1) : null,
-            ),
           ],
+        ),
+        const SizedBox(height: 18),
+        ElevatedButton(
+          onPressed: () => WidgetPin.request(_which[_page]),
+          child: const Padding(
+            padding: EdgeInsets.all(15),
+            child: Text("Add widget"),
+          ),
         ),
       ],
     );
   }
 
-  void _animatePage(int delta) => _controller.animateToPage(
-        _page + delta,
+  void _goToPage(int i) => _controller.animateToPage(
+        i,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );

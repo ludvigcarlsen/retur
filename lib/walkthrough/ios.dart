@@ -371,7 +371,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                       width: w * 0.42, // square 2x2 widget footprint
                       height: w * 0.42,
                       child: Transform.scale(
-                          scale: dropped, child: const _ReturMock()),
+                          scale: dropped, child: const _ReturMock(sample: true)),
                     ),
 
                   // iOS-style Edit pill in the status bar, left of the island
@@ -640,7 +640,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                   child: Center(
                     child: Opacity(
                       opacity: (1 - (idx - i).abs()).clamp(0.35, 1.0),
-                      child: const _ReturMock(),
+                      child: const _ReturMock(sample: true),
                     ),
                   ),
                 ),
