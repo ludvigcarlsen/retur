@@ -36,16 +36,18 @@ class _Seg {
 }
 
 const _buttonBackground = Color(0xFF444F64);
+const _maxBoardRows = 3;
 
 List<_LegView> _legViews(TripPattern pattern) => pattern.legs
     .where((l) => l.mode != TransportMode.foot.name)
-    .map((l) => _LegView(l.mode, l.line?.publicCode))
+    .map((l) => _LegView(l.mode, l.line?.publicCode, l.frontText))
     .toList();
 
 class _LegView {
-  const _LegView(this.mode, [this.code]);
+  const _LegView(this.mode, [this.code, this.dest]);
   final String mode;
   final String? code;
+  final String? dest;
 }
 
 class _DepView {
@@ -55,9 +57,9 @@ class _DepView {
 }
 
 const _sampleBoard = [
-  _DepView([_LegView('metro', '5')], '08:36'),
-  _DepView([_LegView('tram', '11')], '08:42'),
-  _DepView([_LegView('bus', '31')], '08:48'),
+  _DepView([_LegView('metro', '5', 'Vestli')], '08:36'),
+  _DepView([_LegView('tram', '11', 'Majorstuen')], '08:42'),
+  _DepView([_LegView('bus', '31', 'Tonsenhagen')], '08:48'),
 ];
 
 List<_DepView> _boardDeps(List<TripPattern> patterns) {
@@ -101,12 +103,33 @@ Widget _lineBadge(_LegView leg) {
   );
 }
 
-Widget _legChip(_LegView leg) {
+Widget _legChip(_LegView leg, {bool showDest = false}) {
+  final dest = showDest ? leg.dest : null;
+  final hasDest = dest != null && dest.isNotEmpty;
   return Container(
     height: 24,
+    padding: hasDest ? const EdgeInsets.only(right: 5) : null,
     decoration: BoxDecoration(
         color: _widgetTimePill, borderRadius: BorderRadius.circular(5)),
-    child: Center(child: _lineBadge(leg)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _lineBadge(leg),
+        if (hasDest) ...[
+          const SizedBox(width: 4),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 64),
+            child: Text(dest,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    decoration: TextDecoration.none)),
+          ),
+        ],
+      ],
+    ),
   );
 }
 
@@ -136,7 +159,7 @@ Widget _legChipRow(List<_LegView> legs, double area) {
     children: [
       for (var i = 0; i < shown; i++) ...[
         if (i > 0) const SizedBox(width: 4),
-        _legChip(legs[i]),
+        _legChip(legs[i], showDest: shown == 1),
       ],
       if (hidden > 0) ...[
         const SizedBox(width: 4),
@@ -285,7 +308,8 @@ class _ReturMock extends StatelessWidget {
         ],
       ];
     }
-    final deps = sample ? _sampleBoard : _boardDeps(patterns);
+    final deps =
+        (sample ? _sampleBoard : _boardDeps(patterns)).take(_maxBoardRows).toList();
     if (deps.isEmpty) return [Center(child: _noDepartures())];
     return [
       for (var i = 0; i < deps.length; i++) ...[
