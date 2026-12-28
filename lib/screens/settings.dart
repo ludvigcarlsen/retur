@@ -48,6 +48,7 @@ class _SettingsState extends State<Settings> {
             leading: SvgPicture.asset('assets/house.svg', height: 24),
             title: const Text("My places"),
             subtitle: const Text("Home, work and other favorites"),
+            trailing: const Icon(Icons.chevron_right, size: 20),
             onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const FavoritesPage())),
           ),
@@ -61,10 +62,11 @@ class _SettingsState extends State<Settings> {
                 if (_permissionGap)
                   Icon(Icons.error_outline,
                       size: 18, color: Theme.of(context).colorScheme.error)
-                else
-                  Text(_routineEnabled ? "On" : "Off",
+                else if (!_routineEnabled)
+                  Text("Off",
                       style: Theme.of(context).listTileTheme.subtitleTextStyle),
-                const SizedBox(width: 6),
+                if (_permissionGap || !_routineEnabled)
+                  const SizedBox(width: 6),
                 const Icon(Icons.chevron_right, size: 20),
               ],
             ),
