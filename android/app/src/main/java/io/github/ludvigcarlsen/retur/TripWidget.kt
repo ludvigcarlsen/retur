@@ -44,7 +44,8 @@ class TripWidgetGlance : GlanceAppWidget() {
     override val previewSizeMode = SizeMode.Responsive(setOf(DpSize(220.dp, 200.dp)))
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
-        provideContent { TripWidgetContent(context, WidgetRepository.previewState(), rounded = true) }
+        val preview = WidgetRepository.previewState(context)
+        provideContent { TripWidgetContent(context, preview, rounded = true) }
     }
 }
 

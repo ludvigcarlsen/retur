@@ -95,6 +95,9 @@ object WidgetRepository {
         )
     }
 
+    suspend fun previewState(context: Context): WidgetState =
+        getDepartures(context) as? WidgetState.Success ?: previewState()
+
     /** Drop the widget-only direction swap. App-driven trip changes are authoritative, so the
      *  widget always mirrors the direction set in the app. */
     fun clearSwap(context: Context) {
