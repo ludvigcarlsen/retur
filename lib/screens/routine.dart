@@ -277,6 +277,8 @@ class _PromoCarousel extends StatefulWidget {
 
 class _PromoCarouselState extends State<_PromoCarousel>
     with TickerProviderStateMixin {
+  static const _dwell = Duration(milliseconds: 2000);
+
   int _index = 0;
   int _shown = 0;
   Timer? _timer;
@@ -294,22 +296,24 @@ class _PromoCarouselState extends State<_PromoCarousel>
   @override
   void initState() {
     super.initState();
-    _start();
+    _queue();
   }
 
-  void _start() {
+  void _queue() {
+    if (!mounted) return;
     _timer?.cancel();
-    _timer =
-        Timer.periodic(const Duration(milliseconds: 3200), (_) => _advance());
+    _timer = Timer(_dwell, _advance);
   }
 
   void _advance() {
     if (!mounted) return;
+    _timer?.cancel();
     _index = (_index + 1) % widget.states.length;
     if (MediaQuery.of(context).disableAnimations) {
       setState(() => _shown = _index);
+      _queue();
     } else {
-      _trace.forward(from: 0);
+      _trace.forward(from: 0).whenComplete(_queue);
     }
   }
 
@@ -325,10 +329,7 @@ class _PromoCarouselState extends State<_PromoCarousel>
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final (origin, dest) = widget.states[_shown];
     return GestureDetector(
-      onTap: () {
-        _advance();
-        _start();
-      },
+      onTap: _advance,
       behavior: HitTestBehavior.opaque,
       child: _AdaptPreview(
           origin: origin,
