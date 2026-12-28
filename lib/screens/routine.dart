@@ -91,7 +91,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Auto journeys"),
+        title: const Text("Live journeys"),
         actions: (_loading || !_isSetUp)
             ? null
             : [
