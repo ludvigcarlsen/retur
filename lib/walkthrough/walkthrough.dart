@@ -29,7 +29,8 @@ Future<void> openAddWidget(BuildContext context) async {
 /// First-run / Settings sheet. Where the launcher can pin (Android) it's the
 /// Compact/Board carousel; otherwise (iOS) the live widget preview with a link
 /// to the how-to.
-Future<void> showAddWidgetSheet(BuildContext context) async {
+Future<void> showAddWidgetSheet(BuildContext context,
+    {bool firstRun = false}) async {
   final canPin = await WidgetPin.isSupported();
   final draft = await JourneyStore.activeDraft();
   if (!context.mounted) return;
@@ -38,7 +39,7 @@ Future<void> showAddWidgetSheet(BuildContext context) async {
     useSafeArea: true,
     context: context,
     builder: (_) => ModalWrapper(
-      child: _AddWidgetChooser(canPin: canPin, draft: draft),
+      child: _AddWidgetChooser(canPin: canPin, draft: draft, firstRun: firstRun),
     ),
   );
 }
@@ -124,10 +125,12 @@ Widget _stepRows(List<String> steps) {
 /// Sheet body: an iOS-gallery-style carousel of the widget layouts with a big
 /// button that pins the chosen one.
 class _AddWidgetChooser extends StatefulWidget {
-  const _AddWidgetChooser({required this.canPin, this.draft});
+  const _AddWidgetChooser(
+      {required this.canPin, this.draft, this.firstRun = false});
 
   final bool canPin;
   final JourneyDraft? draft;
+  final bool firstRun;
 
   @override
   State<_AddWidgetChooser> createState() => _AddWidgetChooserState();
@@ -192,8 +195,8 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text("Your journey is ready!",
-              style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+          Text(widget.firstRun ? "Your journey is ready!" : "Add a widget",
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
           const SizedBox(height: 40),
           if (d?.from != null && d?.to != null)
             DecoratedBox(
@@ -254,9 +257,9 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text("Your journey is ready!",
+        Text(widget.firstRun ? "Your journey is ready!" : "Add a widget",
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         Text("Pick a widget for your Home Screen.",
             textAlign: TextAlign.center,

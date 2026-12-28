@@ -76,7 +76,7 @@ class _JourneysState extends State<Journeys> {
     _promptChecked = true;
     if (await JourneyStore.widgetPromptShown()) return;
     await JourneyStore.setWidgetPromptShown(true);
-    if (mounted) showAddWidgetSheet(context);
+    if (mounted) showAddWidgetSheet(context, firstRun: true);
   }
 
   Journey? get _active {
