@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/constants.dart';
 import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/search.dart';
@@ -243,9 +244,9 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
         return _actionStep(
           key: 'loc',
           icon: _stepSvg('assets/pin.svg'),
-          title: "Share your location",
+          title: "Location access",
           body:
-              "Routine shows the right journey as you move and keeps your widget up to date.",
+              "Your widget uses your location to show the right journey for where you are. It updates in the background, so it needs Always access.",
           action: "Enable location",
           onAction: _requestLocation,
           footer: _privacyLink(),
@@ -255,7 +256,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
           key: 'locblocked',
           icon: _stepIcon(Icons.location_off),
           title: "Location is off",
-          body: "Turn on location for Retur in Settings, then come back.",
+          body: "Turn on location for $kAppName in Settings, then come back.",
           action: "Open Settings",
           onAction: _openSettings,
           footer: _privacyLink(),
@@ -388,7 +389,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     return _stepScaffold('home', [
       const SizedBox(height: _contentTop),
       _stepHeader(_stepSvg('assets/house.svg'), "Set your home",
-          "Routine shows the way back here when you're out."),
+          "Shown as your destination when you're away from home."),
       const Spacer(),
       if (suggested != null) ...[
         ElevatedButton(
@@ -420,7 +421,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     return _stepScaffold('done', [
       const SizedBox(height: _contentTop),
       _stepHeader(_stepIcon(Icons.check_circle), "You're all set",
-          "Your widget now updates as you move."),
+          "Your widget will now show the right journey for wherever you are."),
       const Spacer(),
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),

@@ -1,19 +1,15 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
-import 'package:retur/models/tripresponse.dart';
 import 'package:retur/screens/routine_onboarding.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
-import 'package:retur/utils/sample_trip.dart';
-import 'package:retur/utils/trip_service.dart';
-import 'package:retur/widgets/journey_widget_preview.dart';
-import 'package:retur/widgets/medium_widget_preview.dart';
 
 class RoutinePage extends StatefulWidget {
   const RoutinePage({super.key});
@@ -28,7 +24,6 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   bool _busy = false;
   bool _loading = true;
   RoutinePermissionState _perm = RoutinePermissionState.initial;
-  List<_PromoSlide> _slides = _sampleSlides();
 
   bool get _isSetUp => _home != null;
 
@@ -42,25 +37,6 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refresh();
-    _loadRealSlides();
-  }
-
-  /// Replaces the illustrative slides with the user's own journeys (live) when
-  /// they have any, so the promo shows their real places rather than samples.
-  Future<void> _loadRealSlides() async {
-    final journeys = await JourneyStore.load();
-    if (journeys.isEmpty) return;
-    final byId = await JourneyStore.placesById();
-    final slides = <_PromoSlide>[];
-    for (final j in journeys.take(3)) {
-      final from = byId[j.fromPlaceId];
-      final to = byId[j.toPlaceId];
-      if (from == null || to == null) continue;
-      final resp = await fetchTrip(from.stop, to.stop, j.filter);
-      slides.add(_PromoSlide(from.displayName, to.displayName,
-          firstPattern(resp, includeFirstWalk: j.settings.includeFirstWalk)));
-    }
-    if (mounted && slides.isNotEmpty) setState(() => _slides = slides);
   }
 
   @override
@@ -116,7 +92,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Routine")),
+      appBar: AppBar(title: const Text("Auto journeys")),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : (_isSetUp ? _management() : _promo()),
@@ -127,27 +103,18 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const SizedBox(height: 8),
-        _PromoCarousel(slides: _slides),
-        const SizedBox(height: 28),
-        const Text("Your widget follows you",
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        Text(
-          "Routine shows the right journey as you move between your places. No tapping.",
-          textAlign: TextAlign.center,
-          style: TextStyle(
-              height: 1.5,
-              color:
-                  Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
-        ),
+        const SizedBox(height: 24),
+        const _PromoCarousel(states: _kStates),
+        const SizedBox(height: 36),
+        const Text(
+            "Your widget adapts to where you are, showing the journey from your current place - or your way home from anywhere else.",
+            style: TextStyle(fontSize: 16, height: 1.5)),
         const SizedBox(height: 28),
         ElevatedButton(
           onPressed: _busy ? null : _startSetup,
           child: const Padding(
             padding: EdgeInsets.all(15),
-            child: Text("Set up Routine"),
+            child: Text("Set up"),
           ),
         ),
       ],
@@ -170,17 +137,16 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
               Icon(Icons.error_outline, size: 20, color: scheme.error),
               const SizedBox(width: 10),
               const Expanded(
-                child: Text("Always-on location is off",
+                child: Text("Background location is off",
                     style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            "Routine needs Always location access to update your widget in the background.",
+            "This needs Always location access to update your widget as you move.",
             style: TextStyle(
-                height: 1.4,
-                color: scheme.onSurface.withValues(alpha: 0.7)),
+                height: 1.4, color: scheme.onSurface.withValues(alpha: 0.7)),
           ),
           const SizedBox(height: 12),
           Align(
@@ -212,7 +178,8 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
           child: SwitchListTile(
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: kCardPadding),
-            title: const Text("Routine"),
+            title: const Text("Auto journeys"),
+            subtitle: const Text("Updates your widget as you move"),
             value: _enabled,
             onChanged: _busy ? null : _toggle,
           ),
@@ -241,43 +208,36 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   }
 }
 
-class _PromoSlide {
-  const _PromoSlide(this.from, this.to, this.pattern);
-  final String from;
-  final String to;
-  final TripPattern? pattern;
-}
-
-/// Illustrative slides when the user has no journeys yet. Varied times/lines so
-/// the carousel doesn't look like the same trip three times.
-List<_PromoSlide> _sampleSlides() => [
-      _PromoSlide(
-          "Home",
-          "Work",
-          sampleTripPattern([sampleLeg("metro", "M2"), sampleLeg("bus", "21")],
-              startInMin: 3, durationMin: 21)),
-      _PromoSlide("Work", "Home",
-          sampleTripPattern([sampleLeg("tram", "17")], startInMin: 8, durationMin: 24)),
-      _PromoSlide(
-          "Majorstuen",
-          "Home",
-          sampleTripPattern([sampleLeg("metro", "M1"), sampleLeg("bus", "54")],
-              startInMin: 1, durationMin: 18)),
-    ];
+const List<(String, String)> _kStates = [
+  ('Home', 'Work'),
+  ('Work', 'Home'),
+  ('Your location', 'Home'),
+];
 
 class _PromoCarousel extends StatefulWidget {
-  const _PromoCarousel({required this.slides});
+  const _PromoCarousel({required this.states});
 
-  final List<_PromoSlide> slides;
+  final List<(String, String)> states;
 
   @override
   State<_PromoCarousel> createState() => _PromoCarouselState();
 }
 
-class _PromoCarouselState extends State<_PromoCarousel> {
-  List<_PromoSlide> get _slides => widget.slides;
+class _PromoCarouselState extends State<_PromoCarousel>
+    with TickerProviderStateMixin {
   int _index = 0;
+  int _shown = 0;
   Timer? _timer;
+
+  late final AnimationController _trace = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1200))
+    ..addListener(_maybeSwap);
+
+  void _maybeSwap() {
+    if (_trace.value >= 0.5 && _shown != _index) {
+      setState(() => _shown = _index);
+    }
+  }
 
   @override
   void initState() {
@@ -287,67 +247,248 @@ class _PromoCarouselState extends State<_PromoCarousel> {
 
   void _start() {
     _timer?.cancel();
-    _timer = Timer.periodic(
-        const Duration(milliseconds: 3200), (_) => _advance());
+    _timer =
+        Timer.periodic(const Duration(milliseconds: 3200), (_) => _advance());
   }
 
   void _advance() {
-    if (!mounted || _slides.isEmpty) return;
-    setState(() => _index = (_index + 1) % _slides.length);
+    if (!mounted) return;
+    _index = (_index + 1) % widget.states.length;
+    if (MediaQuery.of(context).disableAnimations) {
+      setState(() => _shown = _index);
+    } else {
+      _trace.forward(from: 0);
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _trace.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final idx = _slides.isEmpty ? 0 : _index % _slides.length;
-    final slide = _slides[idx];
+    final (origin, dest) = widget.states[_shown];
     return GestureDetector(
       onTap: () {
         _advance();
-        if (!reduceMotion) _start();
+        _start();
       },
       behavior: HitTestBehavior.opaque,
-      child: Column(
-        children: [
-          AnimatedSwitcher(
-            duration: Duration(milliseconds: reduceMotion ? 0 : 400),
-            child: MediumWidgetPreview(
-              key: ValueKey(idx),
-              fromName: slide.from,
-              toName: slide.to,
-              pattern: slide.pattern,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+      child: _AdaptPreview(
+          origin: origin,
+          dest: dest,
+          reduceMotion: reduceMotion,
+          trace: _trace),
+    );
+  }
+}
+
+class _AdaptPreview extends StatelessWidget {
+  const _AdaptPreview(
+      {required this.origin,
+      required this.dest,
+      required this.reduceMotion,
+      required this.trace});
+
+  final String origin;
+  final String dest;
+  final bool reduceMotion;
+  final Animation<double> trace;
+
+  static const _refWidth = 361.0;
+  static const _aspect = 2.146;
+  static const _contentWidthFactor = 0.7;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final w = constraints.maxWidth;
+      final s = w / _refWidth;
+      final h = w / _aspect;
+      final scheme = Theme.of(context).colorScheme;
+      final content = Align(
+        alignment: const Alignment(-0.35, 0),
+        child: SizedBox(
+          height: h * 0.5,
+          width: (w - 30 * s) * _contentWidthFactor,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (var i = 0; i < _slides.length; i++)
-                _dot(context, i == idx),
+              _skeletonTimes(context, s),
+              _rail(s),
+              Expanded(child: _names(s)),
             ],
           ),
-        ],
-      ),
+        ),
+      );
+      return AnimatedBuilder(
+        animation: trace,
+        child: content,
+        builder: (context, child) {
+          return Stack(
+            children: [
+              Container(
+                height: h,
+                padding: EdgeInsets.all(15 * s),
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(22 * s),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      blurRadius: 18 * s,
+                      offset: Offset(0, 8 * s),
+                    ),
+                  ],
+                ),
+                child: child,
+              ),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: _BorderTracer(
+                      t: trace.value,
+                      color: scheme.primary,
+                      radius: 22 * s,
+                      stroke: 2 * s,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    });
+  }
+
+  Widget _skeletonTimes(BuildContext context, double s) {
+    final c = AppColors.of(context).skeleton;
+    Widget bar(double wd, double ht) => Container(
+          width: wd,
+          height: ht,
+          decoration: BoxDecoration(
+              color: c, borderRadius: BorderRadius.circular(6 * s)),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            bar(78 * s, 30 * s),
+            SizedBox(height: 5 * s),
+            bar(42 * s, 16 * s),
+          ],
+        ),
+        bar(48 * s, 18 * s),
+      ],
     );
   }
 
-  Widget _dot(BuildContext context, bool on) {
-    final scheme = Theme.of(context).colorScheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      margin: const EdgeInsets.symmetric(horizontal: 3.5),
-      width: on ? 20 : 7,
-      height: 7,
-      decoration: BoxDecoration(
-        color: on ? scheme.primary : scheme.onSurface.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(4),
+  Widget _rail(double s) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: 10 * s, vertical: 4 * s),
+        child: Column(
+          children: [
+            SvgPicture.asset('assets/dot.svg', height: 8 * s),
+            Expanded(child: Container(width: 1 * s, color: Colors.grey)),
+            SvgPicture.asset('assets/pin.svg', height: 10 * s),
+          ],
+        ),
+      );
+
+  Widget _names(double s) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _slot(origin, s, fromBelow: true),
+          _slot(dest, s, fromBelow: false),
+        ],
+      );
+
+  Widget _slot(String text, double s, {required bool fromBelow}) {
+    final begin = Offset(0, fromBelow ? 0.9 : -0.9);
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: reduceMotion ? 0 : 480),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.centerLeft,
+        children: [...previous, if (current != null) current],
       ),
+      transitionBuilder: (child, anim) => FadeTransition(
+        opacity: anim,
+        child: SlideTransition(
+          position: Tween(begin: begin, end: Offset.zero).animate(anim),
+          child: child,
+        ),
+      ),
+      child: Text(text,
+          key: ValueKey(text),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 15 * s, fontWeight: FontWeight.bold)),
     );
   }
+}
+
+class _BorderTracer extends CustomPainter {
+  _BorderTracer(
+      {required this.t,
+      required this.color,
+      required this.radius,
+      required this.stroke});
+
+  final double t;
+  final Color color;
+  final double radius;
+  final double stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0 || t >= 1) return;
+    final env = sin(pi * t);
+    final pos = Curves.easeInOut.transform(t);
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+        rect.deflate(stroke / 2), Radius.circular(radius - stroke / 2));
+
+    Shader arc(double alpha) => SweepGradient(
+          transform: GradientRotation(2 * pi * pos),
+          colors: [
+            color.withValues(alpha: 0),
+            color.withValues(alpha: 0),
+            color.withValues(alpha: alpha),
+            color.withValues(alpha: 0),
+            color.withValues(alpha: 0),
+          ],
+          stops: const [0.0, 0.38, 0.5, 0.62, 1.0],
+        ).createShader(rect);
+
+    canvas.drawRRect(
+        rrect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 2.6
+          ..shader = arc(0.16 * env)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * 1.4));
+    canvas.drawRRect(
+        rrect,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..shader = arc(0.55 * env));
+  }
+
+  @override
+  bool shouldRepaint(_BorderTracer old) => old.t != t || old.color != color;
 }

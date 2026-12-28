@@ -53,8 +53,8 @@ class _SettingsState extends State<Settings> {
           ),
           ListTile(
             leading: SvgPicture.asset('assets/pin.svg', height: 24),
-            title: const Text("Routine"),
-            subtitle: const Text("Let your widget follow you"),
+            title: const Text("Auto journeys"),
+            subtitle: const Text("Updates your widget as you move"),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
