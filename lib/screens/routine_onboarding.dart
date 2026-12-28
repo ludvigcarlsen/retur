@@ -148,10 +148,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
 
   static const _totalSteps = 3;
 
-  // Fixed top offset for each step's content, so the icon/title stay anchored as
-  // you move between pages instead of re-centering to each page's height.
-  static const _contentTop = 48.0;
-
   // Home → Location. The "blocked" variant is the same logical step (stuck), so
   // it shares an index.
   int get _stepIndex {
@@ -204,7 +200,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
           icon: _stepSvg('assets/pin.svg'),
           title: "Location access",
           body:
-              "Your widget shows the right journey for wherever you are and updates as you move, even when the app is closed.",
+              "Used to keep your home screen widget up to date with where you are.",
           action: "Enable location",
           onAction: _requestLocation,
           footer: _privacyLink(),
@@ -305,9 +301,9 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     Widget? footer,
   }) {
     return _stepScaffold(key, [
-      const SizedBox(height: _contentTop),
+      const Spacer(flex: 2),
       _stepHeader(icon, title, body),
-      const Spacer(),
+      const Spacer(flex: 3),
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         onPressed: _busy ? null : onAction,
@@ -345,10 +341,10 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
   Widget _homeStep() {
     final suggested = _suggestedHome;
     return _stepScaffold('home', [
-      const SizedBox(height: _contentTop),
+      const Spacer(flex: 2),
       _stepHeader(_stepSvg('assets/house.svg'), "Set your home",
-          "Shown as your destination when you're away from home."),
-      const Spacer(),
+          "Used as your default destination when you're away."),
+      const Spacer(flex: 3),
       if (suggested != null) ...[
         ElevatedButton(
           style:
@@ -377,10 +373,10 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
 
   Widget _doneStep() {
     return _stepScaffold('done', [
-      const SizedBox(height: _contentTop),
+      const Spacer(flex: 2),
       _stepHeader(_stepIcon(Icons.check_circle), "You're all set",
           "Your widget will now show the right journey for wherever you are."),
-      const Spacer(),
+      const Spacer(flex: 3),
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         onPressed: () => Navigator.pop(context, true),
