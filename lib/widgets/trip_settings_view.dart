@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:retur/models/trip_settings.dart';
+import 'package:retur/widgets/app_switch.dart';
 
 class TripSettingsView extends StatelessWidget {
   final TripSettings settings;
@@ -67,17 +67,12 @@ class _AsyncToggleState extends State<AsyncToggle> {
                 )
         ]),
         const Spacer(),
-        CupertinoSwitch(
-          activeTrackColor: Theme.of(context).colorScheme.primary,
+        AppSwitch(
           value: widget.value,
-          onChanged: (bool value) {
-            widget.onChanged(value).then(
-              (asyncValue) {
-                setState(() {
-                  widget.value = asyncValue;
-                });
-              },
-            );
+          onChanged: (value) {
+            widget.onChanged(value).then((asyncValue) {
+              setState(() => widget.value = asyncValue);
+            });
           },
         ),
       ],
