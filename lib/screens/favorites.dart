@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/widgets/location_glyph.dart';
 import 'package:retur/widgets/modal_wrapper.dart';
 
-const presetLabels = ['Home', 'Work'];
-
-/// Places come from journey endpoints; this page only labels them.
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
 
@@ -17,7 +15,7 @@ class FavoritesPage extends StatefulWidget {
 
 class _FavoritesPageState extends State<FavoritesPage> {
   List<Place> _places = [];
-  Set<String> _usedIds = {};
+  Map<String, PlaceKind> _kinds = {};
   bool _loading = true;
 
   @override
@@ -28,46 +26,43 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Future<void> _load() async {
     final places = await JourneyStore.places();
-    final used = await JourneyStore.usedPlaceIds();
+    final kinds = await JourneyStore.placeKinds();
     places.sort((a, b) {
-      final byRank = _rank(a, used).compareTo(_rank(b, used));
-      return byRank != 0 ? byRank : a.id.compareTo(b.id);
+      final byRank = _rank(a, kinds).compareTo(_rank(b, kinds));
+      return byRank != 0
+          ? byRank
+          : a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
     });
-
     if (!mounted) return;
     setState(() {
       _places = places;
-      _usedIds = used;
+      _kinds = kinds;
       _loading = false;
     });
   }
 
-  // labeled-in-use (0) → unlabeled-in-use/address (1) → orphaned (2)
-  static int _rank(Place p, Set<String> used) {
-    if (!used.contains(p.id)) return 2;
-    return p.label != null ? 0 : 1;
+  static int _rank(Place p, Map<String, PlaceKind> kinds) {
+    switch (kinds[p.id]) {
+      case PlaceKind.home:
+        return 0;
+      case PlaceKind.work:
+        return 1;
+      case null:
+        return 2;
+    }
   }
 
-  Future<void> _delete(Place p) async {
-    await JourneyStore.deletePlace(p.id);
-    await _load();
-  }
-
-  Future<void> _rename(Place p) async {
-    final taken = _places.map((q) => q.label).whereType<String>().toSet();
-    final suggestions =
-        presetLabels.where((l) => l == p.label || !taken.contains(l)).toList();
-    final result = await showModalBottomSheet<String>(
+  Future<void> _edit(Place p) async {
+    final result = await showModalBottomSheet<_PlaceEdit>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => ModalWrapper(
-        child: _NameSheet(initial: p.label, suggestions: suggestions),
+        child: _PlaceSheet(initialName: p.label, initialKind: _kinds[p.id]),
       ),
     );
     if (result == null) return;
-    final label = result.trim();
-    await JourneyStore.updatePlace(p.id, label: label.isEmpty ? null : label);
+    await JourneyStore.editPlace(p.id, label: result.name, kind: result.kind);
     await _load();
   }
 
@@ -96,46 +91,48 @@ class _FavoritesPageState extends State<FavoritesPage> {
   }
 
   Widget _placeCard(Place p) {
-    final orphaned = !_usedIds.contains(p.id);
-    Widget dim(Widget child) =>
-        orphaned ? Opacity(opacity: 0.4, child: child) : child;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         child: InkWell(
-          onTap: orphaned ? null : () => _rename(p),
+          onTap: () => _edit(p),
           borderRadius: BorderRadius.circular(AppRadius.box),
           child: Container(
             constraints: const BoxConstraints(minHeight: kCardMinHeight),
             padding: const EdgeInsets.symmetric(horizontal: kCardPadding),
             child: Row(
               children: [
-                dim(LocationGlyph(
+                LocationGlyph(
                     id: p.stop.id,
                     category: p.stop.category,
-                    showTransport: false)),
+                    showTransport: false,
+                    kind: _kinds[p.id]),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      dim(Text(p.displayName,
-                          style: Theme.of(context).textTheme.bodyLarge)),
+                      Text(p.displayName,
+                          style: Theme.of(context).textTheme.bodyLarge),
                       if (p.label != null)
-                        dim(Text(p.stop.name,
+                        Text(p.stop.name,
                             style: Theme.of(context)
                                 .listTileTheme
-                                .subtitleTextStyle)),
+                                .subtitleTextStyle),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                orphaned
-                    ? _iconButton(Icons.delete_outline, () => _delete(p),
-                        destructive: true)
-                    : _iconButton(Icons.edit, () => _rename(p)),
+                ElevatedButton(
+                  onPressed: () => _edit(p),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.all(10),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Icon(Icons.edit, size: 18),
+                ),
               ],
             ),
           ),
@@ -143,39 +140,50 @@ class _FavoritesPageState extends State<FavoritesPage> {
       ),
     );
   }
-
-  ElevatedButton _iconButton(IconData icon, VoidCallback onPressed,
-      {bool destructive = false}) {
-    final base = ElevatedButton.styleFrom(
-      padding: const EdgeInsets.all(10),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    );
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: destructive ? base.merge(destructiveButtonStyle) : base,
-      child: Icon(icon, size: 18),
-    );
-  }
 }
 
-class _NameSheet extends StatefulWidget {
-  const _NameSheet({this.initial, required this.suggestions});
+class _PlaceEdit {
+  const _PlaceEdit(this.name, this.kind);
 
-  final String? initial;
-  final List<String> suggestions;
+  final String? name;
+  final PlaceKind? kind;
+}
+
+class _PlaceSheet extends StatefulWidget {
+  const _PlaceSheet({this.initialName, this.initialKind});
+
+  final String? initialName;
+  final PlaceKind? initialKind;
 
   @override
-  State<_NameSheet> createState() => _NameSheetState();
+  State<_PlaceSheet> createState() => _PlaceSheetState();
 }
 
-class _NameSheetState extends State<_NameSheet> {
-  late final _controller = TextEditingController(text: widget.initial ?? "");
+class _PlaceSheetState extends State<_PlaceSheet> {
+  late final _controller =
+      TextEditingController(text: widget.initialName ?? "");
+  late PlaceKind? _kind = widget.initialKind;
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _toggle(PlaceKind kind) {
+    setState(() {
+      if (_kind == kind) {
+        _kind = null;
+      } else {
+        _kind = kind;
+        if (_controller.text.trim().isEmpty) _controller.text = kind.label;
+      }
+    });
+  }
+
+  void _save() {
+    final text = _controller.text.trim();
+    Navigator.pop(context, _PlaceEdit(text.isEmpty ? null : text, _kind));
   }
 
   @override
@@ -191,34 +199,34 @@ class _NameSheetState extends State<_NameSheet> {
           controller: _controller,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
+          onSubmitted: (_) => _save(),
           decoration: InputDecoration(
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppRadius.box)),
             suffixIcon: IconButton(
-              onPressed: _controller.clear,
+              onPressed: () => setState(_controller.clear),
               icon: const Icon(Icons.clear),
             ),
           ),
-          onSubmitted: (v) => Navigator.pop(context, v),
         ),
-        if (widget.suggestions.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final s in widget.suggestions)
-                ActionChip(
-                  label: Text(s),
-                  onPressed: () => Navigator.pop(context, s),
-                ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            for (final kind in PlaceKind.values) ...[
+              if (kind != PlaceKind.values.first) const SizedBox(width: 8),
+              _TagChip(
+                kind: kind,
+                selected: _kind == kind,
+                onTap: () => _toggle(kind),
+              ),
             ],
-          ),
-        ],
-        const SizedBox(height: 14),
+          ],
+        ),
+        const SizedBox(height: 30),
         SizedBox(
           width: double.infinity,
           child: ElevatedButton(
-            onPressed: () => Navigator.pop(context, _controller.text),
+            onPressed: _save,
             child: const Padding(
               padding: EdgeInsets.all(15),
               child: Text("Save"),
@@ -226,6 +234,46 @@ class _NameSheetState extends State<_NameSheet> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _TagChip extends StatelessWidget {
+  const _TagChip(
+      {required this.kind, required this.selected, required this.onTap});
+
+  final PlaceKind kind;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = selected ? scheme.primary : scheme.onSurface;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(100),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(
+              color: selected ? scheme.primary : scheme.outlineVariant),
+          color: selected
+              ? scheme.primary.withValues(alpha: 30 / 255)
+              : Colors.transparent,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(kind.glyph,
+                height: 16,
+                colorFilter: ColorFilter.mode(color, BlendMode.srcIn)),
+            const SizedBox(width: 7),
+            Text(kind.label, style: TextStyle(fontSize: 14, color: color)),
+          ],
+        ),
+      ),
     );
   }
 }

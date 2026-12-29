@@ -20,6 +20,7 @@ class JourneyStore {
   static const _routineKey = 'routineEnabled';
   static const _routinePromoKey = 'routinePromoSeen';
   static const _homeKey = 'homePlaceId';
+  static const _workKey = 'workPlaceId';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
   static const _widgetKey = 'trip'; // read by the iOS/Android widgets
@@ -231,22 +232,37 @@ class JourneyStore {
   }
 
   static Future<void> deletePlace(String id) async {
-    // Deleting the place a home pointer still references would dangle it (home
-    // reads back null with no warning), so drop the pointer first.
-    if (await homePlaceId() == id) await clearHome();
+    if (await homePlaceId() == id) await clearTag(PlaceKind.home);
+    if (await workPlaceId() == id) await clearTag(PlaceKind.work);
     final list = await places()
       ..removeWhere((p) => p.id == id);
     await savePlaces(list);
   }
 
-  /// Drops unlabelled places no journey references anymore. Labelled favorites
-  /// (and the designated home) are kept; the user removes those by hand.
+  static Future<void> editPlace(String id,
+      {String? label, PlaceKind? kind}) async {
+    await updatePlace(id, label: label);
+    if (await homePlaceId() == id && kind != PlaceKind.home) {
+      await _moveTag(PlaceKind.home, null);
+    }
+    if (await workPlaceId() == id && kind != PlaceKind.work) {
+      await _moveTag(PlaceKind.work, null);
+    }
+    if (kind != null) await _moveTag(kind, id);
+    await _pruneOrphanPlaces();
+  }
+
   static Future<void> _pruneOrphanPlaces() async {
     final used = await usedPlaceIds();
     final home = await homePlaceId();
+    final work = await workPlaceId();
     final list = await places();
     final kept = list
-        .where((p) => p.label != null || used.contains(p.id) || p.id == home)
+        .where((p) =>
+            p.label != null ||
+            used.contains(p.id) ||
+            p.id == home ||
+            p.id == work)
         .toList();
     if (kept.length != list.length) await savePlaces(kept);
   }
@@ -415,55 +431,63 @@ class JourneyStore {
   static Future<void> setRoutinePromoSeen(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routinePromoKey, value);
 
-  // --- Home ---------------------------------------------------------------
-  // The one designated place way-home routes back to. A pointer to a place id,
-  // so it can be set from anywhere (Routine page now; journey flow / My Places
-  // later) and stays in sync if the place is edited.
+  static String _tagKey(PlaceKind kind) =>
+      kind == PlaceKind.home ? _homeKey : _workKey;
 
-  static Future<String?> homePlaceId() async {
-    final id = await HomeWidget.getWidgetData<String>(_homeKey);
+  static Future<String?> _tagId(String key) async {
+    final id = await HomeWidget.getWidgetData<String>(key);
     return (id == null || id.isEmpty) ? null : id;
   }
+
+  static Future<String?> homePlaceId() => _tagId(_homeKey);
+
+  static Future<String?> workPlaceId() => _tagId(_workKey);
 
   static Future<Place?> homePlace() async {
     final id = await homePlaceId();
     return id == null ? null : (await placesById())[id];
   }
 
-  /// Designates the place [id] as home. The link is the id alone, never the
-  /// label. As a convenience an unlabelled home gets the default label "Home"
-  /// (kept singular by clearing the default off the previous home); the user can
-  /// rename it freely and it stays home, since the link is by id. A custom label
-  /// is never overwritten.
-  static Future<void> setHomePlaceId(String id) async {
-    final byId = await placesById();
-    final prev = await homePlaceId();
-    if (prev != null && prev != id && byId[prev]?.label == 'Home') {
+  static Future<Map<String, PlaceKind>> placeKinds() async {
+    final home = await homePlaceId();
+    final work = await workPlaceId();
+    return {
+      if (home != null) home: PlaceKind.home,
+      if (work != null) work: PlaceKind.work,
+    };
+  }
+
+  static Future<void> _moveTag(PlaceKind kind, String? id) async {
+    final key = _tagKey(kind);
+    final prev = await _tagId(key);
+    if (prev != null &&
+        prev != id &&
+        (await placesById())[prev]?.label == kind.label) {
       await updatePlace(prev, label: null);
     }
-    if ((byId[id]?.label ?? '').isEmpty) {
-      await updatePlace(id, label: 'Home');
-    }
-    await HomeWidget.saveWidgetData<String>(_homeKey, id);
+    await HomeWidget.saveWidgetData<String>(key, id ?? '');
     revision.value++;
   }
 
-  /// Designates [stop] as home, reusing/creating its place (deduped).
+  static Future<void> setTag(PlaceKind kind, String id) async {
+    if (((await placesById())[id]?.label ?? '').isEmpty) {
+      await updatePlace(id, label: kind.label);
+    }
+    await _moveTag(kind, id);
+  }
+
+  static Future<void> clearTag(PlaceKind kind) => _moveTag(kind, null);
+
+  static Future<void> setHomePlaceId(String id) => setTag(PlaceKind.home, id);
+
   static Future<void> setHome(StopPlace stop) async {
     final list = await places();
     final place = _placeFor(list, stop);
     await savePlaces(list);
-    await setHomePlaceId(place.id);
+    await setTag(PlaceKind.home, place.id);
   }
 
-  static Future<void> clearHome() async {
-    final prev = await homePlaceId();
-    if (prev != null && (await placesById())[prev]?.label == 'Home') {
-      await updatePlace(prev, label: null);
-    }
-    await HomeWidget.saveWidgetData<String>(_homeKey, '');
-    revision.value++;
-  }
+  static Future<void> clearHome() => clearTag(PlaceKind.home);
 
   /// The place most journeys start from — a sensible Home suggestion.
   static Future<Place?> suggestedHome() async {

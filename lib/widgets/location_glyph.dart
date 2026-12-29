@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/models/place.dart';
 import 'package:retur/utils/location_categories.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/widgets/leg_card.dart';
@@ -13,7 +14,8 @@ class LocationGlyph extends StatelessWidget {
       required this.id,
       required this.category,
       this.size = 18,
-      this.showTransport = true});
+      this.showTransport = true,
+      this.kind});
 
   final String? id;
   final List<String> category;
@@ -23,8 +25,12 @@ class LocationGlyph extends StatelessWidget {
   /// (My places shows only house/pin).
   final bool showTransport;
 
+  final PlaceKind? kind;
+
   @override
   Widget build(BuildContext context) {
+    if (kind != null) return _icon(kind!.glyph);
+
     final first = category.isEmpty ? null : category.first;
 
     if (first == LocationCategory.street.name ||

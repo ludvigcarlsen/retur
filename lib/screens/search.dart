@@ -106,6 +106,7 @@ class _StopSearchResultsState extends State<StopSearchResults> {
 
   Future<SearchResponse>? _response;
   List<Place> _places = [];
+  Map<String, PlaceKind> _kinds = {};
   final _debouncer = Debouncer(milliseconds: 500);
 
   @override
@@ -141,7 +142,13 @@ class _StopSearchResultsState extends State<StopSearchResults> {
 
   Future<void> _loadPlaces() async {
     final places = await JourneyStore.places();
-    if (mounted) setState(() => _places = places);
+    final kinds = await JourneyStore.placeKinds();
+    if (mounted) {
+      setState(() {
+        _places = places;
+        _kinds = kinds;
+      });
+    }
   }
 
   Future<SearchResponse> _search(String text) async {
@@ -201,7 +208,8 @@ class _StopSearchResultsState extends State<StopSearchResults> {
                       id: p.stop.id,
                       category: p.stop.category,
                       size: 16,
-                      showTransport: false),
+                      showTransport: false,
+                      kind: _kinds[p.id]),
                   const SizedBox(width: 8),
                   Text(p.displayName,
                       maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -236,10 +236,12 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Home", style: Theme.of(context).textTheme.bodyLarge),
-                    Text(home.stop.name,
-                        style:
-                            Theme.of(context).listTileTheme.subtitleTextStyle),
+                    Text(home.displayName,
+                        style: Theme.of(context).textTheme.bodyLarge),
+                    if (home.label != null)
+                      Text(home.stop.name,
+                          style:
+                              Theme.of(context).listTileTheme.subtitleTextStyle),
                   ],
                 ),
               ),
