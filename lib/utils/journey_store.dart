@@ -18,7 +18,7 @@ class JourneyStore {
   static const _placesKey = 'places';
   static const _activeKey = 'activeId';
   static const _routineKey = 'routineEnabled';
-  static const _routinePromoKey = 'routinePromoDismissed';
+  static const _routinePromoKey = 'routinePromoSeen';
   static const _homeKey = 'homePlaceId';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
@@ -387,15 +387,14 @@ class JourneyStore {
 
   static Future<void> setRoutineEnabled(bool value) async {
     await HomeWidget.saveWidgetData<bool>(_routineKey, value);
+    if (value) await setRoutinePromoSeen(true);
     revision.value++;
   }
 
-  // Whether the user dismissed the "Routine" promo card on the Journeys page.
-  // Only the not-yet-set-up promo is dismissable; once active the card stays.
-  static Future<bool> routinePromoDismissed() async =>
+  static Future<bool> routinePromoSeen() async =>
       (await HomeWidget.getWidgetData<bool>(_routinePromoKey)) ?? false;
 
-  static Future<void> setRoutinePromoDismissed(bool value) =>
+  static Future<void> setRoutinePromoSeen(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routinePromoKey, value);
 
   // --- Home ---------------------------------------------------------------

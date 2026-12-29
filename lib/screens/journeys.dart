@@ -26,8 +26,7 @@ class _JourneysState extends State<Journeys> {
   List<Journey> _journeys = [];
   Map<String, Place> _places = {};
   String? _activeId;
-  bool _routineEnabled = false;
-  bool _routinePromoDismissed = false;
+  bool _routinePromoSeen = false;
   bool _loading = true;
   bool _promptChecked = false;
 
@@ -48,14 +47,12 @@ class _JourneysState extends State<Journeys> {
     var journeys = <Journey>[];
     var places = <String, Place>{};
     String? active;
-    var routineEnabled = false;
-    var promoDismissed = false;
+    var promoSeen = false;
     try {
       journeys = await JourneyStore.load();
       places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
-      routineEnabled = await JourneyStore.routineEnabled();
-      promoDismissed = await JourneyStore.routinePromoDismissed();
+      promoSeen = await JourneyStore.routinePromoSeen();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
     }
@@ -64,8 +61,7 @@ class _JourneysState extends State<Journeys> {
       _journeys = journeys;
       _places = places;
       _activeId = active;
-      _routineEnabled = routineEnabled;
-      _routinePromoDismissed = promoDismissed;
+      _routinePromoSeen = promoSeen;
       _loading = false;
     });
     _maybePromptWidget();
@@ -106,7 +102,7 @@ class _JourneysState extends State<Journeys> {
   }
 
   Future<void> _dismissPromo() async {
-    await JourneyStore.setRoutinePromoDismissed(true);
+    await JourneyStore.setRoutinePromoSeen(true);
     await _load();
   }
 
@@ -145,7 +141,7 @@ class _JourneysState extends State<Journeys> {
     );
   }
 
-  bool get _showPromo => !_routineEnabled && !_routinePromoDismissed;
+  bool get _showPromo => !_routinePromoSeen;
 
   Widget _dismissibleCard(Journey journey, {bool active = false}) => Dismissible(
         key: ValueKey(journey.id),
