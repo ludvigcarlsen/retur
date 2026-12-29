@@ -415,12 +415,15 @@ class _JourneyCard extends StatelessWidget {
           TextStyle(fontSize: 15, color: scheme.onSurface.withValues(alpha: 0.6)));
 
   Widget _skeleton(AppColors colors, double width, [double height = 15]) =>
-      Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: colors.skeleton,
-          borderRadius: BorderRadius.circular(6),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: colors.skeleton,
+            borderRadius: BorderRadius.circular(6),
+          ),
         ),
       );
 }
