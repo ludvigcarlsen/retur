@@ -218,7 +218,18 @@ class _StopSearchResultsState extends State<StopSearchResults> {
     return FutureBuilder(
       future: _response,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Text(snapshot.error.toString());
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: Text("Couldn't search. Check your connection and try again.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.5))),
+          );
+        }
         if (!snapshot.hasData) return const SizedBox.shrink();
         final features = snapshot.data!.features;
         return ListView.builder(

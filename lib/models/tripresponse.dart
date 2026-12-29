@@ -3,8 +3,13 @@ class TripResponse {
 
   TripResponse(this.data);
 
+  // Tolerates an error payload (`data: null`) or a non-200 body: a missing
+  // branch collapses to an empty trip rather than throwing, so callers render
+  // "no departures" instead of a raw exception string.
   factory TripResponse.fromJson(Map<String, dynamic> json) {
-    return TripResponse(Data.fromJson(json['data']));
+    final data = json['data'];
+    return TripResponse(
+        data is Map<String, dynamic> ? Data.fromJson(data) : Data(Trip(const [])));
   }
 }
 
@@ -14,7 +19,8 @@ class Data {
   Data(this.trip);
 
   factory Data.fromJson(Map<String, dynamic> json) {
-    return Data(Trip.fromJson(json['trip']));
+    final trip = json['trip'];
+    return Data(trip is Map<String, dynamic> ? Trip.fromJson(trip) : Trip(const []));
   }
 }
 
@@ -24,11 +30,11 @@ class Trip {
   Trip(this.tripPatterns);
 
   factory Trip.fromJson(Map<String, dynamic> json) {
-    return Trip(List<TripPattern>.from(
-      json['tripPatterns']
-          .map((pattern) => TripPattern.fromJson(pattern))
-          .toList(),
-    ));
+    final patterns = json['tripPatterns'];
+    if (patterns is! List) return Trip(const []);
+    return Trip(patterns
+        .map((pattern) => TripPattern.fromJson(pattern as Map<String, dynamic>))
+        .toList());
   }
 }
 

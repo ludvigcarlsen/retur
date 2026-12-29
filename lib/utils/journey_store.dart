@@ -202,8 +202,24 @@ class JourneyStore {
       ..removeWhere((j) => j.id == journey.id);
     await save(journeys);
     await _pruneOrphanPlaces();
-    if (wasActive && journeys.isNotEmpty) {
+    if (journeys.isEmpty) {
+      // Nothing left to show; drop the widget's trip so it doesn't keep
+      // rendering the deleted journey's departures.
+      await _clearWidget();
+    } else if (wasActive) {
       await activate(journeys.first);
+    }
+  }
+
+  /// Clears the mirrored trip + active pointer and refreshes the widgets, so a
+  /// placed widget falls back to its empty state instead of stale departures.
+  static Future<void> _clearWidget() async {
+    await HomeWidget.saveWidgetData<String>(_widgetKey, null);
+    await HomeWidget.saveWidgetData<String>(_activeKey, null);
+    if (Platform.isAndroid) {
+      await WidgetPin.refresh();
+    } else {
+      await _reloadWidgets();
     }
   }
 
@@ -215,6 +231,9 @@ class JourneyStore {
   }
 
   static Future<void> deletePlace(String id) async {
+    // Deleting the place a home pointer still references would dangle it (home
+    // reads back null with no warning), so drop the pointer first.
+    if (await homePlaceId() == id) await clearHome();
     final list = await places()
       ..removeWhere((p) => p.id == id);
     await savePlaces(list);

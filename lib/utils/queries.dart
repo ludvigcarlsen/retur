@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/trip_filter.dart';
 
@@ -19,17 +21,19 @@ class Queries {
     final filters = filter.not.transportModes.isNotEmpty
         ? 'filters: ${filter.toQueryJson()}'
         : 'filters: {}';
+    // jsonEncode yields a quoted, escaped literal (GraphQL strings follow JSON
+    // escaping), so a stop name with a quote/backslash can't break the query.
     return """
       {
         trip(
           from: {
-            place: "${from.id}", 
+            place: ${jsonEncode(from.id)},
             coordinates: {latitude: ${from.latitude}, longitude: ${from.longitude}},
-            name: "${from.name}"}
+            name: ${jsonEncode(from.name)}}
           to: {
-            place: "${to.id}", 
+            place: ${jsonEncode(to.id)},
             coordinates: {latitude: ${to.latitude}, longitude: ${to.longitude}},
-            name: "${to.name}"}
+            name: ${jsonEncode(to.name)}}
           $filters
           modes: {accessMode: foot, egressMode: foot}
           walkSpeed: ${filter.walkSpeed / 3.6}

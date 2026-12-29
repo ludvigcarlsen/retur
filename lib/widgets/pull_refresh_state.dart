@@ -46,10 +46,10 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
               itemBuilder: (context, index) => const TripCardSkeleton(),
               separatorBuilder: (context, index) => const SizedBox(height: 15),
             );
-          } else if (snapshot.hasError) {
-            return Text(snapshot.error.toString());
-          } else if (!snapshot.hasData) {
-            return Container();
+          } else if (snapshot.hasError || !snapshot.hasData) {
+            // Null/error == the lookup failed (the model collapses a well-formed
+            // error payload to empty, handled below as "no departures").
+            return _message(context, "Couldn't load departures. Pull to refresh.");
           }
 
           List<TripPattern> patterns = snapshot.data!.data.trip.tripPatterns;
@@ -61,7 +61,7 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
           }
 
           if (patterns.isEmpty) {
-            return const Text("No departures found");
+            return _message(context, "No departures found");
           }
 
           return CustomScrollView(
@@ -83,6 +83,17 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
       ),
     );
   }
+
+  Widget _message(BuildContext context, String text) => Padding(
+        padding: EdgeInsets.only(top: widget.topPadding + 24),
+        child: Text(text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: 0.5))),
+      );
 
   Future<void> _pullRefresh() async {
     const delayDuration = Duration(seconds: 1);
