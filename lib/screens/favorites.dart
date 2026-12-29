@@ -63,14 +63,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
     });
   }
 
+  List<Place> get _ordered => [
+        ..._places.where((p) => p.label != null),
+        ..._places.where((p) => p.label == null),
+      ];
+
   @override
   Widget build(BuildContext context) {
+    final ordered = _ordered;
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: const Text("My places")),
+      appBar: AppBar(title: const Text("Your places")),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _places.isEmpty
+          : ordered.isEmpty
               ? const Center(
                   child: Padding(
                     padding: EdgeInsets.all(24),
@@ -81,9 +87,26 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     ),
                   ),
                 )
-              : ListView(
+              : SingleChildScrollView(
                   padding: const EdgeInsets.all(15),
-                  children: [for (final p in _places) _placeCard(p)],
+                  child: SizedBox(
+                    height: ordered.length * _rowStride - _rowGap,
+                    child: Stack(
+                      children: [
+                        for (var i = 0; i < ordered.length; i++)
+                          AnimatedPositioned(
+                            key: ValueKey(ordered[i].id),
+                            duration: _dur,
+                            curve: _curve,
+                            top: i * _rowStride,
+                            left: 0,
+                            right: 0,
+                            height: _cardH,
+                            child: _placeCard(ordered[i]),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
     );
   }
@@ -91,10 +114,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
   Widget _placeCard(Place p) {
     final scheme = Theme.of(context).colorScheme;
     final editing = _editingId == p.id;
-    return Padding(
-      key: ValueKey(p.id),
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
+    return Card(
         shape: editing
             ? RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.box),
@@ -129,12 +149,14 @@ class _FavoritesPageState extends State<FavoritesPage> {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
-  static const _dur = Duration(milliseconds: 240);
+  static const _dur = Duration(milliseconds: 260);
   static const _curve = Curves.easeInOutCubic;
+  static const _cardH = kCardMinHeight;
+  static const _rowGap = 10.0;
+  static const _rowStride = _cardH + _rowGap;
   static const _rowH = 24.0;
   static const _subH = 18.0;
   static const _gap = 2.0;
