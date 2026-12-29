@@ -1,15 +1,5 @@
 import 'package:retur/models/journey.dart' show StopPlace;
 
-enum PlaceKind {
-  home,
-  work;
-
-  String get label => this == PlaceKind.home ? 'Home' : 'Work';
-
-  String get glyph =>
-      this == PlaceKind.home ? 'assets/house.svg' : 'assets/briefcase.svg';
-}
-
 class Place {
   final String id;
   final String? label;

@@ -20,7 +20,6 @@ class JourneyStore {
   static const _routineKey = 'routineEnabled';
   static const _routinePromoKey = 'routinePromoSeen';
   static const _homeKey = 'homePlaceId';
-  static const _workKey = 'workPlaceId';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
   static const _widgetKey = 'trip'; // read by the iOS/Android widgets
@@ -232,37 +231,23 @@ class JourneyStore {
   }
 
   static Future<void> deletePlace(String id) async {
-    if (await homePlaceId() == id) await clearTag(PlaceKind.home);
-    if (await workPlaceId() == id) await clearTag(PlaceKind.work);
+    if (await homePlaceId() == id) await clearHome();
     final list = await places()
       ..removeWhere((p) => p.id == id);
     await savePlaces(list);
   }
 
-  static Future<void> editPlace(String id,
-      {String? label, PlaceKind? kind}) async {
+  static Future<void> renamePlace(String id, String? label) async {
     await updatePlace(id, label: label);
-    if (await homePlaceId() == id && kind != PlaceKind.home) {
-      await _moveTag(PlaceKind.home, null);
-    }
-    if (await workPlaceId() == id && kind != PlaceKind.work) {
-      await _moveTag(PlaceKind.work, null);
-    }
-    if (kind != null) await _moveTag(kind, id);
     await _pruneOrphanPlaces();
   }
 
   static Future<void> _pruneOrphanPlaces() async {
     final used = await usedPlaceIds();
     final home = await homePlaceId();
-    final work = await workPlaceId();
     final list = await places();
     final kept = list
-        .where((p) =>
-            p.label != null ||
-            used.contains(p.id) ||
-            p.id == home ||
-            p.id == work)
+        .where((p) => p.label != null || used.contains(p.id) || p.id == home)
         .toList();
     if (kept.length != list.length) await savePlaces(kept);
   }
@@ -431,63 +416,32 @@ class JourneyStore {
   static Future<void> setRoutinePromoSeen(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routinePromoKey, value);
 
-  static String _tagKey(PlaceKind kind) =>
-      kind == PlaceKind.home ? _homeKey : _workKey;
-
-  static Future<String?> _tagId(String key) async {
-    final id = await HomeWidget.getWidgetData<String>(key);
+  static Future<String?> homePlaceId() async {
+    final id = await HomeWidget.getWidgetData<String>(_homeKey);
     return (id == null || id.isEmpty) ? null : id;
   }
-
-  static Future<String?> homePlaceId() => _tagId(_homeKey);
-
-  static Future<String?> workPlaceId() => _tagId(_workKey);
 
   static Future<Place?> homePlace() async {
     final id = await homePlaceId();
     return id == null ? null : (await placesById())[id];
   }
 
-  static Future<Map<String, PlaceKind>> placeKinds() async {
-    final home = await homePlaceId();
-    final work = await workPlaceId();
-    return {
-      if (home != null) home: PlaceKind.home,
-      if (work != null) work: PlaceKind.work,
-    };
-  }
-
-  static Future<void> _moveTag(PlaceKind kind, String? id) async {
-    final key = _tagKey(kind);
-    final prev = await _tagId(key);
-    if (prev != null &&
-        prev != id &&
-        (await placesById())[prev]?.label == kind.label) {
-      await updatePlace(prev, label: null);
-    }
-    await HomeWidget.saveWidgetData<String>(key, id ?? '');
+  static Future<void> setHomePlaceId(String id) async {
+    await HomeWidget.saveWidgetData<String>(_homeKey, id);
     revision.value++;
   }
-
-  static Future<void> setTag(PlaceKind kind, String id) async {
-    if (((await placesById())[id]?.label ?? '').isEmpty) {
-      await updatePlace(id, label: kind.label);
-    }
-    await _moveTag(kind, id);
-  }
-
-  static Future<void> clearTag(PlaceKind kind) => _moveTag(kind, null);
-
-  static Future<void> setHomePlaceId(String id) => setTag(PlaceKind.home, id);
 
   static Future<void> setHome(StopPlace stop) async {
     final list = await places();
     final place = _placeFor(list, stop);
     await savePlaces(list);
-    await setTag(PlaceKind.home, place.id);
+    await setHomePlaceId(place.id);
   }
 
-  static Future<void> clearHome() => clearTag(PlaceKind.home);
+  static Future<void> clearHome() async {
+    await HomeWidget.saveWidgetData<String>(_homeKey, '');
+    revision.value++;
+  }
 
   /// The place most journeys start from — a sensible Home suggestion.
   static Future<Place?> suggestedHome() async {

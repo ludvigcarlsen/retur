@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
@@ -15,7 +14,6 @@ class FavoritesPage extends StatefulWidget {
 
 class _FavoritesPageState extends State<FavoritesPage> {
   List<Place> _places = [];
-  Map<String, PlaceKind> _kinds = {};
   bool _loading = true;
 
   @override
@@ -26,43 +24,25 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Future<void> _load() async {
     final places = await JourneyStore.places();
-    final kinds = await JourneyStore.placeKinds();
-    places.sort((a, b) {
-      final byRank = _rank(a, kinds).compareTo(_rank(b, kinds));
-      return byRank != 0
-          ? byRank
-          : a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
-    });
+    places.sort((a, b) =>
+        a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
     if (!mounted) return;
     setState(() {
       _places = places;
-      _kinds = kinds;
       _loading = false;
     });
   }
 
-  static int _rank(Place p, Map<String, PlaceKind> kinds) {
-    switch (kinds[p.id]) {
-      case PlaceKind.home:
-        return 0;
-      case PlaceKind.work:
-        return 1;
-      case null:
-        return 2;
-    }
-  }
-
   Future<void> _edit(Place p) async {
-    final result = await showModalBottomSheet<_PlaceEdit>(
+    final result = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => ModalWrapper(
-        child: _PlaceSheet(initialName: p.label, initialKind: _kinds[p.id]),
-      ),
+      builder: (_) => ModalWrapper(child: _NameSheet(initial: p.label)),
     );
     if (result == null) return;
-    await JourneyStore.editPlace(p.id, label: result.name, kind: result.kind);
+    final label = result.trim();
+    await JourneyStore.renamePlace(p.id, label.isEmpty ? null : label);
     await _load();
   }
 
@@ -105,8 +85,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 LocationGlyph(
                     id: p.stop.id,
                     category: p.stop.category,
-                    showTransport: false,
-                    kind: _kinds[p.id]),
+                    showTransport: false),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -142,27 +121,17 @@ class _FavoritesPageState extends State<FavoritesPage> {
   }
 }
 
-class _PlaceEdit {
-  const _PlaceEdit(this.name, this.kind);
+class _NameSheet extends StatefulWidget {
+  const _NameSheet({this.initial});
 
-  final String? name;
-  final PlaceKind? kind;
-}
-
-class _PlaceSheet extends StatefulWidget {
-  const _PlaceSheet({this.initialName, this.initialKind});
-
-  final String? initialName;
-  final PlaceKind? initialKind;
+  final String? initial;
 
   @override
-  State<_PlaceSheet> createState() => _PlaceSheetState();
+  State<_NameSheet> createState() => _NameSheetState();
 }
 
-class _PlaceSheetState extends State<_PlaceSheet> {
-  late final _controller =
-      TextEditingController(text: widget.initialName ?? "");
-  late PlaceKind? _kind = widget.initialKind;
+class _NameSheetState extends State<_NameSheet> {
+  late final _controller = TextEditingController(text: widget.initial ?? "");
 
   @override
   void dispose() {
@@ -170,21 +139,7 @@ class _PlaceSheetState extends State<_PlaceSheet> {
     super.dispose();
   }
 
-  void _toggle(PlaceKind kind) {
-    setState(() {
-      if (_kind == kind) {
-        _kind = null;
-      } else {
-        _kind = kind;
-        if (_controller.text.trim().isEmpty) _controller.text = kind.label;
-      }
-    });
-  }
-
-  void _save() {
-    final text = _controller.text.trim();
-    Navigator.pop(context, _PlaceEdit(text.isEmpty ? null : text, _kind));
-  }
+  void _save() => Navigator.pop(context, _controller.text);
 
   @override
   Widget build(BuildContext context) {
@@ -209,19 +164,6 @@ class _PlaceSheetState extends State<_PlaceSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            for (final kind in PlaceKind.values) ...[
-              if (kind != PlaceKind.values.first) const SizedBox(width: 8),
-              _TagChip(
-                kind: kind,
-                selected: _kind == kind,
-                onTap: () => _toggle(kind),
-              ),
-            ],
-          ],
-        ),
         const SizedBox(height: 30),
         SizedBox(
           width: double.infinity,
@@ -234,46 +176,6 @@ class _PlaceSheetState extends State<_PlaceSheet> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TagChip extends StatelessWidget {
-  const _TagChip(
-      {required this.kind, required this.selected, required this.onTap});
-
-  final PlaceKind kind;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = selected ? scheme.primary : scheme.onSurface;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(100),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(100),
-          border: Border.all(
-              color: selected ? scheme.primary : scheme.outlineVariant),
-          color: selected
-              ? scheme.primary.withValues(alpha: 30 / 255)
-              : Colors.transparent,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(kind.glyph,
-                height: 16,
-                colorFilter: ColorFilter.mode(color, BlendMode.srcIn)),
-            const SizedBox(width: 7),
-            Text(kind.label, style: TextStyle(fontSize: 14, color: color)),
-          ],
-        ),
-      ),
     );
   }
 }
