@@ -105,8 +105,8 @@ class _NavBar extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+              width: 88,
+              padding: const EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(
                 color: selected ? pillColor : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
@@ -118,6 +118,7 @@ class _NavBar extends StatelessWidget {
                       size: 22, color: selected ? selectedColor : idleColor),
                   const SizedBox(height: 3),
                   Text(label,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 12,
                           color: selected ? selectedColor : idleColor)),
