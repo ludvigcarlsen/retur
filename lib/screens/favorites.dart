@@ -31,8 +31,6 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Future<void> _load() async {
     final places = await JourneyStore.places();
-    places.sort((a, b) =>
-        a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase()));
     if (!mounted) return;
     setState(() {
       _places = places;
@@ -54,18 +52,21 @@ class _FavoritesPageState extends State<FavoritesPage> {
     final controller = _controller;
     if (id == null || controller == null) return;
     final label = controller.text.trim();
+    await JourneyStore.renamePlace(id, label.isEmpty ? null : label);
+    final places = await JourneyStore.places();
+    if (!mounted) return;
+    controller.dispose();
     setState(() {
+      _places = places;
       _editingId = null;
       _controller = null;
     });
-    controller.dispose();
-    await JourneyStore.renamePlace(id, label.isEmpty ? null : label);
-    await _load();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(title: const Text("My places")),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -91,6 +92,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     final scheme = Theme.of(context).colorScheme;
     final editing = _editingId == p.id;
     return Padding(
+      key: ValueKey(p.id),
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
         shape: editing
@@ -112,7 +114,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     category: p.stop.category,
                     showTransport: false),
                 const SizedBox(width: 12),
-                Expanded(child: editing ? _editBody(p) : _nameBody(p)),
+                Expanded(child: _body(p)),
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: editing ? _commit : () => _startEdit(p),
@@ -131,41 +133,85 @@ class _FavoritesPageState extends State<FavoritesPage> {
     );
   }
 
-  Widget _nameBody(Place p) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(p.displayName, style: Theme.of(context).textTheme.bodyLarge),
-        if (p.label != null)
-          Text(p.stop.name,
-              style: Theme.of(context).listTileTheme.subtitleTextStyle),
-      ],
+  static const _dur = Duration(milliseconds: 240);
+  static const _curve = Curves.easeInOutCubic;
+  static const _rowH = 24.0;
+  static const _subH = 18.0;
+  static const _gap = 2.0;
+  static const _bodyH = _rowH + _gap + _subH;
+
+  Widget _body(Place p) {
+    final editing = _editingId == p.id;
+    final demoted = editing || p.label != null;
+    final theme = Theme.of(context);
+    final titleStyle = theme.textTheme.bodyLarge ?? const TextStyle();
+    final subStyle = titleStyle.copyWith(
+      fontSize: 13,
+      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+    );
+
+    return SizedBox(
+      width: double.infinity,
+      height: _bodyH,
+      child: Stack(
+        children: [
+          if (editing)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: _rowH,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: _dur,
+                curve: _curve,
+                builder: (_, t, child) => Opacity(opacity: t, child: child),
+                child: _slot(TextField(
+                  controller: _controller,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
+                  onSubmitted: (_) => _commit(),
+                  cursorColor: theme.colorScheme.primary,
+                  style: titleStyle,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    border: InputBorder.none,
+                  ),
+                )),
+              ),
+            )
+          else if (p.label != null)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: _rowH,
+              child: _slot(Text(p.label!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle)),
+            ),
+          AnimatedPositioned(
+            duration: _dur,
+            curve: _curve,
+            left: 0,
+            right: 0,
+            top: demoted ? _rowH + _gap : (_bodyH - _rowH) / 2,
+            height: demoted ? _subH : _rowH,
+            child: AnimatedDefaultTextStyle(
+              duration: _dur,
+              curve: _curve,
+              style: demoted ? subStyle : titleStyle,
+              child: _slot(Text(p.stop.name,
+                  maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _editBody(Place p) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          onSubmitted: (_) => _commit(),
-          cursorColor: Theme.of(context).colorScheme.primary,
-          style: Theme.of(context).textTheme.bodyLarge,
-          decoration: const InputDecoration(
-            isDense: true,
-            contentPadding: EdgeInsets.zero,
-            border: InputBorder.none,
-            hintText: "Name",
-          ),
-        ),
-        Text(p.stop.name,
-            style: Theme.of(context).listTileTheme.subtitleTextStyle),
-      ],
-    );
-  }
+  Widget _slot(Widget child) =>
+      Align(alignment: Alignment.centerLeft, child: child);
 }
