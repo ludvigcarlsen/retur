@@ -137,7 +137,7 @@ class _NavBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            tab(0, Icons.commute_outlined, Icons.commute, "Journeys"),
+            tab(0, Icons.home_outlined, Icons.home, "Home"),
             tab(1, Icons.settings_outlined, Icons.settings, "Settings"),
           ],
         ),
