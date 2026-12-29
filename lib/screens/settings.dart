@@ -7,6 +7,7 @@ import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/brand_mark.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// App-level settings, distinct from the per-journey filter/settings that live
 /// inside a journey.
@@ -20,6 +21,7 @@ class Settings extends StatefulWidget {
 class _SettingsState extends State<Settings> {
   bool _routineEnabled = false;
   bool _permissionGap = false;
+  String? _version;
 
   @override
   void initState() {
@@ -30,10 +32,12 @@ class _SettingsState extends State<Settings> {
   Future<void> _load() async {
     final enabled = await JourneyStore.routineEnabled();
     final perm = await RoutinePermissions.read();
+    final info = await PackageInfo.fromPlatform();
     if (!mounted) return;
     setState(() {
       _routineEnabled = enabled;
       _permissionGap = enabled && perm.foregroundGranted && !perm.alwaysGranted;
+      _version = info.version;
     });
   }
 
@@ -114,6 +118,11 @@ class _SettingsState extends State<Settings> {
           Text(kAppName,
               style: TextStyle(
                   fontSize: 15, fontWeight: FontWeight.w600, color: muted)),
+          if (_version != null) ...[
+            const SizedBox(height: 4),
+            Text("Version $_version",
+                style: TextStyle(fontSize: 12, color: muted)),
+          ],
         ],
       ),
     );
