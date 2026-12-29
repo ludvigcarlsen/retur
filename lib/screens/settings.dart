@@ -53,7 +53,7 @@ class _SettingsState extends State<Settings> {
                 MaterialPageRoute(builder: (_) => const FavoritesPage())),
           ),
           ListTile(
-            leading: SvgPicture.asset('assets/pin.svg', height: 24),
+            leading: SvgPicture.asset('assets/sparkle.svg', height: 24),
             title: const Text("Live journeys"),
             subtitle: const Text("Updates your widget as you move"),
             trailing: Row(
