@@ -3,7 +3,6 @@ import 'package:retur/models/place.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/widgets/location_glyph.dart';
-import 'package:retur/widgets/modal_wrapper.dart';
 
 class FavoritesPage extends StatefulWidget {
   const FavoritesPage({super.key});
@@ -15,11 +14,19 @@ class FavoritesPage extends StatefulWidget {
 class _FavoritesPageState extends State<FavoritesPage> {
   List<Place> _places = [];
   bool _loading = true;
+  String? _editingId;
+  TextEditingController? _controller;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -33,16 +40,26 @@ class _FavoritesPageState extends State<FavoritesPage> {
     });
   }
 
-  Future<void> _edit(Place p) async {
-    final result = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => ModalWrapper(child: _NameSheet(initial: p.label)),
-    );
-    if (result == null) return;
-    final label = result.trim();
-    await JourneyStore.renamePlace(p.id, label.isEmpty ? null : label);
+  Future<void> _startEdit(Place p) async {
+    if (_editingId == p.id) return;
+    if (_editingId != null) await _commit();
+    setState(() {
+      _editingId = p.id;
+      _controller = TextEditingController(text: p.label ?? "");
+    });
+  }
+
+  Future<void> _commit() async {
+    final id = _editingId;
+    final controller = _controller;
+    if (id == null || controller == null) return;
+    final label = controller.text.trim();
+    setState(() {
+      _editingId = null;
+      _controller = null;
+    });
+    controller.dispose();
+    await JourneyStore.renamePlace(id, label.isEmpty ? null : label);
     await _load();
   }
 
@@ -71,11 +88,19 @@ class _FavoritesPageState extends State<FavoritesPage> {
   }
 
   Widget _placeCard(Place p) {
+    final scheme = Theme.of(context).colorScheme;
+    final editing = _editingId == p.id;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Card(
+        shape: editing
+            ? RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.box),
+                side: BorderSide(color: scheme.primary, width: 1.5),
+              )
+            : null,
         child: InkWell(
-          onTap: () => _edit(p),
+          onTap: editing ? null : () => _startEdit(p),
           borderRadius: BorderRadius.circular(AppRadius.box),
           child: Container(
             constraints: const BoxConstraints(minHeight: kCardMinHeight),
@@ -87,30 +112,16 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     category: p.stop.category,
                     showTransport: false),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(p.displayName,
-                          style: Theme.of(context).textTheme.bodyLarge),
-                      if (p.label != null)
-                        Text(p.stop.name,
-                            style: Theme.of(context)
-                                .listTileTheme
-                                .subtitleTextStyle),
-                    ],
-                  ),
-                ),
+                Expanded(child: editing ? _editBody(p) : _nameBody(p)),
                 const SizedBox(width: 8),
                 ElevatedButton(
-                  onPressed: () => _edit(p),
+                  onPressed: editing ? _commit : () => _startEdit(p),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.all(10),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Icon(Icons.edit, size: 18),
+                  child: Icon(editing ? Icons.check : Icons.edit, size: 18),
                 ),
               ],
             ),
@@ -119,62 +130,41 @@ class _FavoritesPageState extends State<FavoritesPage> {
       ),
     );
   }
-}
 
-class _NameSheet extends StatefulWidget {
-  const _NameSheet({this.initial});
-
-  final String? initial;
-
-  @override
-  State<_NameSheet> createState() => _NameSheetState();
-}
-
-class _NameSheetState extends State<_NameSheet> {
-  late final _controller = TextEditingController(text: widget.initial ?? "");
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _save() => Navigator.pop(context, _controller.text);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _nameBody(Place p) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Give your place a name",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 14),
+        Text(p.displayName, style: Theme.of(context).textTheme.bodyLarge),
+        if (p.label != null)
+          Text(p.stop.name,
+              style: Theme.of(context).listTileTheme.subtitleTextStyle),
+      ],
+    );
+  }
+
+  Widget _editBody(Place p) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         TextField(
           controller: _controller,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
-          onSubmitted: (_) => _save(),
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppRadius.box)),
-            suffixIcon: IconButton(
-              onPressed: () => setState(_controller.clear),
-              icon: const Icon(Icons.clear),
-            ),
+          onSubmitted: (_) => _commit(),
+          cursorColor: Theme.of(context).colorScheme.primary,
+          style: Theme.of(context).textTheme.bodyLarge,
+          decoration: const InputDecoration(
+            isDense: true,
+            contentPadding: EdgeInsets.zero,
+            border: InputBorder.none,
+            hintText: "Name",
           ),
         ),
-        const SizedBox(height: 30),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _save,
-            child: const Padding(
-              padding: EdgeInsets.all(15),
-              child: Text("Save"),
-            ),
-          ),
-        ),
+        Text(p.stop.name,
+            style: Theme.of(context).listTileTheme.subtitleTextStyle),
       ],
     );
   }
