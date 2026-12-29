@@ -200,7 +200,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
           icon: _stepSvg('assets/pin.svg'),
           title: "Location access",
           body:
-              "Used to keep your home screen widget up to date with where you are.",
+              "Uses your location in the background to show the journey from where you are.",
           action: "Enable location",
           onAction: _requestLocation,
           footer: _privacyLink(),

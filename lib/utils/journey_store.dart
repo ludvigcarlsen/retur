@@ -387,7 +387,6 @@ class JourneyStore {
 
   static Future<void> setRoutineEnabled(bool value) async {
     await HomeWidget.saveWidgetData<bool>(_routineKey, value);
-    if (value) await setRoutinePromoSeen(true);
     revision.value++;
   }
 

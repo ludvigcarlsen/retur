@@ -35,6 +35,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refresh();
+    JourneyStore.setRoutinePromoSeen(true);
   }
 
   @override
@@ -91,7 +92,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Live journeys"),
+        title: const Text("Live journey"),
         actions: (_loading || !_isSetUp)
             ? null
             : [
@@ -118,7 +119,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
         const _PromoCarousel(states: _kStates),
         const SizedBox(height: 36),
         const Text(
-            "Your widget adapts to where you are, showing the journey from your current place - or your way home from anywhere else.",
+            "Your widget updates on the move, showing the journey from your current place or your way home from anywhere else.",
             style: TextStyle(fontSize: 16, height: 1.5)),
         const SizedBox(height: 28),
         ElevatedButton(

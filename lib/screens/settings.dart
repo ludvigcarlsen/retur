@@ -54,8 +54,8 @@ class _SettingsState extends State<Settings> {
           ),
           ListTile(
             leading: SvgPicture.asset('assets/sparkle.svg', height: 24),
-            title: const Text("Live journeys"),
-            subtitle: const Text("Updates your widget as you move"),
+            title: const Text("Live journey"),
+            subtitle: const Text("Updates your widget on the move"),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

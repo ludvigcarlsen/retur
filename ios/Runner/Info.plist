@@ -27,9 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Your location is used in the background to keep your home screen widgets up to date with relevant transit information.</string>
+	<string>Your location is checked in the background to choose which saved journey appears on your home-screen widget.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your location is used to show transit information relevant to where you are.</string>
+	<string>Your location is used to show the journey from where you are.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>ConfigurationIntent</string>
