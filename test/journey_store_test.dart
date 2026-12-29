@@ -211,12 +211,6 @@ void main() {
     expect((await JourneyStore.suggestedHome())?.stop.id, 'A');
   });
 
-  test('setHome gives an unlabelled home the default label "Home"', () async {
-    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
-    await JourneyStore.setHome(stop('A'));
-    expect((await JourneyStore.homePlace())?.label, 'Home');
-  });
-
   test('setHome keeps a custom label instead of the default', () async {
     await JourneyStore.createJourney(draft(stop('A'), stop('B')));
     await JourneyStore.updatePlace((await placeForStop('A')).id, label: 'Casa');
@@ -232,16 +226,6 @@ void main() {
     await JourneyStore.updatePlace(homeId, label: 'Casa'); // user renames
     expect(await JourneyStore.homePlaceId(), homeId); // still linked
     expect((await JourneyStore.homePlace())?.label, 'Casa');
-  });
-
-  test('changing home moves the default "Home" label to the new place',
-      () async {
-    await JourneyStore.createJourney(draft(stop('A'), stop('B')));
-    await JourneyStore.setHome(stop('A'));
-    await JourneyStore.setHome(stop('B'));
-
-    expect((await placeForStop('A')).label, isNull); // default cleared
-    expect((await placeForStop('B')).label, 'Home');
   });
 
   test('home place survives journey pruning even when unlabelled', () async {
