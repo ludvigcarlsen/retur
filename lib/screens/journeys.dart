@@ -325,7 +325,7 @@ class _JourneyCard extends StatelessWidget {
     } else if (p == null) {
       final muted = scheme.onSurface.withValues(alpha: 0.45);
       left = Text("No departures", style: TextStyle(fontSize: 14, color: muted));
-      timer = Text("—", style: TextStyle(fontSize: 13, color: muted));
+      timer = const SizedBox.shrink();
     } else {
       final leg =
           p.legs.where((l) => l.mode != TransportMode.foot.name).firstOrNull;
@@ -351,8 +351,8 @@ class _JourneyCard extends StatelessWidget {
   Widget _trailing(ColorScheme scheme, bool waiting, TripPattern? p) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!waiting) ...[
-            Text(p == null ? "—" : _timerLabel(p),
+          if (!waiting && p != null) ...[
+            Text(_timerLabel(p),
                 style: TextStyle(
                     fontSize: 13,
                     color: scheme.onSurface.withValues(alpha: 0.5))),

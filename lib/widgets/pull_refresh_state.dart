@@ -85,14 +85,16 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
   }
 
   Widget _message(BuildContext context, String text) => Padding(
-        padding: EdgeInsets.only(top: widget.topPadding + 24),
-        child: Text(text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.5))),
+        padding: EdgeInsets.only(top: widget.topPadding),
+        child: Center(
+          child: Text(text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.5))),
+        ),
       );
 
   Future<void> _pullRefresh() async {
