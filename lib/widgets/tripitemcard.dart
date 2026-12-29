@@ -63,7 +63,7 @@ class TripCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "${utcTohhmm(patterns.startTime)} - ${utcTohhmm(patterns.endTime)}",
+              "${utcTohhmm(patterns.expectedStartTime)} - ${utcTohhmm(patterns.expectedEndTime)}",
             ),
             const SizedBox(height: 10),
             Row(children: _buildLegCardList(context)),
