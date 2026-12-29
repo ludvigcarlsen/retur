@@ -7,7 +7,6 @@ class Journey {
   final String? id;
   final String fromPlaceId;
   final String toPlaceId;
-  int order;
   late TripSettings settings;
   late TripFilter filter;
 
@@ -15,7 +14,6 @@ class Journey {
     this.id,
     required this.fromPlaceId,
     required this.toPlaceId,
-    this.order = 0,
     TripFilter? filter,
     TripSettings? settings,
   }) {
@@ -26,7 +24,6 @@ class Journey {
   Journey copyWith({
     String? fromPlaceId,
     String? toPlaceId,
-    int? order,
     TripFilter? filter,
     TripSettings? settings,
   }) =>
@@ -34,7 +31,6 @@ class Journey {
         id: id,
         fromPlaceId: fromPlaceId ?? this.fromPlaceId,
         toPlaceId: toPlaceId ?? this.toPlaceId,
-        order: order ?? this.order,
         filter: filter ?? this.filter,
         settings: settings ?? this.settings,
       );
@@ -43,7 +39,6 @@ class Journey {
         'id': id,
         'fromPlaceId': fromPlaceId,
         'toPlaceId': toPlaceId,
-        'order': order,
         'filter': filter.toJson(),
         'settings': settings.toJson()
       };
@@ -52,15 +47,11 @@ class Journey {
         id: json['id'] as String?,
         fromPlaceId: json['fromPlaceId'] as String,
         toPlaceId: json['toPlaceId'] as String,
-        order: json['order'] as int? ?? 0,
         filter: TripFilter.fromJson(json['filter']),
         settings: TripSettings.fromJson(json['settings']),
       );
 }
 
-/// The editor's working/IO shape: endpoints as concrete [StopPlace]s rather
-/// than place-id references. [JourneyStore] converts between this and the
-/// stored, place-normalized [Journey].
 class JourneyDraft {
   final String? id;
   final StopPlace? from;
@@ -80,7 +71,7 @@ class JourneyDraft {
 
 class StopPlace {
   final String id;
-  final String name; // Entur geocoder always returns a name (Pelias contract)
+  final String name;
   final double latitude;
   final double longitude;
   final List<String> category;

@@ -39,9 +39,9 @@ class AsyncToggle extends StatefulWidget {
   final String text;
   final String? description;
   final Future<bool> Function(bool) onChanged;
-  bool value;
+  final bool value;
 
-  AsyncToggle(
+  const AsyncToggle(
       {super.key,
       required this.value,
       required this.text,
@@ -53,6 +53,8 @@ class AsyncToggle extends StatefulWidget {
 }
 
 class _AsyncToggleState extends State<AsyncToggle> {
+  late bool _value = widget.value;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -68,10 +70,10 @@ class _AsyncToggleState extends State<AsyncToggle> {
         ]),
         const Spacer(),
         AppSwitch(
-          value: widget.value,
+          value: _value,
           onChanged: (value) {
             widget.onChanged(value).then((asyncValue) {
-              setState(() => widget.value = asyncValue);
+              setState(() => _value = asyncValue);
             });
           },
         ),

@@ -166,7 +166,6 @@ class JourneyStore {
       id: newId(),
       fromPlaceId: from.id,
       toPlaceId: to.id,
-      order: journeys.length,
       filter: draft.filter,
       settings: draft.settings,
     );

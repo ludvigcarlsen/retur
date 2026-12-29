@@ -9,11 +9,10 @@ import 'package:retur/widgets/snapping_slider.dart';
 import '../models/trip_filter.dart';
 
 class TripFilterView extends StatelessWidget {
-  late final TripFilter filter;
+  final TripFilter filter;
 
-  TripFilterView({super.key, TripFilter? current}) {
-    filter = current ?? TripFilter.def();
-  }
+  TripFilterView({super.key, TripFilter? current})
+      : filter = current ?? TripFilter.def();
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +60,16 @@ class _TransportModeFilterState extends State<TransportModeFilter> {
   };
 
   void _toggleTransportMode(TransportMode mode) {
-    // TODO: optimize
     setState(() {
-      widget.excludeModes.contains(mode)
-          ? widget.excludeModes.remove(mode)
-          : widget.excludeModes.add(mode);
+      if (widget.excludeModes.contains(mode)) {
+        widget.excludeModes.remove(mode);
+        return;
+      }
+      final selected = allTransportModes.keys
+          .where((m) => !widget.excludeModes.contains(m))
+          .length;
+      if (selected <= 1) return;
+      widget.excludeModes.add(mode);
     });
   }
 
@@ -124,33 +128,23 @@ class _TransportModeFilterState extends State<TransportModeFilter> {
   }
 }
 
-class TransportModeCard extends StatefulWidget {
+class TransportModeCard extends StatelessWidget {
   final TransportMode mode;
-  final Function(TransportMode) onToggle;
-  bool selected;
+  final bool selected;
+  final void Function(TransportMode) onToggle;
 
-  TransportModeCard(
+  const TransportModeCard(
       {super.key,
       required this.mode,
       required this.selected,
       required this.onToggle});
 
   @override
-  State<TransportModeCard> createState() => _TransportModeCardState();
-}
-
-class _TransportModeCardState extends State<TransportModeCard> {
-  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          widget.selected = !widget.selected;
-          widget.onToggle(widget.mode);
-        });
-      },
+      onTap: () => onToggle(mode),
       child: Opacity(
-        opacity: widget.selected ? 1.0 : 0.4,
+        opacity: selected ? 1.0 : 0.4,
         child: Card(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.box),
@@ -161,14 +155,14 @@ class _TransportModeCardState extends State<TransportModeCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SvgPicture.asset(
-                  'assets/${widget.mode.name}.svg',
+                  'assets/${mode.name}.svg',
                   height: 20,
                   width: 20,
                   colorFilter:
                       const ColorFilter.mode(Colors.white, BlendMode.srcIn),
                 ),
                 const SizedBox(height: 10.0),
-                Text(widget.mode.displayName.capitalize()),
+                Text(mode.displayName.capitalize()),
               ],
             ),
           ),
@@ -179,16 +173,19 @@ class _TransportModeCardState extends State<TransportModeCard> {
 }
 
 class WalkSpeedCard extends StatefulWidget {
-  double walkSpeed; // in kph
+  final double walkSpeed;
   final void Function(double) onChanged;
 
-  WalkSpeedCard({super.key, required this.walkSpeed, required this.onChanged});
+  const WalkSpeedCard(
+      {super.key, required this.walkSpeed, required this.onChanged});
 
   @override
   State<WalkSpeedCard> createState() => _WalkSpeedCardState();
 }
 
 class _WalkSpeedCardState extends State<WalkSpeedCard> {
+  late double _walkSpeed = widget.walkSpeed;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -197,7 +194,7 @@ class _WalkSpeedCardState extends State<WalkSpeedCard> {
           children: [
             const Text("What is your pace?"),
             const Spacer(),
-            Text("${double.parse(widget.walkSpeed.toStringAsFixed(1))} km/h"),
+            Text("${double.parse(_walkSpeed.toStringAsFixed(1))} km/h"),
           ],
         ),
         const SizedBox(height: 5),
@@ -215,13 +212,13 @@ class _WalkSpeedCardState extends State<WalkSpeedCard> {
                             Colors.white, BlendMode.srcIn)),
                     Expanded(
                       child: SnappingSlider(
-                        value: widget.walkSpeed,
+                        value: _walkSpeed,
                         min: 2.4,
                         max: 10.0,
                         snapAt: 4.8,
-                        onChanged: (v) => setState(() => widget.walkSpeed = v),
+                        onChanged: (v) => setState(() => _walkSpeed = v),
                         onChangeEnd: (v) {
-                          setState(() => widget.walkSpeed = v);
+                          setState(() => _walkSpeed = v);
                           widget.onChanged(v);
                         },
                       ),
