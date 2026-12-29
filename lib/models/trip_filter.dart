@@ -3,12 +3,14 @@ import 'package:flutter/foundation.dart';
 import '../utils/transportmodes.dart';
 
 class TripFilter {
+  static const double defaultWalkSpeed = 4.8;
+
   final ExcludeModes not;
   double walkSpeed;
 
   TripFilter.def()
       : not = ExcludeModes.def(),
-        walkSpeed = 4.8;
+        walkSpeed = defaultWalkSpeed;
 
   TripFilter(this.not, this.walkSpeed);
 
@@ -18,7 +20,8 @@ class TripFilter {
   Map<String, dynamic> toQueryJson() => {'not': not.toQueryJson()};
 
   factory TripFilter.fromJson(Map<String, dynamic> json) {
-    return TripFilter(ExcludeModes.fromJson(json['not']), json['walkSpeed']);
+    return TripFilter(
+        ExcludeModes.fromJson(json['not']), json['walkSpeed'] as double);
   }
 
   factory TripFilter.from(TripFilter filter) {

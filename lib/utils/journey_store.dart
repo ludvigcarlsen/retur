@@ -93,24 +93,25 @@ class JourneyStore {
 
   static Future<List<Journey>> load() async {
     final raw = await HomeWidget.getWidgetData<String>(_journeysKey);
-    if (raw != null) {
-      try {
-        return (jsonDecode(raw) as List)
-            .map((e) => Journey.fromJson(e as Map<String, dynamic>))
-            .toList();
-      } catch (_) {
-        // pre-Place dev data (or corrupt): ignore and fall through rather than
-        // throw on open; a later save rewrites it in the current shape.
-      }
+    final decoded = raw == null ? null : jsonDecode(raw);
+    if (decoded is List) {
+      return decoded.map(_tryJourney).whereType<Journey>().toList();
     }
 
-    // The only shipped format is the original single trip under 'trip'.
     final legacy = await HomeWidget.getWidgetData<String>(_widgetKey);
     if (legacy != null) {
       return _migrateLegacyTrip(jsonDecode(legacy) as Map<String, dynamic>);
     }
 
     return [];
+  }
+
+  static Journey? _tryJourney(dynamic e) {
+    try {
+      return Journey.fromJson(e as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Pure transform (no I/O): the shipped single-trip JSON → places + one

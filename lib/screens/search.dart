@@ -146,7 +146,7 @@ class _StopSearchResultsState extends State<StopSearchResults> {
 
   Future<SearchResponse> _search(String text) async {
     final url =
-        "${Queries.geocoderBaseUrl}/autocomplete?lang=no&text=$text&size=20";
+        "${Queries.geocoderBaseUrl}/autocomplete?lang=no&text=${Uri.encodeQueryComponent(text)}&size=20";
     final response = await http.get(Uri.parse(url), headers: Queries.headers);
     return SearchResponse.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
   }
