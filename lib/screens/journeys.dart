@@ -175,7 +175,7 @@ class _JourneysState extends State<Journeys> {
                 MaterialPageRoute(builder: (_) => const RoutinePage()))
             .then((_) => _load()),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 13, 10, 13),
+          padding: const EdgeInsets.all(kCardPadding),
           child: Row(
             children: [
               SvgPicture.asset('assets/sparkle.svg',
