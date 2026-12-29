@@ -12,6 +12,12 @@
 .swiftpm/
 migrate_working_dir/
 
+# Secrets / signing material — never commit
+*.p12
+*.jks
+*.keystore
+key.properties
+
 # Claude Code
 .claude/
 
