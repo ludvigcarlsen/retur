@@ -95,11 +95,6 @@ class _JourneysState extends State<Journeys> {
     await _load();
   }
 
-  Future<void> _delete(Journey journey) async {
-    await JourneyStore.delete(journey);
-    await _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     final active = _active;
@@ -127,7 +122,7 @@ class _JourneysState extends State<Journeys> {
             const SizedBox(height: 14),
           ],
           for (final j in [if (active != null) active, ...others]) ...[
-            _dismissibleCard(j, active: j.id == active?.id),
+            _journeyCard(j, active: j.id == active?.id),
             const SizedBox(height: 10),
           ],
         ],
@@ -137,28 +132,14 @@ class _JourneysState extends State<Journeys> {
 
   bool get _showPromo => !_routinePromoSeen;
 
-  Widget _dismissibleCard(Journey journey, {bool active = false}) => Dismissible(
-        key: ValueKey(journey.id),
-        direction: DismissDirection.endToStart,
-        onDismissed: (_) => _delete(journey),
-        background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
-          decoration: BoxDecoration(
-            color: Colors.red.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(AppRadius.box),
-          ),
-          child: const Icon(Icons.delete_outline),
-        ),
-        child: _JourneyCard(
-          fromName: _displayName(journey.fromPlaceId),
-          toName: _displayName(journey.toPlaceId),
-          from: _stop(journey.fromPlaceId),
-          to: _stop(journey.toPlaceId),
-          filter: journey.filter,
-          active: active,
-          onTap: () => _open(journey),
-        ),
+  Widget _journeyCard(Journey journey, {bool active = false}) => _JourneyCard(
+        fromName: _displayName(journey.fromPlaceId),
+        toName: _displayName(journey.toPlaceId),
+        from: _stop(journey.fromPlaceId),
+        to: _stop(journey.toPlaceId),
+        filter: journey.filter,
+        active: active,
+        onTap: () => _open(journey),
       );
 
   Widget _promoBanner() {

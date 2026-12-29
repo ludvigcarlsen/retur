@@ -10,6 +10,7 @@ const _accentFill =
     Color(0xFF7BAEF5); // filled accent surfaces (buttons, pills)
 const _surface = Color(0xFF212025); // page / sheet background
 const _card = Color(0xFF37373F); // raised cards
+const _elevated = Color(0xFF45454F); // menus/popovers floating above cards
 const _muted = Color(0xFF464F64); // low-emphasis filled buttons
 const _divider = Color(0xFF4D4E5B); // hairline rails / separators
 const _skeleton = Color(0xFF404149); // loading placeholders
@@ -126,6 +127,25 @@ ThemeData get appTheme => ThemeData(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: _card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.box)),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: _elevated,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shadowColor: Colors.black.withValues(alpha: 0.4),
+        position: PopupMenuPosition.under,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.box),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+            TextStyle(fontSize: 15, color: _scheme.onSurface)),
       ),
       listTileTheme: ListTileThemeData(
         subtitleTextStyle: TextStyle(

@@ -3,6 +3,7 @@ import 'package:retur/models/trip_settings.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:retur/screens/search.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/trip_service.dart';
 import 'package:home_widget/home_widget.dart';
@@ -142,18 +143,22 @@ class _JourneyEditorState extends State<JourneyEditor> {
   }
 
   Future<void> _delete() async {
+    final fromLabel = _labelFor(from) ?? from?.name;
+    final toLabel = _labelFor(to) ?? to?.name;
+    final route = (fromLabel != null && toLabel != null)
+        ? "$fromLabel to $toLabel"
+        : "This journey";
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text("Delete journey?"),
-        content: const Text("This removes it from your journeys."),
+        content: Text("$route will be gone for good."),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: const Text("Cancel")),
-          TextButton(
-              style: TextButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error),
+          ElevatedButton(
+              style: destructiveButtonStyle,
               onPressed: () => Navigator.pop(context, true),
               child: const Text("Delete")),
         ],
@@ -172,9 +177,30 @@ class _JourneyEditorState extends State<JourneyEditor> {
         title: Text(widget.isNew ? "New journey" : "Edit journey"),
         actions: [
           if (!widget.isNew && widget.journeyId != null)
-            IconButton(
-              onPressed: _loading ? null : _delete,
-              icon: const Icon(Icons.delete_outline),
+            PopupMenuButton<String>(
+              enabled: !_loading,
+              icon: const Icon(Icons.more_vert),
+              offset: const Offset(0, 8),
+              constraints: const BoxConstraints(minWidth: 200),
+              onSelected: (value) {
+                if (value == 'delete') _delete();
+              },
+              itemBuilder: (context) {
+                final error = Theme.of(context).colorScheme.error;
+                return [
+                  PopupMenuItem(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        Icon(Icons.delete_outline, size: 20, color: error),
+                        const SizedBox(width: 12),
+                        Text("Delete journey",
+                            style: TextStyle(color: error)),
+                      ],
+                    ),
+                  ),
+                ];
+              },
             ),
         ],
       ),
