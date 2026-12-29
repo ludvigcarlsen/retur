@@ -124,6 +124,8 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "assets/icon/rutine_appicon.png"
+  adaptive_icon_background: "#212025"
+  adaptive_icon_foreground: "assets/icon/rutine_foreground.png"
   min_sdk_android: 21 # android min sdk min:16, default 21
   web:
     generate: true
