@@ -7,6 +7,7 @@ import 'package:retur/models/place.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
+import 'package:retur/widgets/brand_mark.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// The Routine setup flow. The current step is DERIVED from live state on every
@@ -377,6 +378,13 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       _stepHeader(_stepIcon(Icons.check_circle), "You're all set",
           "Your widget will now show the right journey for wherever you are."),
       const Spacer(flex: 3),
+      Center(
+        child: BrandMark(
+          height: 20,
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.22),
+        ),
+      ),
+      const SizedBox(height: 18),
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         onPressed: () => Navigator.pop(context, true),

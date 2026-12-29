@@ -33,8 +33,7 @@ class _SettingsState extends State<Settings> {
     if (!mounted) return;
     setState(() {
       _routineEnabled = enabled;
-      _permissionGap =
-          enabled && perm.foregroundGranted && !perm.alwaysGranted;
+      _permissionGap = enabled && perm.foregroundGranted && !perm.alwaysGranted;
     });
   }
 
@@ -42,54 +41,72 @@ class _SettingsState extends State<Settings> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text("Settings")),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: SvgPicture.asset('assets/house.svg', height: 24),
-            title: const Text("My places"),
-            subtitle: const Text("Home, work and other favorites"),
-            trailing: const Icon(Icons.chevron_right, size: 20),
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const FavoritesPage())),
-          ),
-          ListTile(
-            leading: SvgPicture.asset('assets/sparkle.svg', height: 24),
-            title: const Text("Live journey"),
-            subtitle: const Text("Updates your widget on the move"),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_permissionGap)
-                  Icon(Icons.error_outline,
-                      size: 18, color: Theme.of(context).colorScheme.error)
-                else if (!_routineEnabled)
-                  Text("Off",
-                      style: Theme.of(context).listTileTheme.subtitleTextStyle),
-                if (_permissionGap || !_routineEnabled)
-                  const SizedBox(width: 6),
-                const Icon(Icons.chevron_right, size: 20),
-              ],
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: SvgPicture.asset('assets/house.svg', height: 24),
+                    title: const Text("My places"),
+                    subtitle: const Text("Home, work and other favorites"),
+                    trailing: const Icon(Icons.chevron_right, size: 20),
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const FavoritesPage())),
+                  ),
+                  ListTile(
+                    leading: SvgPicture.asset('assets/sparkle.svg', height: 24),
+                    title: const Text("Live journey"),
+                    subtitle: const Text("Updates your widget on the move"),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_permissionGap)
+                          Icon(Icons.error_outline,
+                              size: 18,
+                              color: Theme.of(context).colorScheme.error)
+                        else if (!_routineEnabled)
+                          Text("Off",
+                              style: Theme.of(context)
+                                  .listTileTheme
+                                  .subtitleTextStyle),
+                        if (_permissionGap || !_routineEnabled)
+                          const SizedBox(width: 6),
+                        const Icon(Icons.chevron_right, size: 20),
+                      ],
+                    ),
+                    onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const RoutinePage()))
+                        .then((_) => _load()),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.smartphone),
+                    title: const Text("How to add a widget"),
+                    subtitle: const Text("A quick walkthrough"),
+                    onTap: () => openAddWidget(context),
+                  ),
+                  const Spacer(),
+                  _brandFooter(context),
+                ],
+              ),
             ),
-            onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const RoutinePage()))
-                .then((_) => _load()),
           ),
-          ListTile(
-            leading: const Icon(Icons.smartphone),
-            title: const Text("How to add a widget"),
-            subtitle: const Text("A quick walkthrough"),
-            onTap: () => openAddWidget(context),
-          ),
-          _brandFooter(context),
-        ],
+        ),
       ),
     );
   }
 
   Widget _brandFooter(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
+    final muted =
+        Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
+      padding: const EdgeInsets.only(top: 24, bottom: 28),
       child: Column(
         children: [
           BrandMark(height: 22, color: muted),

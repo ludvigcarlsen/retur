@@ -20,9 +20,10 @@ class FirstRunWelcome extends StatefulWidget {
 
 class _FirstRunWelcomeState extends State<FirstRunWelcome>
     with SingleTickerProviderStateMixin {
-  static const double _headerOpen = 166;
+  static const double _headerOpen = 108;
   static const double _headerSearch = 0;
   static const double _cardHeight = 109;
+  static const double _restLeadFraction = 0.22;
 
   late final AnimationController _rise = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 360));
@@ -119,7 +120,7 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
                         _headerOpen + (_headerSearch - _headerOpen) * t;
                     final free =
                         (c.maxHeight - headerH - _cardHeight).clamp(0.0, 1e9);
-                    final lead = free * 0.30 * (1 - t);
+                    final lead = free * _restLeadFraction * (1 - t);
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -155,11 +156,22 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const BrandMark(height: 34),
-                    const SizedBox(height: 14),
-                    Text(kAppName,
-                        style: const TextStyle(
-                            fontSize: 40, fontWeight: FontWeight.bold)),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        const Baseline(
+                          baseline: 30,
+                          baselineType: TextBaseline.alphabetic,
+                          child: BrandMark(height: 30),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(kAppName,
+                            style: const TextStyle(
+                                fontSize: 26, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     Text("See your everyday journeys on your Home Screen",
                         maxLines: 2,
