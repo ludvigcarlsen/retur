@@ -197,8 +197,10 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
       ghostTag: _ghostTag(),
       fromPlaceholder: _searching
           ? const Text("Starting point", style: TextStyle(fontSize: 15))
-          : const _CyclingHint(),
-      toPlaceholder: const Text("Destination", style: TextStyle(fontSize: 15)),
+          : const _CyclingHint(_kFromHints),
+      toPlaceholder: _searching
+          ? const Text("Destination", style: TextStyle(fontSize: 15))
+          : const _CyclingHint(_kToHints),
       activeInput: _editing ? _input(scheme) : null,
       onFromTap: _searching ? () => _edit(true) : () => _open(true),
       onToTap: _searching ? () => _edit(false) : () => _open(false),
@@ -248,8 +250,13 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
   }
 }
 
+const _kFromHints = ["Home", "Work", "Home", "Gym", "Home", "School", "Home", "Mom's"];
+const _kToHints = ["Work", "Home", "Gym", "Home", "School", "Home", "Mom's", "Home"];
+
 class _CyclingHint extends StatefulWidget {
-  const _CyclingHint();
+  const _CyclingHint(this.places);
+
+  final List<String> places;
 
   @override
   State<_CyclingHint> createState() => _CyclingHintState();
@@ -257,7 +264,6 @@ class _CyclingHint extends StatefulWidget {
 
 class _CyclingHintState extends State<_CyclingHint>
     with SingleTickerProviderStateMixin {
-  static const _places = ["Home", "Work", "the gym", "School"];
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 420));
   Timer? _timer;
@@ -271,7 +277,7 @@ class _CyclingHintState extends State<_CyclingHint>
       _c.forward(from: 0).whenComplete(() {
         if (!mounted) return;
         _c.reset();
-        setState(() => _i = (_i + 1) % _places.length);
+        setState(() => _i = (_i + 1) % widget.places.length);
       });
     });
   }
@@ -283,7 +289,7 @@ class _CyclingHintState extends State<_CyclingHint>
     super.dispose();
   }
 
-  int get _next => (_i + 1) % _places.length;
+  String _at(int i) => widget.places[i % widget.places.length];
 
   @override
   Widget build(BuildContext context) {
@@ -301,13 +307,13 @@ class _CyclingHintState extends State<_CyclingHint>
                 opacity: 1 - t,
                 child: Transform.translate(
                     offset: Offset(0, -6 * t),
-                    child: Text(_places[_i], maxLines: 1, style: style)),
+                    child: Text(_at(_i), maxLines: 1, style: style)),
               ),
               Opacity(
                 opacity: t,
                 child: Transform.translate(
                     offset: Offset(0, 6 * (1 - t)),
-                    child: Text(_places[_next], maxLines: 1, style: style)),
+                    child: Text(_at(_i + 1), maxLines: 1, style: style)),
               ),
             ],
           );
