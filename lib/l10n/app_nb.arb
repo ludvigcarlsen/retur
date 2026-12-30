@@ -58,7 +58,7 @@
 
   "locationAccessTitle": "Posisjonstilgang",
   "locationAccessBody": "Bruker posisjonen din i bakgrunnen for å vise reisen fra der du er.",
-  "locationOffTitle": "Posisjon er av",
+  "locationOffTitle": "Posisjonstilgang er av",
   "locationOffBody": "Slå på posisjon for {appName} i Innstillinger, og kom tilbake.",
   "privacyPolicy": "Personvern",
   "setHomeTitle": "Sett hjemmet ditt",

@@ -116,7 +116,7 @@
   "@locationAccessTitle": { "description": "Onboarding step title for location permission" },
   "locationAccessBody": "Uses your location in the background to show the journey from where you are.",
   "@locationAccessBody": { "description": "Onboarding step body for location permission" },
-  "locationOffTitle": "Location is off",
+  "locationOffTitle": "Location access is off",
   "@locationOffTitle": { "description": "Onboarding step title when location is blocked" },
   "locationOffBody": "Turn on location for {appName} in Settings, then come back.",
   "@locationOffBody": {
