@@ -221,8 +221,7 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
         cursorColor: scheme.primary,
         style: const TextStyle(fontSize: 15),
         decoration: const InputDecoration(
-          isDense: true,
-          contentPadding: EdgeInsets.zero,
+          isCollapsed: true,
           border: InputBorder.none,
         ),
       );
