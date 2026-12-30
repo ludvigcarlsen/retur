@@ -9,6 +9,7 @@ import 'package:retur/screens/routine_onboarding.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/widgets/from_to_rail.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/app_switch.dart';
 
@@ -374,8 +375,18 @@ class _AdaptPreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _skeletonTimes(context, s),
-              _rail(s),
-              Expanded(child: _names(s)),
+              SizedBox(width: 8 * s),
+              Expanded(
+                child: FromToRail(
+                  from: _slot(origin, s, fromBelow: true),
+                  to: _slot(dest, s, fromBelow: false),
+                  rowHeight: 20 * s,
+                  gap: h * 0.5 - 40 * s,
+                  fontSize: 15 * s,
+                  size: 10 * s,
+                  textGap: 8 * s,
+                ),
+              ),
             ],
           ),
         ),
@@ -448,26 +459,6 @@ class _AdaptPreview extends StatelessWidget {
       ],
     );
   }
-
-  Widget _rail(double s) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10 * s, vertical: 4 * s),
-        child: Column(
-          children: [
-            SvgPicture.asset('assets/dot.svg', height: 8 * s),
-            Expanded(child: Container(width: 1 * s, color: Colors.grey)),
-            SvgPicture.asset('assets/pin.svg', height: 10 * s),
-          ],
-        ),
-      );
-
-  Widget _names(double s) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _slot(origin, s, fromBelow: true),
-          _slot(dest, s, fromBelow: false),
-        ],
-      );
 
   Widget _slot(String text, double s, {required bool fromBelow}) {
     final begin = Offset(0, fromBelow ? 0.9 : -0.9);

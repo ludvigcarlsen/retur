@@ -5,6 +5,7 @@ import 'package:retur/models/tripresponse.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
+import 'package:retur/widgets/from_to_rail.dart';
 
 /// In-app render of the medium home-screen widget — a scaled copy of the native
 /// TripWidgetMedium. Every dimension is the native value times the width ratio,
@@ -63,8 +64,18 @@ class MediumWidgetPreview extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _times(context, s),
-                        _rail(s),
-                        Flexible(child: _names(s)),
+                        SizedBox(width: 8 * s),
+                        Flexible(
+                          child: FromToRail(
+                            from: _nameText(fromName, s),
+                            to: _nameText(toName, s),
+                            rowHeight: 20 * s,
+                            gap: h * 0.5 - 40 * s,
+                            fontSize: 15 * s,
+                            size: 10 * s,
+                            textGap: 8 * s,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -121,31 +132,10 @@ class MediumWidgetPreview extends StatelessWidget {
     );
   }
 
-  Widget _rail(double s) => Padding(
-        padding: EdgeInsets.symmetric(horizontal: 10 * s, vertical: 4 * s),
-        child: Column(
-          children: [
-            SvgPicture.asset('assets/dot.svg', height: 8 * s),
-            Expanded(child: Container(width: 1 * s, color: Colors.grey)),
-            SvgPicture.asset('assets/pin.svg', height: 10 * s),
-          ],
-        ),
-      );
-
-  Widget _names(double s) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(fromName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 15 * s, fontWeight: FontWeight.bold)),
-          Text(toName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 15 * s, fontWeight: FontWeight.bold)),
-        ],
-      );
+  Widget _nameText(String name, double s) => Text(name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 15 * s, fontWeight: FontWeight.bold));
 
   Widget _legs(double s) {
     final legs = pattern?.legs
