@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:intl/intl.dart';
-import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/theme.dart';
 
 import 'leg_card.dart';
@@ -11,7 +10,7 @@ class TripCard extends StatelessWidget {
   final double legCardHeight = 23;
   final int legCardThreshold = 4;
 
-  TripCard({required this.patterns});
+  const TripCard({super.key, required this.patterns});
 
   String utcTohhmm(String utc) {
     DateTime dateTime = DateTime.parse(utc);
@@ -43,17 +42,7 @@ class TripCard extends StatelessWidget {
         break;
       }
 
-      var leg = patterns.legs[i];
-      Widget child = leg.mode == TransportMode.foot.name
-          ? LegCard.walkLeg(leg.duration)
-          : LegCard.transportLeg(leg.mode, leg.line?.publicCode);
-
-      children.add(LegCard(
-        height: legCardHeight,
-        padding: 6,
-        color: TransportMode.getColor(leg.mode),
-        child: child,
-      ));
+      children.add(LegCard.forLeg(patterns.legs[i], height: legCardHeight));
       children.add(const SizedBox(width: 4));
     }
     children.add(const Spacer());
@@ -69,12 +58,12 @@ class TripCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 15.0),
       child: Padding(
-        padding: const EdgeInsets.all(15.0),
+        padding: const EdgeInsets.all(kCardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "${utcTohhmm(patterns.startTime)} - ${utcTohhmm(patterns.endTime)}",
+              "${utcTohhmm(patterns.expectedStartTime)} - ${utcTohhmm(patterns.expectedEndTime)}",
             ),
             const SizedBox(height: 10),
             Row(children: _buildLegCardList(context)),

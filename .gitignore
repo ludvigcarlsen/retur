@@ -12,6 +12,12 @@
 .swiftpm/
 migrate_working_dir/
 
+# Secrets / signing material — never commit
+*.p12
+*.jks
+*.keystore
+key.properties
+
 # Claude Code
 .claude/
 
@@ -36,6 +42,7 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+fonts/build/
 **/XCBuildData/
 
 # Symbolication related
@@ -58,3 +65,7 @@ app.*.map.json
 *.cer
 *.p12
 *.certSigningRequest
+
+# test-only GPX (Xcode Simulate Location), never commit
+*.gpx
+gpx/

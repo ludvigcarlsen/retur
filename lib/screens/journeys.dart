@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart';
+import 'package:retur/models/place.dart';
+import 'package:retur/models/trip_filter.dart';
+import 'package:retur/models/tripresponse.dart';
 import 'package:retur/screens/journey_editor.dart';
+import 'package:retur/screens/routine.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/transportmodes.dart';
+import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
+import 'package:retur/widgets/leg_card.dart';
+import 'package:retur/widgets/rail_marks.dart';
+import 'package:retur/widgets/shimmer.dart';
+import 'package:retur/widgets/trip_builder.dart';
 
-/// Lists the saved journeys, lets the user pick which one drives the widget,
-/// and opens the editor to create/edit one.
 class Journeys extends StatefulWidget {
   const Journeys({super.key});
 
@@ -16,250 +25,388 @@ class Journeys extends StatefulWidget {
 
 class _JourneysState extends State<Journeys> {
   List<Journey> _journeys = [];
+  Map<String, Place> _places = {};
   String? _activeId;
+  bool _routinePromoSeen = false;
   bool _loading = true;
+  bool _promptChecked = false;
 
   @override
   void initState() {
     super.initState();
     _load();
+    JourneyStore.revision.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    JourneyStore.revision.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
     var journeys = <Journey>[];
+    var places = <String, Place>{};
     String? active;
+    var promoSeen = false;
     try {
       journeys = await JourneyStore.load();
+      places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
+      promoSeen = await JourneyStore.routinePromoSeen();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
     }
     if (!mounted) return;
     setState(() {
       _journeys = journeys;
+      _places = places;
       _activeId = active;
+      _routinePromoSeen = promoSeen;
       _loading = false;
     });
+    _maybePromptWidget();
   }
 
-  Future<Journey?> _openEditor(JourneyEditor editor) => Navigator.push<Journey>(
-      context, MaterialPageRoute(builder: (_) => editor));
-
-  Future<void> _edit(Journey journey) async {
-    final result = await _openEditor(JourneyEditor(journey: journey));
-    if (result == null) return;
-    final i = _journeys.indexWhere((j) => j.id == result.id);
-    if (i >= 0) _journeys[i] = result;
-    await JourneyStore.save(_journeys);
-    // only take over "active" if nothing is active yet, or we edited the
-    // active one (re-push its updated data); otherwise switching is manual
-    if (_noneActive() || result.id == _activeId) {
-      await JourneyStore.activate(result);
-    }
-    await _load();
+  Future<void> _maybePromptWidget() async {
+    if (_promptChecked || _journeys.isEmpty) return;
+    _promptChecked = true;
+    if (await JourneyStore.widgetPromptShown()) return;
+    await JourneyStore.setWidgetPromptShown(true);
+    if (mounted) showAddWidgetSheet(context, firstRun: true);
   }
+
+  Journey? get _active {
+    if (_journeys.isEmpty) return null;
+    return _journeys.firstWhere((j) => j.id == _activeId,
+        orElse: () => _journeys.first);
+  }
+
+  String _displayName(String placeId) => _places[placeId]?.displayName ?? "?";
+  StopPlace? _stop(String placeId) => _places[placeId]?.stop;
 
   Future<void> _create() async {
-    final result = await _openEditor(const JourneyEditor(isNew: true));
-    if (result == null) return;
-    final created = Journey(result.from, result.to,
-        filter: result.filter,
-        settings: result.settings,
-        id: JourneyStore.newId());
-    _journeys.add(created);
-    await JourneyStore.save(_journeys);
-    if (_noneActive()) await JourneyStore.activate(created);
-    // first-ever journey for a new user → nudge them to add the widget (once)
-    if (!await JourneyStore.widgetPromptShown()) {
-      await JourneyStore.setWidgetPromptShown(true);
-      if (mounted) showAddWidgetSheet(context);
-    }
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const JourneyEditor(isNew: true)));
     await _load();
   }
 
-  bool _noneActive() =>
-      _activeId == null || !_journeys.any((j) => j.id == _activeId);
-
-  Future<void> _setActive(Journey journey) async {
-    await JourneyStore.activate(journey);
-    await _load();
-  }
-
-  Future<void> _delete(Journey journey) async {
-    _journeys.removeWhere((j) => j.id == journey.id);
-    await JourneyStore.save(_journeys);
+  Future<void> _open(Journey journey) async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => JourneyEditor(journeyId: journey.id)));
     await _load();
   }
 
   @override
   Widget build(BuildContext context) {
+    final active = _active;
+    final others = _journeys.where((j) => j.id != active?.id).toList();
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
-      appBar: AppBar(title: const Text("Journeys")),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Expanded(
-                  child: _journeys.isEmpty
-                      ? _intro()
-                      : ListView(
-                          padding: const EdgeInsets.all(15),
-                          children: _journeys.map(_journeyCard).toList(),
-                        ),
-                ),
-                if (_journeys.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(15, 0, 15, 15),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _create,
-                        child: const Padding(
-                          padding: EdgeInsets.all(15),
-                          child: Text("New journey"),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-
-  Widget _intro() {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text("Welcome to Retur!",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 6),
-          const Text(
-            "See your favorite journeys right on your Home Screen",
-            style: TextStyle(height: 1.4),
-          ),
-          const SizedBox(height: 28),
-          ElevatedButton(
+      appBar: AppBar(
+        title: const Text("Journeys"),
+        actions: [
+          IconButton(
             onPressed: _create,
-            child: const Padding(
-              padding: EdgeInsets.all(15),
-              child: Text("Get started"),
-            ),
+            icon: const Icon(Icons.add),
+            color: Theme.of(context).colorScheme.primary,
+            iconSize: 28,
           ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(15),
+        children: [
+          if (_showPromo) ...[
+            _promoBanner(),
+            const SizedBox(height: 14),
+          ],
+          for (final j in [if (active != null) active, ...others]) ...[
+            _journeyCard(j, active: j.id == active?.id),
+            const SizedBox(height: 10),
+          ],
         ],
       ),
     );
   }
 
-  Widget _journeyCard(Journey journey) {
-    final isActive = journey.id != null && journey.id == _activeId;
-    final scheme = Theme.of(context).colorScheme;
-    final accent = scheme.primary;
+  bool get _showPromo => !_routinePromoSeen;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Dismissible(
-        key: ValueKey(journey.id),
-        direction: DismissDirection.endToStart,
-        onDismissed: (_) => _delete(journey),
-        background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
-          decoration: BoxDecoration(
-            color: Colors.red.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(10),
+  Widget _journeyCard(Journey journey, {bool active = false}) => _JourneyCard(
+        fromName: _displayName(journey.fromPlaceId),
+        toName: _displayName(journey.toPlaceId),
+        from: _stop(journey.fromPlaceId),
+        to: _stop(journey.toPlaceId),
+        filter: journey.filter,
+        active: active,
+        onTap: () => _open(journey),
+      );
+
+  Widget _promoBanner() {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.primary.withValues(alpha: 0.32)),
+        borderRadius: BorderRadius.circular(AppRadius.box),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        onTap: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const RoutinePage()))
+            .then((_) => _load()),
+        child: Padding(
+          padding: const EdgeInsets.all(kCardPadding),
+          child: Row(
+            children: [
+              SvgPicture.asset('assets/sparkle.svg',
+                  height: 22,
+                  colorFilter:
+                      ColorFilter.mode(scheme.primary, BlendMode.srcIn)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text("Live journey",
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text("Updates your widget on the move",
+                        style: TextStyle(
+                            fontSize: 13,
+                            color: scheme.onSurface.withValues(alpha: 0.55))),
+                  ],
+                ),
+              ),
+              _chevron(scheme),
+            ],
           ),
-          child: const Icon(Icons.delete_outline),
         ),
-        child: Card(
-          color: isActive
-              ? Color.alphaBlend(
-                  accent.withValues(alpha: 0.12), scheme.surfaceContainerHighest)
-              : null,
-          shape: isActive
-              ? RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: accent, width: 1.5),
-                )
-              : null,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: () => _edit(journey),
-            child: Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      _stopsRail(),
-                      const SizedBox(width: 12),
-                      Expanded(child: _stops(journey)),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  right: 8,
-                  bottom: 4,
-                  child: isActive
-                      ? Padding(
-                          padding: const EdgeInsets.only(right: 6, bottom: 6),
-                          child: Text("Active",
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: accent)),
-                        )
-                      : TextButton(
-                          onPressed: () => _setActive(journey),
-                          style: TextButton.styleFrom(
-                            minimumSize: Size.zero,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 4),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            foregroundColor:
-                                Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          child: const Text("Set active",
-                              style: TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w600)),
-                        ),
-                ),
-              ],
-            ),
+      ),
+    );
+  }
+}
+
+Widget _chevron(ColorScheme scheme) => Transform.translate(
+      offset: const Offset(4, 0),
+      child: Icon(Icons.chevron_right,
+          size: 18, color: scheme.onSurface.withValues(alpha: 0.35)),
+    );
+
+class _JourneyCard extends StatelessWidget {
+  const _JourneyCard({
+    required this.fromName,
+    required this.toName,
+    required this.from,
+    required this.to,
+    required this.filter,
+    required this.onTap,
+    this.active = false,
+  });
+
+  static const double _lineHeight = 20;
+  static const double _rowGap = 4;
+
+  final String fromName;
+  final String toName;
+  final StopPlace? from;
+  final StopPlace? to;
+  final TripFilter filter;
+  final VoidCallback onTap;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      shape: active
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.box),
+              side: BorderSide(color: scheme.primary, width: 1.5),
+            )
+          : null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.box),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(kCardPadding),
+          child: TripBuilder(
+            from: from,
+            to: to,
+            filter: filter,
+            builder: (context, snap) {
+              final waiting = snap.connectionState == ConnectionState.waiting;
+              final pattern = firstPattern(snap.data);
+              if (active) return _hero(scheme, waiting, pattern);
+              return _names(
+                fromContent: _fromText(),
+                toContent: _toText(scheme),
+                toTrailing: _trailing(scheme, waiting, pattern),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _stopsRail() {
-    return Column(
+  Widget _hero(ColorScheme scheme, bool waiting, TripPattern? p) {
+    final hero = Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SvgPicture.asset('assets/dot.svg', height: 10),
-        Container(
-            width: 2,
-            height: 10,
-            color: Theme.of(context).colorScheme.outlineVariant),
-        SvgPicture.asset('assets/pin.svg', height: 14),
+        _names(
+          fromContent: waiting ? _skeleton(90) : _fromText(),
+          toContent: waiting ? _skeleton(130) : _toText(scheme),
+        ),
+        const SizedBox(height: 11),
+        Container(height: 1, color: scheme.outlineVariant),
+        const SizedBox(height: 11),
+        _departure(scheme, waiting, p),
+      ],
+    );
+    return waiting ? Shimmer(child: hero) : hero;
+  }
+
+  Widget _names({
+    required Widget fromContent,
+    required Widget toContent,
+    Widget? toTrailing,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const RailMarks(
+            rowHeight: _lineHeight, gap: _rowGap, fontSize: 15, size: 12),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                  height: _lineHeight,
+                  child: Align(
+                      alignment: Alignment.centerLeft, child: fromContent)),
+              const SizedBox(height: _rowGap),
+              SizedBox(
+                height: _lineHeight,
+                child: Row(children: [
+                  Expanded(child: toContent),
+                  if (toTrailing != null) ...[
+                    const SizedBox(width: 10),
+                    toTrailing
+                  ],
+                ]),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
 
-  Widget _stops(Journey journey) {
-    const style = TextStyle(fontSize: 15);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _departure(ColorScheme scheme, bool waiting, TripPattern? p) {
+    Widget left;
+    Widget timer;
+    if (waiting) {
+      left = _skeleton(84, 16);
+      timer = _skeleton(48, 14);
+    } else if (p == null) {
+      final muted = scheme.onSurface.withValues(alpha: 0.45);
+      left = Text("No departures", style: TextStyle(fontSize: 14, color: muted));
+      timer = const SizedBox.shrink();
+    } else {
+      final leg =
+          p.legs.where((l) => l.mode != TransportMode.foot.name).firstOrNull;
+      left = _boarding(scheme, leg);
+      timer = Text(_timerLabel(p),
+          style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface.withValues(alpha: 0.7)));
+    }
+    return Row(
       children: [
-        Text(journey.from.name ?? "?",
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-        const SizedBox(height: 4),
-        Text(journey.to.name ?? "?",
-            maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+        Expanded(child: left),
+        const SizedBox(width: 10),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [timer, const SizedBox(width: 4), _chevron(scheme)],
+        ),
       ],
     );
   }
+
+  Widget _trailing(ColorScheme scheme, bool waiting, TripPattern? p) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!waiting && p != null) ...[
+            Text(_timerLabel(p),
+                style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurface.withValues(alpha: 0.5))),
+            const SizedBox(width: 4),
+          ],
+          _chevron(scheme),
+        ],
+      );
+
+  Widget _boarding(ColorScheme scheme, Leg? leg) {
+    if (leg == null) return const SizedBox.shrink();
+    final badge = LegCard.forLeg(leg, height: 20, padding: 4);
+    final dest = leg.frontText;
+    if (dest == null || dest.isEmpty) {
+      return Align(alignment: Alignment.centerLeft, child: badge);
+    }
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: TransportMode.getColor(TransportMode.foot.name)
+              .withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            badge,
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(dest,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 13,
+                        color: scheme.onSurface.withValues(alpha: 0.55))),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _timerLabel(TripPattern p) {
+    final until = minutesUntil(p.expectedStartTime);
+    return until == "Now" ? "Now" : "in $until";
+  }
+
+  Widget _fromText() => Text(fromName,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600));
+
+  Widget _toText(ColorScheme scheme) => Text(toName,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style:
+          TextStyle(fontSize: 15, color: scheme.onSurface.withValues(alpha: 0.6)));
+
+  Widget _skeleton(double width, [double height = 15]) =>
+      Align(alignment: Alignment.centerLeft, child: Bone(width, height));
 }

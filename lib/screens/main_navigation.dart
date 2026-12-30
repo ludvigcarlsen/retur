@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:retur/models/journey.dart';
+import 'package:retur/screens/first_run_welcome.dart';
 import 'package:retur/screens/journeys.dart';
 import 'package:retur/screens/settings.dart';
 import 'package:retur/theme.dart';
+import 'package:retur/utils/journey_store.dart';
 
-/// Root scaffold holding the bottom navbar. Pages are kept alive in an
-/// IndexedStack so switching tabs preserves their state.
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -14,12 +15,64 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _index = 0;
+  bool _loading = true;
+  bool _hasJourneys = false;
+  bool _onboarding = false;
 
   static const _pages = [Journeys(), Settings()];
 
   @override
+  void initState() {
+    super.initState();
+    _load();
+    JourneyStore.revision.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    JourneyStore.revision.removeListener(_load);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final has = (await JourneyStore.load()).isNotEmpty;
+    if (!mounted) return;
+    setState(() {
+      _hasJourneys = has;
+      _loading = false;
+    });
+  }
+
+  Future<void> _persistOnboarding(StopPlace from, StopPlace to) async {
+    _onboarding = true;
+    final created =
+        await JourneyStore.createJourney(JourneyDraft(from: from, to: to));
+    await JourneyStore.activateIfNone(created);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      child: _screen(),
+    );
+  }
+
+  Widget _screen() {
+    if (_loading) {
+      return const Scaffold(
+          key: ValueKey('loading'),
+          body: Center(child: CircularProgressIndicator()));
+    }
+    if (_onboarding || !_hasJourneys) {
+      return FirstRunWelcome(
+        key: const ValueKey('onboarding'),
+        onPersist: _persistOnboarding,
+        onFinish: () => setState(() => _onboarding = false),
+      );
+    }
     return Scaffold(
+      key: const ValueKey('home'),
       body: IndexedStack(index: _index, children: _pages),
       bottomNavigationBar: _NavBar(
         index: _index,
@@ -29,8 +82,6 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 }
 
-/// Each tab is a pill (icon + label together) styled like the app's buttons:
-/// the selected one borrows the ElevatedButton theme's colors.
 class _NavBar extends StatelessWidget {
   const _NavBar({required this.index, required this.onSelect});
 
@@ -54,8 +105,8 @@ class _NavBar extends StatelessWidget {
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+              width: 88,
+              padding: const EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(
                 color: selected ? pillColor : Colors.transparent,
                 borderRadius: BorderRadius.circular(20),
@@ -67,6 +118,7 @@ class _NavBar extends StatelessWidget {
                       size: 22, color: selected ? selectedColor : idleColor),
                   const SizedBox(height: 3),
                   Text(label,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                           fontSize: 12,
                           color: selected ? selectedColor : idleColor)),
@@ -82,11 +134,11 @@ class _NavBar extends StatelessWidget {
       top: false,
       child: Container(
         color: theme.scaffoldBackgroundColor,
-        height: 66, // a bottom bar needs a bounded height; pills center within it
+        height: 66,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            tab(0, Icons.commute_outlined, Icons.commute, "Journeys"),
+            tab(0, Icons.home_outlined, Icons.home, "Home"),
             tab(1, Icons.settings_outlined, Icons.settings, "Settings"),
           ],
         ),

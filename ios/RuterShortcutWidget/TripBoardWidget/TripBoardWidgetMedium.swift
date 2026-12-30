@@ -47,7 +47,7 @@ private struct TripBoardMediumStandard : View {
                         
                         VStack(spacing: 0) {
                             Rectangle()
-                                .fill(Color.gray)
+                                .fill(Color.railLine)
                                 .frame(height: 1)
                                 .padding(0)
                         }
@@ -178,7 +178,7 @@ private struct TripBoardMediumExpired : View {
                         
                         VStack(spacing: 0) {
                             Rectangle()
-                                .fill(Color.gray)
+                                .fill(Color.railLine)
                                 .frame(height: 1)
                                 .padding(0)
                         }

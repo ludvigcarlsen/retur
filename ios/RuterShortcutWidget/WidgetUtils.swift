@@ -121,6 +121,21 @@ func removeFirstFootLegFromPatterns(patterns: inout [TripPattern]) {
     }
 }
 
+// Origin name for the widget header. With the first walk included it's the
+// favorite label; with the leading walk stripped, the listed times are
+// departures from the boarding stop, so we show that stop instead of the label.
+func originDisplayName(firstPattern: TripPattern, label: String, includeFirstWalk: Bool, isWayHome: Bool = false) -> String {
+    // Routine way-home: origin is a coordinate ("Current location"), so show the
+    // boarding stop instead — tells the user where to walk to. The walk leg is
+    // still shown. Saved journeys are unaffected (isWayHome false).
+    if isWayHome {
+        return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+    }
+    if includeFirstWalk { return label }
+    guard firstPattern.legs.first?.mode == .foot else { return label }
+    return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+}
+
 extension WidgetConfiguration {
     func contentMarginsDisabledIfAvailable() -> some WidgetConfiguration {
         if #available(iOSApplicationExtension 17.0, *) {
@@ -159,6 +174,7 @@ extension Color {
     static let widgetBackground = Color(red: 33/255, green: 32/255, blue: 37/255)
     static let buttonBackground = Color(red: 68/255, green: 79/255, blue: 100/255)
     static let buttonForeground = Color(red: 81/255, green: 154/255, blue: 255/255)
+    static let railLine = Color(red: 77/255, green: 78/255, blue: 91/255)
 }
 
 func handleNetworkError(_ error: Error) -> String {

@@ -57,7 +57,7 @@ private struct MediumStandard : View {
                         Spacer()
                         Image("dot").resizable().scaledToFit().frame(width: 8)
                         Rectangle()
-                            .fill(Color.gray)
+                            .fill(Color.railLine)
                             .frame(width: 1)
                         Image("pin").resizable().scaledToFit().frame(width: 8)
                         Spacer()
@@ -66,7 +66,7 @@ private struct MediumStandard : View {
                     .padding(.vertical, 10)
                     
                     VStack(alignment: HorizontalAlignment.leading, spacing: 0) {
-                        Text(legs[0].fromPlace.name).font(.subheadline).bold().frame(height: 40)
+                        Text(data.from).font(.subheadline).bold().frame(height: 40)
                         Spacer()
                         Text(data.to).font(.subheadline).bold().frame(height: 40)
                     }
@@ -127,7 +127,7 @@ private struct MediumExpired : View {
                         Spacer()
                         Image("dot").resizable().scaledToFit().frame(width: 8)
                         Rectangle()
-                            .fill(Color.gray)
+                            .fill(Color.railLine)
                             .frame(width: 1)
                         Image("pin").resizable().scaledToFit().frame(width: 8)
                         Spacer()

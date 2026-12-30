@@ -27,7 +27,6 @@ struct Filter: Codable {
 }
 
 struct TripSettings: Codable {
-    let isDynamicTrip: Bool
     let includeFirstWalk: Bool
 }
 
@@ -40,6 +39,6 @@ extension FlutterData {
         let from = StopPlace(id: "NSR:StopPlace:58366", name: "Alna stasjon", latitude: 59.932402, longitude: 10.835344)
         let to = StopPlace(id: "NSR:StopPlace:385", name: "Jernbanetorget", latitude: 59.911701, longitude: 10.750412)
         let not = ExcludeModes(transportModes: Set())
-        return FlutterData(from: from, to: to, filter: Filter(not: not, walkSpeed: 0.2), settings: TripSettings(isDynamicTrip: false, includeFirstWalk: false))
+        return FlutterData(from: from, to: to, filter: Filter(not: not, walkSpeed: 0.2), settings: TripSettings(includeFirstWalk: false))
     }
 }

@@ -43,6 +43,10 @@ dependencies:
   geolocator: ^14.0.2
   flutter_staggered_grid_view: ^0.7.0
   flutter_launcher_icons: ^0.14.4
+  permission_handler: ^12.0.3
+  url_launcher: ^6.3.0
+  animations: ^2.0.11
+  package_info_plus: ^8.1.0
 
 dev_dependencies:
   flutter_test:
@@ -119,17 +123,19 @@ flutter:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/icon/retur_dark.png"
+  image_path: "assets/icon/rutine_appicon.png"
+  adaptive_icon_background: "#212025"
+  adaptive_icon_foreground: "assets/icon/rutine_foreground.png"
   min_sdk_android: 21 # android min sdk min:16, default 21
   web:
     generate: true
-    image_path: "assets/icon/retur_dark.png"
+    image_path: "assets/icon/rutine_appicon.png"
     background_color: "#hexcode"
     theme_color: "#hexcode"
   windows:
     generate: true
-    image_path: "assets/icon/retur_dark.png"
+    image_path: "assets/icon/rutine_appicon.png"
     icon_size: 48 # min:48, max:256, default: 48
   macos:
     generate: true
-    image_path: "assets/icon/retur_dark.png"
+    image_path: "assets/icon/rutine_appicon.png"

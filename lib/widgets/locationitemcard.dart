@@ -1,44 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:retur/models/searchresponse.dart';
-import 'package:retur/widgets/leg_card.dart';
-
-import '../utils/location_categories.dart';
-import '../utils/transportmodes.dart';
+import 'package:retur/widgets/location_glyph.dart';
 
 class LocationCard extends StatelessWidget {
   final Feature feature;
   final VoidCallback onTap;
 
-  LocationCard({required this.feature, required this.onTap});
-
-  Widget _locationIdentifiers() {
-    if (feature.isStreet()) {
-      return const Icon(Icons.home);
-    }
-
-    if (feature.isStopPlace()) {
-      final categories = feature.properties.category;
-      var legCards = <Widget>[];
-
-      for (var cat in categories.toSet()) {
-        final t = toTransportMode[cat];
-        if (t != null) {
-          legCards.add(const SizedBox(width: 4));
-          legCards.add(LegCard(
-            padding: 3,
-            color: TransportMode.transportColorMap[t.name],
-            child: LegCard.transportLeg(t.name, null),
-          ));
-        }
-      }
-      return Row(children: legCards);
-    }
-
-    return const Icon(Icons.place);
-  }
+  const LocationCard({super.key, required this.feature, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final county = feature.properties.county;
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -62,23 +35,27 @@ class LocationCard extends StatelessWidget {
                             feature.properties.name,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 8),
-                          feature.properties.county != null
-                              ? Text(
-                                  feature.properties.county!,
-                                  style: TextStyle(
-                                      color: Colors.grey[600], fontSize: 12.0),
-                                )
-                              : Container(),
+                          if (county != null) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              county,
+                              style: TextStyle(
+                                  color: Colors.grey[600], fontSize: 12.0),
+                            ),
+                          ],
                         ],
                       ),
                     ),
                   ),
-                  _locationIdentifiers(),
+                  LocationGlyph(
+                      id: feature.properties.id,
+                      category: feature.properties.category),
                 ],
               ),
             ),
-            const Divider(thickness: 1)
+            Divider(
+                thickness: 0.5,
+                color: scheme.outlineVariant.withValues(alpha: 0.5))
           ],
         ),
       ),

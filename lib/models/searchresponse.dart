@@ -35,18 +35,18 @@ class Feature {
   });
 
   bool isStreet() {
-    return (properties.category[0] == LocationCategory.street.name ||
-        properties.category[0] == LocationCategory.vegadresse.name);
+    return (properties.category[0] == LocationCategory.street.value ||
+        properties.category[0] == LocationCategory.vegadresse.value);
   }
 
   bool isPoi() {
-    return (properties.category[0] == LocationCategory.poi.name ||
-        properties.category[0] == LocationCategory.GroupOfStopPlaces.name);
+    return (properties.category[0] == LocationCategory.poi.value ||
+        properties.category[0] == LocationCategory.groupOfStopPlaces.value);
   }
 
   bool isStopPlace() {
     return properties.id.contains("NSR") &&
-        properties.category[0] != LocationCategory.GroupOfStopPlaces.name;
+        properties.category[0] != LocationCategory.groupOfStopPlaces.value;
   }
 
   factory Feature.fromJson(Map<String, dynamic> json) => Feature(

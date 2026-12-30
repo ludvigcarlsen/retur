@@ -1,29 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:retur/models/trip_settings.dart';
+import 'package:retur/widgets/app_switch.dart';
 
 class TripSettingsView extends StatelessWidget {
   final TripSettings settings;
-  final Future<bool> Function(bool) onDynamicTripToggle;
 
-  TripSettingsView(
-      {super.key, required this.settings, required this.onDynamicTripToggle});
+  const TripSettingsView({super.key, required this.settings});
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       shrinkWrap: true,
       children: [
-        AsyncToggle(
-          text: "Dynamic journey",
-          description: "Swap locations based on your current location",
-          value: settings.isDynamicTrip,
-          onChanged: (value) => onDynamicTripToggle(value)
-              .then((newValue) => settings.isDynamicTrip = newValue),
-        ),
-        const SizedBox(height: 10),
         AsyncToggle(
             text: "Include walk to first stop",
             description: "Time accounts for the walk from the starting point",
@@ -49,9 +39,9 @@ class AsyncToggle extends StatefulWidget {
   final String text;
   final String? description;
   final Future<bool> Function(bool) onChanged;
-  bool value;
+  final bool value;
 
-  AsyncToggle(
+  const AsyncToggle(
       {super.key,
       required this.value,
       required this.text,
@@ -63,6 +53,8 @@ class AsyncToggle extends StatefulWidget {
 }
 
 class _AsyncToggleState extends State<AsyncToggle> {
+  late bool _value = widget.value;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -77,17 +69,12 @@ class _AsyncToggleState extends State<AsyncToggle> {
                 )
         ]),
         const Spacer(),
-        CupertinoSwitch(
-          activeTrackColor: Theme.of(context).colorScheme.primary,
-          value: widget.value,
-          onChanged: (bool value) {
-            widget.onChanged(value).then(
-              (asyncValue) {
-                setState(() {
-                  widget.value = asyncValue;
-                });
-              },
-            );
+        AppSwitch(
+          value: _value,
+          onChanged: (value) {
+            widget.onChanged(value).then((asyncValue) {
+              setState(() => _value = asyncValue);
+            });
           },
         ),
       ],

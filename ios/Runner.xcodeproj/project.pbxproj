@@ -44,6 +44,8 @@
 		90BAEBA62A0B848C00B41432 /* Response.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEBA42A0B848C00B41432 /* Response.swift */; };
 		90BAEBA82A0B86CB00B41432 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEBA72A0B86CB00B41432 /* NetworkManager.swift */; };
 		90BAEBA92A0B86CB00B41432 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEBA72A0B86CB00B41432 /* NetworkManager.swift */; };
+		90BFCB9D2FECF7A600591D82 /* RoutineResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BFCB9C2FECF7A600591D82 /* RoutineResolver.swift */; };
+		90BFCB9E2FECF7A600591D82 /* RoutineResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BFCB9C2FECF7A600591D82 /* RoutineResolver.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
@@ -117,6 +119,7 @@
 		90BAEBA32A0A1DAE00B41432 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		90BAEBA42A0B848C00B41432 /* Response.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Response.swift; sourceTree = "<group>"; };
 		90BAEBA72A0B86CB00B41432 /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
+		90BFCB9C2FECF7A600591D82 /* RoutineResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineResolver.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -192,6 +195,7 @@
 				90BAEBA72A0B86CB00B41432 /* NetworkManager.swift */,
 				90764B562A0E249900AABC78 /* FlutterData.swift */,
 				90764B592A0EEAE200AABC78 /* TransportMode.swift */,
+				90BFCB9C2FECF7A600591D82 /* RoutineResolver.swift */,
 				90AC46242AFFB6210056D47E /* EntryType.swift */,
 				90AC46272AFFB67B0056D47E /* WidgetUtils.swift */,
 				9016FA052B0921A000037D89 /* RefreshIntent.swift */,
@@ -293,6 +297,7 @@
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				E267A1D5D0325C80F8DB2CAA /* [CP] Embed Pods Frameworks */,
+				CD1B6A8F6E68E7846E4AB4B4 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -418,6 +423,23 @@
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
+		CD1B6A8F6E68E7846E4AB4B4 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		E267A1D5D0325C80F8DB2CAA /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -456,6 +478,7 @@
 				9030F4082A1F7A8D001D4105 /* TripWidgetSmall.swift in Sources */,
 				90BAEBA92A0B86CB00B41432 /* NetworkManager.swift in Sources */,
 				90BAEB912A0A195600B41432 /* RuterShortcutBundle.swift in Sources */,
+				90BFCB9D2FECF7A600591D82 /* RoutineResolver.swift in Sources */,
 				90AC462C2AFFD15E0056D47E /* TripBoardWidgetSmall.swift in Sources */,
 				90AC46232AFFB4760056D47E /* TripBoardWidgetMedium.swift in Sources */,
 				90BAEB982A0A195600B41432 /* ios_widget_flutter.intentdefinition in Sources */,
@@ -474,6 +497,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				90AC46282AFFB67B0056D47E /* WidgetUtils.swift in Sources */,
 				90BAEBA52A0B848C00B41432 /* Response.swift in Sources */,
+				90BFCB9E2FECF7A600591D82 /* RoutineResolver.swift in Sources */,
 				90AC461F2AFFB2000056D47E /* TripBoardWidget.swift in Sources */,
 				90AC46252AFFB6210056D47E /* EntryType.swift in Sources */,
 				90AC46222AFFB4760056D47E /* TripBoardWidgetMedium.swift in Sources */,
@@ -570,7 +594,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -579,7 +603,7 @@
 				DEVELOPMENT_TEAM = S82B9C278U;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Retur;
+				INFOPLIST_KEY_CFBundleDisplayName = Rutine;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -827,7 +851,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -836,7 +860,7 @@
 				DEVELOPMENT_TEAM = S82B9C278U;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Retur;
+				INFOPLIST_KEY_CFBundleDisplayName = Rutine;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -864,7 +888,7 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -873,7 +897,7 @@
 				DEVELOPMENT_TEAM = S82B9C278U;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Retur;
+				INFOPLIST_KEY_CFBundleDisplayName = Rutine;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (

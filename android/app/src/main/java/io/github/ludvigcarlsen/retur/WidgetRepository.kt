@@ -41,22 +41,29 @@ object WidgetRepository {
     suspend fun getDepartures(context: Context, maxAgeMillis: Long = DEFAULT_MAX_AGE_MS): WidgetState {
         var config = TripData.fromSharedPreferences(HomeWidgetPlugin.getData(context))
             ?: return WidgetState.NoData
-        // Widget-only direction swap (never written back to the app's saved trip).
-        if (cachePrefs(context).getBoolean(SWAP_KEY, false)) {
+        // Routine resolves the trip from the current location; when it's off or
+        // can't resolve, fall back to the manual trip (with its widget-only swap,
+        // which is never written back to the app's saved trip).
+        val resolved = RoutineResolver.resolve(context)
+        if (resolved != null) {
+            config = resolved
+        } else if (cachePrefs(context).getBoolean(SWAP_KEY, false)) {
             config = config.copy(from = config.to, to = config.from)
         }
 
-        val from = config.from.name.orEmpty()
+        val label = config.from.name.orEmpty()
         val to = config.to.name.orEmpty()
 
         val response = try {
             getCachedOrFetch(context, config, maxAgeMillis)
         } catch (e: Exception) {
-            return WidgetState.Message(from, to, humanError(e))
+            return WidgetState.Message(label, to, humanError(e))
         }
 
         val now = System.currentTimeMillis()
-        val departures = response.data?.trip?.tripPatterns.orEmpty()
+        val patterns = response.data?.trip?.tripPatterns.orEmpty()
+        val from = originName(patterns.firstOrNull(), label, config.settings.includeFirstWalk, isWayHome = config.from.id.isNullOrEmpty())
+        val departures = patterns
             .mapNotNull { toDeparture(it, includeFirstWalk = config.settings.includeFirstWalk) }
             .filter { it.departureEpochMillis > now }
         if (departures.isEmpty()) return WidgetState.Message(from, to, "No departures found")
@@ -87,6 +94,9 @@ object WidgetRepository {
             updatedAtMillis = now
         )
     }
+
+    suspend fun previewState(context: Context): WidgetState =
+        getDepartures(context) as? WidgetState.Success ?: previewState()
 
     /** Drop the widget-only direction swap. App-driven trip changes are authoritative, so the
      *  widget always mirrors the direction set in the app. */
@@ -140,6 +150,19 @@ object WidgetRepository {
             // expiry), but only if they're for the current trip - never another trip's departures.
             if (cachedResponse != null && cachedMatchesTrip) cachedResponse else throw e
         }
+    }
+
+    /** Origin name for the widget header. With the first walk included it's the favorite
+     *  label; with the leading walk stripped, the listed times are departures from the
+     *  boarding stop, so we show that stop instead of the label. */
+    private fun originName(firstPattern: TripPattern?, label: String, includeFirstWalk: Boolean, isWayHome: Boolean): String {
+        // Routine way-home: origin is a coordinate ("Current location"), so show
+        // the boarding stop — tells the user where to walk to. Walk leg still
+        // shown. Saved journeys unaffected (isWayHome false).
+        if (isWayHome) return firstPattern?.legs?.firstOrNull { it.mode != "foot" }?.fromPlace?.name ?: label
+        if (includeFirstWalk || firstPattern == null) return label
+        if (firstPattern.legs.firstOrNull()?.mode != "foot") return label
+        return firstPattern.legs.firstOrNull { it.mode != "foot" }?.fromPlace?.name ?: label
     }
 
     private fun toDeparture(pattern: TripPattern, includeFirstWalk: Boolean): Departure? {
