@@ -193,38 +193,28 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
     return TripInputHeader(
       fromName: _from?.name,
       toName: _to?.name,
-      activeTag: _complete ? null : (_pickingFrom ? "From" : "To"),
-      ghostTag: _ghostTag(),
+      activeEndpoint: _complete
+          ? null
+          : (_pickingFrom ? TripEndpoint.from : TripEndpoint.to),
+      ghostEndpoint: _ghostEndpoint(),
       fromPlaceholder: _searching
           ? const Text("Starting point", style: TextStyle(fontSize: 15))
           : const _CyclingHint(_kFromHints),
       toPlaceholder: _searching
           ? const Text("Destination", style: TextStyle(fontSize: 15))
           : const _CyclingHint(_kToHints),
-      activeInput: _editing ? _input(scheme) : null,
+      editController: _editing ? _query : null,
+      onEditChanged: (_) => setState(() {}),
       onFromTap: _searching ? () => _edit(true) : () => _open(true),
       onToTap: _searching ? () => _edit(false) : () => _open(false),
     );
   }
 
-  String? _ghostTag() {
+  TripEndpoint? _ghostEndpoint() {
     if (_complete) return null;
-    if (_pickingFrom) return _to == null ? "To" : null;
-    return _from == null ? "From" : null;
+    if (_pickingFrom) return _to == null ? TripEndpoint.to : null;
+    return _from == null ? TripEndpoint.from : null;
   }
-
-  Widget _input(ColorScheme scheme) => TextField(
-        key: ValueKey(_pickingFrom),
-        controller: _query,
-        autofocus: true,
-        onChanged: (_) => setState(() {}),
-        cursorColor: scheme.primary,
-        style: const TextStyle(fontSize: 15),
-        decoration: const InputDecoration(
-          isCollapsed: true,
-          border: InputBorder.none,
-        ),
-      );
 
   Widget _below() {
     final child = _editing
