@@ -116,7 +116,10 @@ class _EndpointField extends StatelessWidget {
             ),
             Expanded(
               flex: 10,
-              child: SizedBox(height: _valueHeight, child: _value()),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _valueHeight),
+                child: _value(),
+              ),
             ),
           ],
         ),

@@ -19,6 +19,11 @@ class MyApp extends StatelessWidget {
       title: kAppName,
       theme: appTheme,
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => GestureDetector(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        behavior: HitTestBehavior.opaque,
+        child: child,
+      ),
       home: const MainNavigation(),
     );
   }
