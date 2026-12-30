@@ -132,7 +132,7 @@ private fun BoardRow(context: Context, dep: Departure, isFirst: Boolean) {
         Box(
             modifier = GlanceModifier
                 .height(BOARD_PILL_HEIGHT)
-                .background(ColorProvider(WidgetColors.chipSurface))
+                .background(WidgetColors.chipSurface)
                 .cornerRadius(5.dp)
                 .clickable(actionRunCallback<RefreshAction>())
                 .padding(horizontal = 8.dp),
@@ -143,7 +143,7 @@ private fun BoardRow(context: Context, dep: Departure, isFirst: Boolean) {
             } else {
                 Text(
                     text = epochToHHmm(dep.departureEpochMillis),
-                    style = TextStyle(color = ColorProvider(WidgetColors.muted), fontSize = 12.sp)
+                    style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp)
                 )
             }
         }

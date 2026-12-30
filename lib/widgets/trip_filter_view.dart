@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:retur/l10n/l10n.dart';
 import 'package:retur/theme.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:retur/utils/extensions.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/widgets/snapping_slider.dart';
+import 'package:retur/widgets/svg_icon.dart';
 
 import '../models/trip_filter.dart';
 
@@ -155,13 +155,7 @@ class TransportModeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SvgPicture.asset(
-                  'assets/${mode.name}.svg',
-                  height: 20,
-                  width: 20,
-                  colorFilter:
-                      const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-                ),
+                SvgIcon('assets/${mode.name}.svg', size: 20),
                 const SizedBox(height: 10.0),
                 Text(mode.localizedName(context.l10n).capitalize()),
               ],
@@ -207,11 +201,7 @@ class _WalkSpeedCardState extends State<WalkSpeedCard> {
               children: [
                 Row(
                   children: [
-                    SvgPicture.asset('assets/rabbit.svg',
-                        height: 36,
-                        width: 36,
-                        colorFilter: const ColorFilter.mode(
-                            Colors.white, BlendMode.srcIn)),
+                    const SvgIcon('assets/rabbit.svg', size: 36),
                     Expanded(
                       child: SnappingSlider(
                         value: _walkSpeed,
@@ -225,19 +215,12 @@ class _WalkSpeedCardState extends State<WalkSpeedCard> {
                         },
                       ),
                     ),
-                    SvgPicture.asset('assets/turtle.svg',
-                        height: 36,
-                        width: 36,
-                        colorFilter: const ColorFilter.mode(
-                            Colors.white, BlendMode.srcIn)),
+                    const SvgIcon('assets/turtle.svg', size: 36),
                   ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(context.l10n.slow),
-                    Text(context.l10n.fast)
-                  ],
+                  children: [Text(context.l10n.slow), Text(context.l10n.fast)],
                 )
               ],
             ),

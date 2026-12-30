@@ -60,7 +60,7 @@ private struct TripBoardSmallExpired : View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(15)
-        .foregroundColor(.white)
+        .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }
@@ -175,7 +175,7 @@ private struct TripBoardSmallStandard : View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(EdgeInsets(top: 15, leading: 15, bottom: 10, trailing: 15))
-        .foregroundColor(.white)
+        .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }

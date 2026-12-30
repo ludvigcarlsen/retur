@@ -130,8 +130,8 @@ class _JourneyEditorState extends State<JourneyEditor> {
     if (_adding) return;
     setState(() => _adding = true);
     try {
-      final created = await JourneyStore.createJourney(JourneyDraft(
-          from: from, to: to, filter: filter, settings: settings));
+      final created = await JourneyStore.createJourney(
+          JourneyDraft(from: from, to: to, filter: filter, settings: settings));
       await JourneyStore.activateIfNone(created);
       if (mounted) Navigator.pop(context);
     } finally {
@@ -163,7 +163,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
               onPressed: () => Navigator.pop(context, false),
               child: Text(l10n.cancel)),
           ElevatedButton(
-              style: destructiveButtonStyle,
+              style: destructiveButtonStyle(context),
               onPressed: () => Navigator.pop(context, true),
               child: Text(l10n.delete)),
         ],

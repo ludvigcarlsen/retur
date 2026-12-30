@@ -1,9 +1,6 @@
 part of 'walkthrough.dart';
 
 const _accent = Color(0xFF519AFF);
-const _surface = Color(0xFF212025);
-const _widgetDivider = Color(0xFF4D4E5B);
-const _widgetTimePill = Color(0x4052535D);
 
 const _deviceFrame = Color(0xFF3C3C40);
 const _deviceEdge = Color(0xFF8E8E93);
@@ -31,7 +28,6 @@ class _Seg {
   final int dwellMs;
 }
 
-const _buttonBackground = Color(0xFF444F64);
 const _maxBoardRows = 3;
 
 List<_LegView> _legViews(TripPattern pattern) => pattern.legs
@@ -103,14 +99,15 @@ Widget _lineBadge(_LegView leg) {
   );
 }
 
-Widget _legChip(_LegView leg, {bool showDest = false}) {
+Widget _legChip(ColorScheme scheme, _LegView leg, {bool showDest = false}) {
   final dest = showDest ? leg.dest : null;
   final hasDest = dest != null && dest.isNotEmpty;
   return Container(
     height: 24,
     padding: hasDest ? const EdgeInsets.only(right: 5) : null,
     decoration: BoxDecoration(
-        color: _widgetTimePill, borderRadius: BorderRadius.circular(5)),
+        color: scheme.onSurface.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(5)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -122,8 +119,8 @@ Widget _legChip(_LegView leg, {bool showDest = false}) {
             child: Text(dest,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Colors.white,
+                style: TextStyle(
+                    color: scheme.onSurface,
                     fontSize: 11,
                     decoration: TextDecoration.none)),
           ),
@@ -133,16 +130,17 @@ Widget _legChip(_LegView leg, {bool showDest = false}) {
   );
 }
 
-Widget _overflowChip(int count) {
+Widget _overflowChip(ColorScheme scheme, int count) {
   return Container(
     height: 24,
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: BoxDecoration(
-        color: _buttonBackground, borderRadius: BorderRadius.circular(5)),
+        color: scheme.onSurface.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(5)),
     child: Center(
       child: Text('+$count',
-          style: const TextStyle(
-              color: _accent,
+          style: TextStyle(
+              color: scheme.primary,
               fontWeight: FontWeight.bold,
               fontSize: 11,
               decoration: TextDecoration.none)),
@@ -150,7 +148,7 @@ Widget _overflowChip(int count) {
   );
 }
 
-Widget _legChipRow(List<_LegView> legs, double area) {
+Widget _legChipRow(ColorScheme scheme, List<_LegView> legs, double area) {
   final cap = (area / 44).floor().clamp(1, 4);
   final shown = legs.length <= cap ? legs.length : cap - 1;
   final hidden = legs.length - shown;
@@ -159,49 +157,52 @@ Widget _legChipRow(List<_LegView> legs, double area) {
     children: [
       for (var i = 0; i < shown; i++) ...[
         if (i > 0) const SizedBox(width: 4),
-        _legChip(legs[i], showDest: shown == 1),
+        _legChip(scheme, legs[i], showDest: shown == 1),
       ],
       if (hidden > 0) ...[
         const SizedBox(width: 4),
-        _overflowChip(hidden),
+        _overflowChip(scheme, hidden),
       ],
     ],
   );
 }
 
-Widget _timePill(String time) {
+Widget _timePill(ColorScheme scheme, String time) {
   return Container(
     height: 24,
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: BoxDecoration(
-        color: _widgetTimePill, borderRadius: BorderRadius.circular(5)),
+        color: scheme.onSurface.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(5)),
     child: Center(
       child: Text(time,
-          style: const TextStyle(
-              color: Colors.white70,
+          style: TextStyle(
+              color: scheme.onSurfaceVariant,
               fontSize: 12,
               decoration: TextDecoration.none)),
     ),
   );
 }
 
-Widget _skeletonBox(double width, double height) {
+Widget _skeletonBox(ColorScheme scheme, double width, double height) {
   return Container(
     width: width,
     height: height,
     decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.12),
+        color: scheme.onSurface.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(5)),
   );
 }
 
-Widget _noDepartures(AppLocalizations l10n) {
+Widget _noDepartures(ColorScheme scheme, AppLocalizations l10n) {
   return Text(l10n.noDepartures,
-      style: const TextStyle(
-          color: Colors.white70, fontSize: 13, decoration: TextDecoration.none));
+      style: TextStyle(
+          color: scheme.onSurfaceVariant,
+          fontSize: 13,
+          decoration: TextDecoration.none));
 }
 
-Widget _fromToHeader(String? from, String? to) {
+Widget _fromToHeader(ColorScheme scheme, String? from, String? to) {
   return Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
@@ -209,8 +210,15 @@ Widget _fromToHeader(String? from, String? to) {
         mainAxisSize: MainAxisSize.min,
         children: [
           SvgPicture.asset('assets/dot.svg', width: 8, height: 8),
-          Container(width: 1, height: 8, color: _widgetDivider),
-          SvgPicture.asset('assets/pin.svg', width: 8, height: 11),
+          Container(
+              width: 1,
+              height: 8,
+              color: scheme.onSurface.withValues(alpha: 0.35)),
+          SvgPicture.asset('assets/pin.svg',
+              width: 8,
+              height: 11,
+              colorFilter:
+                  ColorFilter.mode(scheme.onSurfaceVariant, BlendMode.srcIn)),
         ],
       ),
       const SizedBox(width: 8),
@@ -222,8 +230,8 @@ Widget _fromToHeader(String? from, String? to) {
             Text(from ?? "Jernbanetorget",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Colors.white,
+                style: TextStyle(
+                    color: scheme.onSurface,
                     fontSize: 12,
                     height: 1.4,
                     fontWeight: FontWeight.bold,
@@ -232,8 +240,8 @@ Widget _fromToHeader(String? from, String? to) {
             Text(to ?? "Nationaltheatret",
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Colors.white70,
+                style: TextStyle(
+                    color: scheme.onSurfaceVariant,
                     fontSize: 12,
                     height: 1.4,
                     decoration: TextDecoration.none)),
@@ -251,14 +259,14 @@ class _WidgetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return FittedBox(
       fit: BoxFit.contain,
       child: Container(
         width: 220,
         height: 200,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-            color: _surface, borderRadius: BorderRadius.circular(20)),
+        decoration: widgetPreviewDecoration(scheme, 220, 20),
         child: child,
       ),
     );
@@ -281,11 +289,12 @@ class _ReturMock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return _WidgetFrame(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _fromToHeader(from, to),
+          _fromToHeader(scheme, from, to),
           const SizedBox(height: 8),
           const Spacer(),
           ..._rows(context),
@@ -296,14 +305,15 @@ class _ReturMock extends StatelessWidget {
   }
 
   List<Widget> _rows(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     if (loading) {
       return [
         for (var i = 0; i < 3; i++) ...[
           if (i > 0) const SizedBox(height: 8),
           Row(children: [
-            _skeletonBox(48, 24),
+            _skeletonBox(scheme, 48, 24),
             const Spacer(),
-            _skeletonBox(44, 24),
+            _skeletonBox(scheme, 44, 24),
           ]),
         ],
       ];
@@ -312,7 +322,7 @@ class _ReturMock extends StatelessWidget {
         .take(_maxBoardRows)
         .toList();
     if (deps.isEmpty) {
-      return [Center(child: _noDepartures(context.l10n))];
+      return [Center(child: _noDepartures(scheme, context.l10n))];
     }
     return [
       for (var i = 0; i < deps.length; i++) ...[
@@ -322,9 +332,9 @@ class _ReturMock extends StatelessWidget {
             Expanded(
                 child: Align(
                     alignment: Alignment.centerLeft,
-                    child: _legChipRow(deps[i].legs, 136))),
+                    child: _legChipRow(scheme, deps[i].legs, 136))),
             const SizedBox(width: 4),
-            _timePill(deps[i].time),
+            _timePill(scheme, deps[i].time),
           ],
         ),
       ],
@@ -342,38 +352,40 @@ class _CompactMock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return _WidgetFrame(
       child: Column(
         children: [
-          _fromToHeader(from, to),
+          _fromToHeader(scheme, from, to),
           const Spacer(),
           _time(context),
           const Spacer(),
-          _legs(),
+          _legs(scheme),
         ],
       ),
     );
   }
 
   Widget _time(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     if (loading) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _skeletonBox(96, 34),
+          _skeletonBox(scheme, 96, 34),
           const SizedBox(height: 4),
-          _skeletonBox(48, 12),
+          _skeletonBox(scheme, 48, 12),
         ],
       );
     }
-    if (pattern == null) return _noDepartures(context.l10n);
+    if (pattern == null) return _noDepartures(scheme, context.l10n);
     final mins = minutesUntilNow(pattern!.expectedStartTime);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(hhmm(pattern!.expectedStartTime),
-            style: const TextStyle(
-                color: Colors.white,
+            style: TextStyle(
+                color: scheme.onSurface,
                 fontSize: 34,
                 height: 1,
                 fontWeight: FontWeight.bold,
@@ -382,8 +394,8 @@ class _CompactMock extends StatelessWidget {
             mins <= 0
                 ? context.l10n.countdownNow
                 : context.l10n.minutesShort(mins),
-            style: const TextStyle(
-                color: Colors.white70,
+            style: TextStyle(
+                color: scheme.onSurfaceVariant,
                 fontSize: 12,
                 height: 1,
                 fontWeight: FontWeight.bold,
@@ -392,13 +404,13 @@ class _CompactMock extends StatelessWidget {
     );
   }
 
-  Widget _legs() {
-    if (loading) return _skeletonBox(48, 24);
+  Widget _legs(ColorScheme scheme) {
+    if (loading) return _skeletonBox(scheme, 48, 24);
     final p = pattern;
     if (p == null) return const SizedBox.shrink();
     final legs = _legViews(p);
     if (legs.isEmpty) return const SizedBox.shrink();
-    return _legChipRow(legs, 196);
+    return _legChipRow(scheme, legs, 196);
   }
 }
 

@@ -399,19 +399,7 @@ class _AdaptPreview extends StatelessWidget {
               Container(
                 height: h,
                 padding: EdgeInsets.all(15 * s),
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(22 * s),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      blurRadius: 18 * s,
-                      offset: Offset(0, 8 * s),
-                    ),
-                  ],
-                ),
+                decoration: widgetPreviewDecoration(scheme, w, 22 * s),
                 child: child,
               ),
               Positioned.fill(

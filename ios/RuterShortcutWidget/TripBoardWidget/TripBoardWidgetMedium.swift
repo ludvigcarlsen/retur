@@ -155,7 +155,7 @@ private struct TripBoardMediumStandard : View {
         
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(15)
-        .foregroundColor(.white)
+        .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
         
@@ -198,7 +198,7 @@ private struct TripBoardMediumExpired : View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(EdgeInsets(top: 15, leading: 15, bottom: 15, trailing: 15))
-        .foregroundColor(.white)
+        .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }

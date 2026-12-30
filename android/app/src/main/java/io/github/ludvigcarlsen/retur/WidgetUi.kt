@@ -45,16 +45,20 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** Widget palette, mirrored from the Flutter app (main.dart / transportmodes.dart). */
+/**
+ * Widget palette, mirrored from the Flutter app (theme.dart / transportmodes.dart).
+ * Chrome colors resolve from DayNight color resources so the widget follows the device theme.
+ */
 object WidgetColors {
-    val background = Color(0xFF212025)
-    val onBackground = Color(0xFFFFFFFF)
-    val muted = Color(0xB3FFFFFF) // white @ 70%
+    val background = ColorProvider(R.color.widget_background)
+    val onBackground = ColorProvider(R.color.widget_on_background)
+    val muted = ColorProvider(R.color.widget_muted)
+    val chipSurface = ColorProvider(R.color.widget_chip_surface)
+    val buttonBackground = ColorProvider(R.color.widget_button_bg)
+    val buttonForeground = ColorProvider(R.color.widget_button_fg)
+    val divider = ColorProvider(R.color.widget_divider)
+
     val chipFallback = Color(0xFF949494)
-    val chipSurface = Color(0x4052535D) // foot color @ 25%, the gray pill behind the legs
-    val buttonBackground = Color(0xFF444F64)
-    val buttonForeground = Color(0xFF519AFF) // accent blue of the button glyphs (ic_swap/ic_refresh)
-    val divider = Color(0x1FFFFFFF) // faint hairline above the button row
 
     private val modeColors = mapOf(
         "bus" to Color(0xFFE60000),
@@ -170,7 +174,7 @@ fun ModeChip(
     val destination = if (showDestination) leg.destination?.takeIf(String::isNotEmpty) else null
     val iconOnly = destination == null && leg.publicCode.isNullOrEmpty()
     val base = (if (iconOnly) modifier.size(BOARD_PILL_HEIGHT) else modifier.height(BOARD_PILL_HEIGHT))
-        .background(ColorProvider(WidgetColors.chipSurface))
+        .background(WidgetColors.chipSurface)
         .cornerRadius(5.dp)
     if (iconOnly) {
         Box(modifier = base, contentAlignment = Alignment.Center) { LineBadge(leg) }
@@ -183,7 +187,7 @@ fun ModeChip(
                     text = destination,
                     maxLines = 1,
                     modifier = (if (bounded) GlanceModifier.defaultWeight() else GlanceModifier).padding(end = 5.dp),
-                    style = TextStyle(color = ColorProvider(WidgetColors.onBackground), fontSize = 11.sp)
+                    style = TextStyle(color = WidgetColors.onBackground, fontSize = 11.sp)
                 )
             }
         }
@@ -208,13 +212,13 @@ fun OverflowCard(count: Int) {
     Box(
         modifier = GlanceModifier
             .size(BOARD_PILL_HEIGHT)
-            .background(ColorProvider(WidgetColors.buttonBackground))
+            .background(WidgetColors.buttonBackground)
             .cornerRadius(5.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "+$count",
-            style = TextStyle(color = ColorProvider(WidgetColors.buttonForeground), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            style = TextStyle(color = WidgetColors.buttonForeground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
         )
     }
 }
@@ -282,7 +286,7 @@ private fun IconButton(iconRes: Int, description: String, action: Action) {
             modifier = GlanceModifier
                 .size(32.dp)
                 .cornerRadius(8.dp)
-                .background(ColorProvider(WidgetColors.buttonBackground)),
+                .background(WidgetColors.buttonBackground),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -310,7 +314,7 @@ val UPDATED_LABEL_MIN_WIDTH = 150.dp
 fun WidgetButtonRow(updatedAtMillis: Long) {
     val context = LocalContext.current
     Column(modifier = GlanceModifier.fillMaxWidth()) {
-        Box(GlanceModifier.fillMaxWidth().height(1.dp).background(ColorProvider(WidgetColors.divider))) {}
+        Box(GlanceModifier.fillMaxWidth().height(1.dp).background(WidgetColors.divider)) {}
         Spacer(GlanceModifier.height(8.dp))
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             val width = LocalSize.current.width
@@ -325,7 +329,7 @@ fun WidgetButtonRow(updatedAtMillis: Long) {
                     text = stamp,
                     maxLines = 1,
                     modifier = GlanceModifier.defaultWeight(),
-                    style = TextStyle(color = ColorProvider(WidgetColors.muted), fontSize = 10.sp)
+                    style = TextStyle(color = WidgetColors.muted, fontSize = 10.sp)
                 )
             } else {
                 Spacer(GlanceModifier.defaultWeight())
@@ -343,7 +347,7 @@ fun WidgetButtonRow(updatedAtMillis: Long) {
  * only the picker preview, which gets no launcher clip, rounds itself.
  */
 fun widgetSurface(rounded: Boolean): GlanceModifier {
-    val base = GlanceModifier.fillMaxSize().background(ColorProvider(WidgetColors.background))
+    val base = GlanceModifier.fillMaxSize().background(WidgetColors.background)
     return (if (rounded) base.cornerRadius(android.R.dimen.system_app_widget_background_radius) else base)
         .padding(12.dp)
 }
@@ -355,7 +359,7 @@ fun GetStartedButton() {
     Box(modifier = widgetSurface(rounded = false), contentAlignment = Alignment.Center) {
         Box(
             modifier = GlanceModifier
-                .background(ColorProvider(WidgetColors.buttonBackground))
+                .background(WidgetColors.buttonBackground)
                 .cornerRadius(8.dp)
                 .clickable(actionStartActivity<MainActivity>())
                 .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -364,7 +368,7 @@ fun GetStartedButton() {
             Text(
                 text = context.getString(R.string.widget_get_started),
                 style = TextStyle(
-                    color = ColorProvider(WidgetColors.buttonForeground),
+                    color = WidgetColors.buttonForeground,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
@@ -389,7 +393,7 @@ fun MessageContent(fromName: String, toName: String, message: String, rounded: B
         Text(
             text = message,
             maxLines = 2,
-            style = TextStyle(color = ColorProvider(WidgetColors.muted), fontSize = 13.sp, textAlign = TextAlign.Center)
+            style = TextStyle(color = WidgetColors.muted, fontSize = 13.sp, textAlign = TextAlign.Center)
         )
         Spacer(GlanceModifier.defaultWeight())
         if (tall) WidgetButtonRow(updatedAtMillis = 0L)
@@ -416,10 +420,10 @@ fun FromToHeader(from: String, to: String) {
             Column {
                 Text(
                     from, maxLines = 1,
-                    style = TextStyle(color = ColorProvider(WidgetColors.onBackground), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    style = TextStyle(color = WidgetColors.onBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 )
                 Spacer(GlanceModifier.height(2.dp))
-                Text(to, maxLines = 1, style = TextStyle(color = ColorProvider(WidgetColors.muted), fontSize = 12.sp))
+                Text(to, maxLines = 1, style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp))
             }
         }
     }
