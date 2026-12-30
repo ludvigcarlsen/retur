@@ -157,6 +157,9 @@ ThemeData _build(ColorScheme scheme, AppColors colors, Color elevated) =>
       cardTheme: CardThemeData(
         margin: EdgeInsets.zero,
         color: scheme.surfaceContainerHighest,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.box)),
       ),

@@ -34,6 +34,7 @@ class RailMarks extends StatelessWidget {
     final fromCenter = rowHeight / 2;
     final toCenter = rowHeight * 1.5 + gap;
     final total = rowHeight * 2 + gap;
+    final pinTop = toCenter + baseline - pinSize;
 
     return SizedBox(
       width: slot,
@@ -42,7 +43,7 @@ class RailMarks extends StatelessWidget {
         children: [
           Positioned(
             top: fromCenter,
-            bottom: total - toCenter,
+            bottom: total - pinTop,
             left: slot / 2 - lineWidth / 2,
             child: Container(width: lineWidth, color: lineColor),
           ),
@@ -54,7 +55,7 @@ class RailMarks extends StatelessWidget {
                 child: SvgPicture.asset('assets/dot.svg', height: dotSize)),
           ),
           Positioned(
-            top: toCenter + baseline - pinSize,
+            top: pinTop,
             left: 0,
             right: 0,
             child: Center(
