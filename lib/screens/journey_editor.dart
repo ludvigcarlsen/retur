@@ -33,6 +33,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
   StopPlace? from, to;
   bool _isActive = false;
   bool _loading = true;
+  bool _adding = false;
   Map<String, String> _labels = {};
 
   @override
@@ -127,12 +128,16 @@ class _JourneyEditorState extends State<JourneyEditor> {
   }
 
   Future<void> _addJourney() async {
-    final created = await JourneyStore.createJourney(JourneyDraft(
-        from: from, to: to, filter: filter, settings: settings));
-    // Only the first journey claims the widget; later ones are added as cards
-    // and promoted manually via "Show on widget".
-    await JourneyStore.activateIfNone(created);
-    if (mounted) Navigator.pop(context);
+    if (_adding) return;
+    setState(() => _adding = true);
+    try {
+      final created = await JourneyStore.createJourney(JourneyDraft(
+          from: from, to: to, filter: filter, settings: settings));
+      await JourneyStore.activateIfNone(created);
+      if (mounted) Navigator.pop(context);
+    } finally {
+      if (mounted) setState(() => _adding = false);
+    }
   }
 
   Future<void> _showOnWidget() async {
@@ -294,7 +299,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
         padding: const EdgeInsets.only(top: 15),
         child: _CtaButton(
           label: "Add journey",
-          onPressed: _bothSet ? _addJourney : null,
+          onPressed: _bothSet && !_adding ? _addJourney : null,
         ),
       );
     }

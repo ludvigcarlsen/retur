@@ -99,12 +99,11 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     }
   }
 
-  // Request When-In-Use, then immediately Always. iOS grants provisional Always
-  // off the When-In-Use approval and defers its own "Always" confirmation prompt
-  // to later background use, so this is one prompt now, not two.
   Future<void> _requestLocation() => _run(() async {
-        await RoutinePermissions.requestForeground();
-        await RoutinePermissions.requestBackground();
+        final state = await RoutinePermissions.requestForeground();
+        if (state.foregroundGranted) {
+          await RoutinePermissions.requestBackground();
+        }
       });
 
   Future<void> _openSettings() => _run(RoutinePermissions.openSettings);
