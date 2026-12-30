@@ -58,13 +58,17 @@ const _sampleBoard = [
   _DepView([_LegView('bus', '31', 'Tonsenhagen')], '08:48'),
 ];
 
-List<_DepView> _boardDeps(List<TripPattern> patterns) {
+List<_DepView> _boardDeps(List<TripPattern> patterns, AppLocalizations l10n) {
   final deps = <_DepView>[];
   for (var i = 0; i < patterns.length; i++) {
     final p = patterns[i];
     final legs = _legViews(p);
-    deps.add(_DepView(legs,
-        i == 0 ? minutesUntil(p.expectedStartTime) : hhmm(p.expectedStartTime)));
+    final mins = minutesUntilNow(p.expectedStartTime);
+    deps.add(_DepView(
+        legs,
+        i == 0
+            ? (mins <= 0 ? l10n.countdownNow : l10n.minutesShort(mins))
+            : hhmm(p.expectedStartTime)));
   }
   return deps;
 }
@@ -191,9 +195,9 @@ Widget _skeletonBox(double width, double height) {
   );
 }
 
-Widget _noDepartures() {
-  return const Text("No departures",
-      style: TextStyle(
+Widget _noDepartures(AppLocalizations l10n) {
+  return Text(l10n.noDepartures,
+      style: const TextStyle(
           color: Colors.white70, fontSize: 13, decoration: TextDecoration.none));
 }
 
@@ -284,14 +288,14 @@ class _ReturMock extends StatelessWidget {
           _fromToHeader(from, to),
           const SizedBox(height: 8),
           const Spacer(),
-          ..._rows(),
+          ..._rows(context),
           const Spacer(),
         ],
       ),
     );
   }
 
-  List<Widget> _rows() {
+  List<Widget> _rows(BuildContext context) {
     if (loading) {
       return [
         for (var i = 0; i < 3; i++) ...[
@@ -304,9 +308,12 @@ class _ReturMock extends StatelessWidget {
         ],
       ];
     }
-    final deps =
-        (sample ? _sampleBoard : _boardDeps(patterns)).take(_maxBoardRows).toList();
-    if (deps.isEmpty) return [Center(child: _noDepartures())];
+    final deps = (sample ? _sampleBoard : _boardDeps(patterns, context.l10n))
+        .take(_maxBoardRows)
+        .toList();
+    if (deps.isEmpty) {
+      return [Center(child: _noDepartures(context.l10n))];
+    }
     return [
       for (var i = 0; i < deps.length; i++) ...[
         if (i > 0) const SizedBox(height: 8),
@@ -340,7 +347,7 @@ class _CompactMock extends StatelessWidget {
         children: [
           _fromToHeader(from, to),
           const Spacer(),
-          _time(),
+          _time(context),
           const Spacer(),
           _legs(),
         ],
@@ -348,7 +355,7 @@ class _CompactMock extends StatelessWidget {
     );
   }
 
-  Widget _time() {
+  Widget _time(BuildContext context) {
     if (loading) {
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -359,7 +366,8 @@ class _CompactMock extends StatelessWidget {
         ],
       );
     }
-    if (pattern == null) return _noDepartures();
+    if (pattern == null) return _noDepartures(context.l10n);
+    final mins = minutesUntilNow(pattern!.expectedStartTime);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -370,7 +378,10 @@ class _CompactMock extends StatelessWidget {
                 height: 1,
                 fontWeight: FontWeight.bold,
                 decoration: TextDecoration.none)),
-        Text(minutesUntil(pattern!.expectedStartTime),
+        Text(
+            mins <= 0
+                ? context.l10n.countdownNow
+                : context.l10n.minutesShort(mins),
             style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 12,

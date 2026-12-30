@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:retur/constants.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/widgets/brand_mark.dart';
@@ -173,7 +174,7 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
                       ],
                     ),
                     const SizedBox(height: 10),
-                    Text("See your everyday journeys on your Home Screen",
+                    Text(context.l10n.welcomeTagline,
                         maxLines: 2,
                         style: TextStyle(
                             fontSize: 15,
@@ -189,7 +190,30 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
     );
   }
 
+  List<String> _fromHints(AppLocalizations l10n) => [
+        l10n.exampleHome,
+        l10n.exampleWork,
+        l10n.exampleHome,
+        l10n.exampleGym,
+        l10n.exampleHome,
+        l10n.exampleSchool,
+        l10n.exampleHome,
+        l10n.exampleMom,
+      ];
+
+  List<String> _toHints(AppLocalizations l10n) => [
+        l10n.exampleWork,
+        l10n.exampleHome,
+        l10n.exampleGym,
+        l10n.exampleHome,
+        l10n.exampleSchool,
+        l10n.exampleHome,
+        l10n.exampleMom,
+        l10n.exampleHome,
+      ];
+
   Widget _card(ColorScheme scheme) {
+    final l10n = context.l10n;
     return TripInputHeader(
       fromName: _from?.name,
       toName: _to?.name,
@@ -198,11 +222,11 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
           : (_pickingFrom ? TripEndpoint.from : TripEndpoint.to),
       ghostEndpoint: _ghostEndpoint(),
       fromPlaceholder: _searching
-          ? const Text("Starting point", style: TextStyle(fontSize: 15))
-          : const _CyclingHint(_kFromHints),
+          ? Text(l10n.searchStartingPoint, style: const TextStyle(fontSize: 15))
+          : _CyclingHint(_fromHints(l10n)),
       toPlaceholder: _searching
-          ? const Text("Destination", style: TextStyle(fontSize: 15))
-          : const _CyclingHint(_kToHints),
+          ? Text(l10n.searchDestination, style: const TextStyle(fontSize: 15))
+          : _CyclingHint(_toHints(l10n)),
       editController: _editing ? _query : null,
       onEditChanged: (_) => setState(() {}),
       onFromTap: _searching ? () => _edit(true) : () => _open(true),
@@ -238,9 +262,6 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
     );
   }
 }
-
-const _kFromHints = ["Home", "Work", "Home", "Gym", "Home", "School", "Home", "Mom's"];
-const _kToHints = ["Work", "Home", "Gym", "Home", "School", "Home", "Mom's", "Home"];
 
 class _CyclingHint extends StatefulWidget {
   const _CyclingHint(this.places);

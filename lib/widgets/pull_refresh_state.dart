@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/tripitemcard.dart';
 import 'package:retur/widgets/tripitemskeleton.dart';
@@ -50,7 +51,7 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
               ),
             );
           } else if (snapshot.hasError || !snapshot.hasData) {
-            return _message(context, "Couldn't load departures. Pull to refresh.");
+            return _message(context, context.l10n.couldntLoadDepartures);
           }
 
           List<TripPattern> patterns = snapshot.data!.data.trip.tripPatterns;
@@ -62,7 +63,7 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
           }
 
           if (patterns.isEmpty) {
-            return _message(context, "No departures found");
+            return _message(context, context.l10n.noDeparturesFound);
           }
 
           return CustomScrollView(

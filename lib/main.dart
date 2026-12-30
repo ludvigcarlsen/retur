@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:retur/constants.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/screens/main_navigation.dart';
 import 'package:retur/theme.dart';
 
@@ -18,6 +20,13 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: kAppName,
       theme: appTheme,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       builder: (context, child) => GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),

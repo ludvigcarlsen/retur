@@ -17,11 +17,11 @@ struct TripWidgetMedium : View {
         case .standard:
             MediumStandard(data: entry.widgetData)
         case .expired:
-            MediumExpired(message: "Tap to refresh", data: entry.widgetData)
+            MediumExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            MediumExpired(message: "No departures found", data: entry.widgetData)
+            MediumExpired(message: String(localized: "No departures found"), data: entry.widgetData)
         case .noData:
-            EmptyView(message: "Tap to get started!")
+            EmptyView(message: String(localized: "Get started"))
         case .error:
             MediumExpired(message: entry.message!, data: entry.widgetData)
         }

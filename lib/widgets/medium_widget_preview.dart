@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/transportmodes.dart';
@@ -98,10 +99,11 @@ class MediumWidgetPreview extends StatelessWidget {
     final p = pattern;
     if (p == null) {
       return Center(
-        child: Text("No departures",
+        child: Text(context.l10n.noDepartures,
             style: TextStyle(fontSize: 14 * s, color: Colors.white70)),
       );
     }
+    final mins = minutesUntilNow(p.expectedStartTime);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -114,7 +116,10 @@ class MediumWidgetPreview extends StatelessWidget {
                 maxLines: 1,
                 style: TextStyle(
                     fontSize: 34 * s, fontWeight: FontWeight.bold, height: 1)),
-            Text(minutesUntil(p.expectedStartTime),
+            Text(
+                mins <= 0
+                    ? context.l10n.countdownNow
+                    : context.l10n.minutesShort(mins),
                 style: TextStyle(
                     fontSize: 12 * s,
                     fontWeight: FontWeight.w600,

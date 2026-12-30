@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
@@ -72,17 +73,17 @@ class _FavoritesPageState extends State<FavoritesPage> {
   Widget build(BuildContext context) {
     final ordered = _ordered;
     return Scaffold(
-      appBar: AppBar(title: const Text("Your places")),
+      appBar: AppBar(title: Text(context.l10n.yourPlacesTitle)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ordered.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      "Places from your journeys show up here, so you can name them — like Home or Work.",
+                      context.l10n.yourPlacesEmpty,
                       textAlign: TextAlign.center,
-                      style: TextStyle(height: 1.4),
+                      style: const TextStyle(height: 1.4),
                     ),
                   ),
                 )

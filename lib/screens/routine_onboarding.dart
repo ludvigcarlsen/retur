@@ -2,6 +2,7 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/constants.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/search.dart';
@@ -176,15 +177,15 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
   }
 
   Widget _body() {
+    final l10n = context.l10n;
     switch (_step) {
       case _Step.foreground:
         return _actionStep(
           key: 'loc',
           icon: _stepSvg('assets/pin.svg'),
-          title: "Location access",
-          body:
-              "Uses your location in the background to show the journey from where you are.",
-          action: "Enable location",
+          title: l10n.locationAccessTitle,
+          body: l10n.locationAccessBody,
+          action: l10n.enableLocation,
           onAction: _requestLocation,
           footer: _privacyLink(),
         );
@@ -192,9 +193,9 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
         return _actionStep(
           key: 'locblocked',
           icon: _stepIcon(Icons.location_off),
-          title: "Location is off",
-          body: "Turn on location for $kAppName in Settings, then come back.",
-          action: "Open Settings",
+          title: l10n.locationOffTitle,
+          body: l10n.locationOffBody(kAppName),
+          action: l10n.openSettings,
           onAction: _openSettings,
           footer: _privacyLink(),
         );
@@ -302,7 +303,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text("Privacy policy",
+            Text(context.l10n.privacyPolicy,
                 style: TextStyle(
                     color: color, fontWeight: FontWeight.w600, fontSize: 13)),
             const SizedBox(width: 4),
@@ -314,43 +315,45 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
   }
 
   Widget _homeStep() {
+    final l10n = context.l10n;
     final suggested = _suggestedHome;
     return _stepScaffold('home', [
       const Spacer(flex: 2),
-      _stepHeader(_stepSvg('assets/house.svg'), "Set your home",
-          "Used as your default destination when you're away."),
+      _stepHeader(_stepSvg('assets/house.svg'), l10n.setHomeTitle,
+          l10n.setHomeBody),
       const Spacer(flex: 3),
       if (suggested != null) ...[
         ElevatedButton(
           style:
               ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           onPressed: _busy ? null : () => _useSuggested(suggested),
-          child: Text("Use ${suggested.stop.name}",
+          child: Text(l10n.usePlace(suggested.stop.name),
               style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
         const SizedBox(height: 8),
         TextButton(
           style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
           onPressed: _busy ? null : _pickHome,
-          child: const Text("Choose another place"),
+          child: Text(l10n.chooseAnotherPlace),
         ),
       ] else
         ElevatedButton(
           style:
               ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           onPressed: _busy ? null : _pickHome,
-          child: const Text("Choose your home",
-              style: TextStyle(fontWeight: FontWeight.w600)),
+          child: Text(l10n.chooseYourHome,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
       const SizedBox(height: 8),
     ]);
   }
 
   Widget _doneStep() {
+    final l10n = context.l10n;
     return _stepScaffold('done', [
       const Spacer(flex: 2),
-      _stepHeader(_stepIcon(Icons.check_circle), "You're all set",
-          "Your widget will now show the right journey for wherever you are."),
+      _stepHeader(_stepIcon(Icons.check_circle), l10n.allSetTitle,
+          l10n.allSetBody),
       const Spacer(flex: 3),
       Center(
         child: BrandMark(
@@ -362,8 +365,8 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
         onPressed: () => Navigator.pop(context, true),
-        child: const Text("Done",
-            style: TextStyle(fontWeight: FontWeight.w600)),
+        child: Text(l10n.done,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
       const SizedBox(height: 8),
     ]);

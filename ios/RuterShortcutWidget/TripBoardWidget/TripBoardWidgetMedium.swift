@@ -17,11 +17,11 @@ struct TripBoardWidgetMedium : View {
         case .standard:
             TripBoardMediumStandard(data: entry.widgetData)
         case .expired:
-            TripBoardMediumExpired(message: "Tap to refresh", data: entry.widgetData)
+            TripBoardMediumExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            TripBoardMediumExpired(message: "No departures found", data: entry.widgetData)
+            TripBoardMediumExpired(message: String(localized: "No departures found"), data: entry.widgetData)
         case .noData:
-            EmptyView(message: "Tap to get started!")
+            EmptyView(message: String(localized: "Get started"))
         case .error:
             TripBoardMediumExpired(message: entry.message!, data: entry.widgetData)
         }

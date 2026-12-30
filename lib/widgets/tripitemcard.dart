@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:intl/intl.dart';
 import 'package:retur/theme.dart';
@@ -17,14 +18,14 @@ class TripCard extends StatelessWidget {
     return DateFormat('HH:mm', 'en_US').format(dateTime.toLocal());
   }
 
-  String formatSeconds(int? seconds) {
+  String formatSeconds(AppLocalizations l10n, int? seconds) {
     if (seconds == null) return "";
     Duration duration = Duration(seconds: seconds);
     int minutes = duration.inMinutes;
 
     return minutes < 60
-        ? "$minutes min"
-        : "${minutes ~/ 60} h ${minutes % 60} min";
+        ? l10n.minutesShort(minutes)
+        : l10n.durationHoursMinutes(minutes ~/ 60, minutes % 60);
   }
 
   List<Widget> _buildLegCardList(BuildContext context) {
@@ -47,7 +48,7 @@ class TripCard extends StatelessWidget {
     }
     children.add(const Spacer());
     children.add(Text(
-      formatSeconds(patterns.duration),
+      formatSeconds(context.l10n, patterns.duration),
       style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
     ));
     return children;

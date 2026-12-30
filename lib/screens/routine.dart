@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/routine_onboarding.dart';
@@ -93,7 +94,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Live journey"),
+        title: Text(context.l10n.liveJourneyTitle),
         actions: (_loading || !_isSetUp)
             ? null
             : [
@@ -113,21 +114,26 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
   }
 
   Widget _promo() {
+    final l10n = context.l10n;
+    final states = [
+      (l10n.exampleHome, l10n.exampleWork),
+      (l10n.exampleWork, l10n.exampleHome),
+      (l10n.yourLocation, l10n.exampleHome),
+    ];
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         const SizedBox(height: 24),
-        const _PromoCarousel(states: _kStates),
+        _PromoCarousel(states: states),
         const SizedBox(height: 36),
-        const Text(
-            "Your widget updates on the move, showing the journey from your current place or your way home from anywhere else.",
-            style: TextStyle(fontSize: 16, height: 1.5)),
+        Text(l10n.routinePromoBody,
+            style: const TextStyle(fontSize: 16, height: 1.5)),
         const SizedBox(height: 28),
         ElevatedButton(
           onPressed: _busy ? null : _startSetup,
-          child: const Padding(
-            padding: EdgeInsets.all(15),
-            child: Text("Set up"),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Text(l10n.setUp),
           ),
         ),
       ],
@@ -164,14 +170,14 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
               Icon(Icons.info_outline, size: 20, color: scheme.error),
               const SizedBox(width: 10),
               Expanded(
-                child: Text("Your widget isn't updating",
+                child: Text(context.l10n.widgetNotUpdatingTitle,
                     style: TextStyle(
                         fontWeight: FontWeight.w600, color: scheme.error)),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text("It needs access to your location in the background.",
+          Text(context.l10n.widgetNotUpdatingBody,
               style: TextStyle(
                   height: 1.4, color: scheme.onSurface.withValues(alpha: 0.7))),
           const SizedBox(height: 12),
@@ -187,7 +193,9 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: Text(canReask ? "Enable location" : "Open Settings"),
+              child: Text(canReask
+                  ? context.l10n.enableLocation
+                  : context.l10n.openSettings),
             ),
           ),
         ],
@@ -233,7 +241,8 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Home", style: Theme.of(context).textTheme.bodyLarge),
+                    Text(context.l10n.homeLabel,
+                        style: Theme.of(context).textTheme.bodyLarge),
                     Text(home.displayName,
                         style:
                             Theme.of(context).listTileTheme.subtitleTextStyle),
@@ -257,12 +266,6 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     );
   }
 }
-
-const List<(String, String)> _kStates = [
-  ('Home', 'Work'),
-  ('Work', 'Home'),
-  ('Your location', 'Home'),
-];
 
 class _PromoCarousel extends StatefulWidget {
   const _PromoCarousel({required this.states});

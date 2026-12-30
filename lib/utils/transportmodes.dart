@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/app_localizations.dart';
 
 enum TransportMode {
   bus("bus"),
@@ -14,6 +15,23 @@ enum TransportMode {
 
   const TransportMode(this.displayName);
   final String displayName;
+
+  String localizedName(AppLocalizations l10n) {
+    switch (this) {
+      case bus:
+        return l10n.modeBus;
+      case tram:
+        return l10n.modeTram;
+      case metro:
+        return l10n.modeMetro;
+      case rail:
+        return l10n.modeTrain;
+      case water:
+        return l10n.modeFerry;
+      default:
+        return displayName;
+    }
+  }
 
   Map<String, dynamic> toJson() {
     return {'transportMode': name};

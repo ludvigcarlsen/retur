@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/models/trip_filter.dart';
@@ -106,7 +107,7 @@ class _JourneysState extends State<Journeys> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Journeys"),
+        title: Text(context.l10n.journeysTitle),
         actions: [
           IconButton(
             onPressed: _create,
@@ -170,11 +171,11 @@ class _JourneysState extends State<Journeys> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text("Live journey",
-                        style: TextStyle(
+                    Text(context.l10n.liveJourneyTitle,
+                        style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15)),
                     const SizedBox(height: 2),
-                    Text("Updates your widget on the move",
+                    Text(context.l10n.liveJourneySubtitle,
                         style: TextStyle(
                             fontSize: 13,
                             color: scheme.onSurface.withValues(alpha: 0.55))),
@@ -221,6 +222,7 @@ class _JourneyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Card(
       shape: active
           ? RoundedRectangleBorder(
@@ -240,11 +242,11 @@ class _JourneyCard extends StatelessWidget {
             builder: (context, snap) {
               final waiting = snap.connectionState == ConnectionState.waiting;
               final pattern = firstPattern(snap.data);
-              if (active) return _hero(scheme, waiting, pattern);
+              if (active) return _hero(l10n, scheme, waiting, pattern);
               return _names(
                 fromContent: _fromText(),
                 toContent: _toText(scheme),
-                toTrailing: _trailing(scheme, waiting, pattern),
+                toTrailing: _trailing(l10n, scheme, waiting, pattern),
               );
             },
           ),
@@ -253,7 +255,8 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  Widget _hero(ColorScheme scheme, bool waiting, TripPattern? p) {
+  Widget _hero(
+      AppLocalizations l10n, ColorScheme scheme, bool waiting, TripPattern? p) {
     final hero = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -265,7 +268,7 @@ class _JourneyCard extends StatelessWidget {
         const SizedBox(height: 11),
         Container(height: 1, color: scheme.outlineVariant),
         const SizedBox(height: 11),
-        _departure(scheme, waiting, p),
+        _departure(l10n, scheme, waiting, p),
       ],
     );
     return waiting ? Shimmer(child: hero) : hero;
@@ -308,7 +311,8 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  Widget _departure(ColorScheme scheme, bool waiting, TripPattern? p) {
+  Widget _departure(
+      AppLocalizations l10n, ColorScheme scheme, bool waiting, TripPattern? p) {
     Widget left;
     Widget timer;
     if (waiting) {
@@ -316,13 +320,14 @@ class _JourneyCard extends StatelessWidget {
       timer = _skeleton(48, 14);
     } else if (p == null) {
       final muted = scheme.onSurface.withValues(alpha: 0.45);
-      left = Text("No departures", style: TextStyle(fontSize: 14, color: muted));
+      left =
+          Text(l10n.noDepartures, style: TextStyle(fontSize: 14, color: muted));
       timer = const SizedBox.shrink();
     } else {
       final leg =
           p.legs.where((l) => l.mode != TransportMode.foot.name).firstOrNull;
       left = _boarding(scheme, leg);
-      timer = Text(_timerLabel(p),
+      timer = Text(_timerLabel(l10n, p),
           style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -340,11 +345,14 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  Widget _trailing(ColorScheme scheme, bool waiting, TripPattern? p) => Row(
+  Widget _trailing(
+          AppLocalizations l10n, ColorScheme scheme, bool waiting,
+          TripPattern? p) =>
+      Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!waiting && p != null) ...[
-            Text(_timerLabel(p),
+            Text(_timerLabel(l10n, p),
                 style: TextStyle(
                     fontSize: 13,
                     color: scheme.onSurface.withValues(alpha: 0.5))),
@@ -390,9 +398,9 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  String _timerLabel(TripPattern p) {
-    final until = minutesUntil(p.expectedStartTime);
-    return until == "Now" ? "Now" : "in $until";
+  String _timerLabel(AppLocalizations l10n, TripPattern p) {
+    final mins = minutesUntilNow(p.expectedStartTime);
+    return mins <= 0 ? l10n.countdownNow : l10n.countdownInMinutes(mins);
   }
 
   Widget _fromText() => Text(fromName,

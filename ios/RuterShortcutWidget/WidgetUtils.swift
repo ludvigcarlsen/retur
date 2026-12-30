@@ -181,14 +181,14 @@ func handleNetworkError(_ error: Error) -> String {
     if let urlError = error as? URLError {
         switch urlError.code {
         case .notConnectedToInternet:
-            return "No network connection"
+            return String(localized: "No network connection")
         case .timedOut:
-            return "Request timed out"
+            return String(localized: "Request timed out")
         default:
-            return "Unknown network error"
+            return String(localized: "Unknown network error")
         }
     }
-    return "Something went wrong"
+    return String(localized: "Something went wrong")
 }
 
 // TODO figure out button animations

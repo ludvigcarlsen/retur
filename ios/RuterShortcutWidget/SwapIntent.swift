@@ -10,7 +10,7 @@ import AppIntents
 @available(iOS 17.0, *)
 struct SwapWidgetIntent: AppIntent {
     static var title: LocalizedStringResource = "Swap trip"
-    static var description = IntentDescription("Swap trip.")
+    static var description = IntentDescription("Swap trip")
 
     init() {}
 

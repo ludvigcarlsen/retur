@@ -10,7 +10,7 @@ import AppIntents
 @available(iOS 17.0, *)
 struct RefreshWidgetIntent: AppIntent {
     static var title: LocalizedStringResource = "Refresh widget"
-    static var description = IntentDescription("Refresh widget.")
+    static var description = IntentDescription("Refresh widget")
 
     init() {}
     

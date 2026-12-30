@@ -349,7 +349,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                           color: _editPill,
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(modern ? "Edit" : "+",
+                        child: Text(modern ? context.l10n.iosEdit : "+",
                             style: const TextStyle(
                                 color: _editPillLabel,
                                 fontSize: 11,
@@ -423,7 +423,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
   }
 
   Widget _menuCard(double w) {
-    Widget item(String label, bool highlight) => Container(
+    Widget item(String label, bool highlight, IconData icon) => Container(
           width: w * 0.42,
           padding: EdgeInsets.symmetric(horizontal: w * 0.03, vertical: 7),
           color: highlight ? Colors.white.withValues(alpha: 0.12) : null,
@@ -435,12 +435,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                       color: Colors.white,
                       fontSize: 11,
                       decoration: TextDecoration.none)),
-              Icon(
-                  label == "Add Widget"
-                      ? Icons.add_box_outlined
-                      : Icons.edit_outlined,
-                  color: Colors.white70,
-                  size: 13),
+              Icon(icon, color: Colors.white70, size: 13),
             ],
           ),
         );
@@ -449,9 +444,9 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
       child: Container(
         color: _menuBg,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          item("Add Widget", true),
+          item(context.l10n.iosAddWidget, true, Icons.add_box_outlined),
           Container(height: 0.5, color: Colors.white24),
-          item("Edit Pages", false),
+          item(context.l10n.iosEditPages, false, Icons.edit_outlined),
         ]),
       ),
     );
@@ -530,8 +525,8 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
       alignment: Alignment.center,
       decoration: BoxDecoration(
           color: _accent, borderRadius: BorderRadius.circular(12)),
-      child: const Text("Add Widget",
-          style: TextStyle(
+      child: Text(context.l10n.iosAddWidget,
+          style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
               fontWeight: FontWeight.w700,
