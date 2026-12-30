@@ -9,6 +9,10 @@ class Queries {
 
   static String geocoderBaseUrl = "https://api.entur.io/geocoder/v1";
 
+  static String reverse(double latitude, double longitude) =>
+      "$geocoderBaseUrl/reverse?point.lat=$latitude&point.lon=$longitude"
+      "&size=10&lang=no&layers=venue";
+
   static Map<String, String> headers = {
     'Content-Type': 'application/json',
     'ET-Client-Name': 'ludvigcarlsen-retur'

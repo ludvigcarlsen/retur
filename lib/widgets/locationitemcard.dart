@@ -6,10 +6,12 @@ class LocationCard extends StatelessWidget {
   final Feature feature;
   final VoidCallback onTap;
 
-  LocationCard({required this.feature, required this.onTap});
+  const LocationCard({super.key, required this.feature, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final county = feature.properties.county;
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -33,14 +35,14 @@ class LocationCard extends StatelessWidget {
                             feature.properties.name,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 8),
-                          feature.properties.county != null
-                              ? Text(
-                                  feature.properties.county!,
-                                  style: TextStyle(
-                                      color: Colors.grey[600], fontSize: 12.0),
-                                )
-                              : Container(),
+                          if (county != null) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              county,
+                              style: TextStyle(
+                                  color: Colors.grey[600], fontSize: 12.0),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -51,7 +53,9 @@ class LocationCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(thickness: 1)
+            Divider(
+                thickness: 0.5,
+                color: scheme.outlineVariant.withValues(alpha: 0.5))
           ],
         ),
       ),

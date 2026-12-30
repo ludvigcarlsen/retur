@@ -44,7 +44,7 @@ class TripInputHeader extends StatelessWidget {
       children: [
         Column(
           children: [
-            LocationCard(
+            _EndpointField(
               tag: "From",
               name: fromName,
               onTap: onFromTap,
@@ -54,7 +54,7 @@ class TripInputHeader extends StatelessWidget {
               input: activeTag == "From" ? activeInput : null,
             ),
             const SizedBox(height: 5.0),
-            LocationCard(
+            _EndpointField(
               tag: "To",
               name: toName,
               onTap: onToTap,
@@ -100,9 +100,8 @@ class _Rail extends StatelessWidget {
   }
 }
 
-class LocationCard extends StatelessWidget {
-  const LocationCard({
-    super.key,
+class _EndpointField extends StatelessWidget {
+  const _EndpointField({
     this.tag = "",
     required this.name,
     required this.onTap,
