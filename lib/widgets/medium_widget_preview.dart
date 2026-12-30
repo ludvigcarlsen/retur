@@ -43,11 +43,7 @@ class MediumWidgetPreview extends StatelessWidget {
         child: Container(
           height: h,
           padding: EdgeInsets.all(15 * s),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(22 * s),
-            border: Border.all(color: scheme.onSurface.withValues(alpha: 0.12)),
-          ),
+          decoration: widgetPreviewDecoration(scheme, w, 22 * s),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -77,7 +73,7 @@ class MediumWidgetPreview extends StatelessWidget {
                   ),
                 ),
               ),
-              _legs(s),
+              _legs(context, s),
             ],
           ),
         ),
@@ -139,7 +135,7 @@ class MediumWidgetPreview extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(fontSize: 15 * s, fontWeight: FontWeight.bold));
 
-  Widget _legs(double s) {
+  Widget _legs(BuildContext context, double s) {
     final legs = pattern?.legs
             .where((l) => l.mode != TransportMode.foot.name)
             .toList() ??
@@ -152,7 +148,7 @@ class MediumWidgetPreview extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (final leg in legs.take(3)) ...[
-            _legChip(leg, s),
+            _legChip(context, leg, s),
             SizedBox(width: 3 * s),
           ],
         ],
@@ -160,7 +156,7 @@ class MediumWidgetPreview extends StatelessWidget {
     );
   }
 
-  Widget _legChip(Leg leg, double s) {
+  Widget _legChip(BuildContext context, Leg leg, double s) {
     final chip = Container(
       padding: EdgeInsets.all(3 * s),
       decoration: BoxDecoration(
@@ -191,8 +187,7 @@ class MediumWidgetPreview extends StatelessWidget {
     final dest = leg.frontText;
     return Container(
       decoration: BoxDecoration(
-        color: TransportMode.getColor(TransportMode.foot.name)
-            .withValues(alpha: 0.2),
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(5 * s),
       ),
       child: Row(

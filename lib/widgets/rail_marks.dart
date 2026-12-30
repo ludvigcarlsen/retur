@@ -22,9 +22,9 @@ class RailMarks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final lineColor = onSurface.withValues(alpha: 0.35);
-    final pinColor = onSurface.withValues(alpha: 0.85);
+    final scheme = Theme.of(context).colorScheme;
+    final lineColor = scheme.onSurface.withValues(alpha: 0.35);
+    final pinColor = scheme.onSurfaceVariant;
     final pinSize = size;
     final dotSize = size * _dotRatio;
     final lineWidth = (size * _lineRatio).clamp(1.0, 2.0);

@@ -12,6 +12,7 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_service.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/utils/widget_pin.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/widgets/journey_widget_preview.dart';
 import 'package:retur/widgets/modal_wrapper.dart';
 
@@ -193,24 +194,12 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
               style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
           const SizedBox(height: 40),
           if (d?.from != null && d?.to != null)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.28),
-                    blurRadius: 22,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: JourneyWidgetPreview(
-                fromName: d!.from!.name,
-                toName: d.to!.name,
-                from: d.from,
-                to: d.to,
-                filter: d.filter,
-              ),
+            JourneyWidgetPreview(
+              fromName: d!.from!.name,
+              toName: d.to!.name,
+              from: d.from,
+              to: d.to,
+              filter: d.filter,
             ),
           const SizedBox(height: 42),
           Text(context.l10n.addFirstWidgetBody,
@@ -266,9 +255,10 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
                 color: scheme.onSurface.withValues(alpha: 0.65))),
         const SizedBox(height: 28),
         SizedBox(
-          height: 230,
+          height: 248,
           child: PageView.builder(
             controller: _controller,
+            clipBehavior: Clip.none,
             onPageChanged: (i) => setState(() => _page = i),
             itemCount: _labels.length,
             itemBuilder: (_, i) => GestureDetector(
@@ -277,19 +267,7 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
               child: Center(
                 child: Semantics(
                   label: _labels[i],
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          blurRadius: 22,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: SizedBox(width: 186, height: 186, child: _mock(i)),
-                  ),
+                  child: SizedBox(width: 186, height: 186, child: _mock(i)),
                 ),
               ),
             ),

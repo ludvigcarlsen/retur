@@ -370,8 +370,7 @@ class _JourneyCard extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: TransportMode.getColor(TransportMode.foot.name)
-              .withValues(alpha: 0.2),
+          color: scheme.onSurface.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
         child: Row(

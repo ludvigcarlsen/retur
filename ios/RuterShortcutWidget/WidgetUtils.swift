@@ -57,7 +57,7 @@ struct TransportModeCard : View {
             destinationDisplay.map { Text($0).lineLimit(1).padding(.trailing, 3).font(.system(size: 11)) }
         }
        
-        .background(TransportMode.transportModeColors[.foot]?.opacity(0.2))
+        .background(Color.onWidgetBackground.opacity(0.05))
         .cornerRadius(5)
         
     }

@@ -4,7 +4,7 @@
     <color name="widget_background">#F5F6F8</color>
     <color name="widget_on_background">#1C1B1F</color>
     <color name="widget_muted">#8C8C92</color>
-    <color name="widget_chip_surface">#1F52535D</color>
+    <color name="widget_chip_surface">#0D000000</color>
     <color name="widget_button_bg">#E7EAF0</color>
     <color name="widget_button_fg">#1C6CE0</color>
     <color name="widget_divider">#1F000000</color>

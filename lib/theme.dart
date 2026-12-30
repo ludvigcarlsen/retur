@@ -14,7 +14,7 @@ const _mutedText = Color(0xFF9A9AA2);
 
 const _accentLight = Color(0xFF1C6CE0);
 const _accentFillLight = Color(0xFF3B86F2);
-const _surfaceLight = Color(0xFFF5F6F8);
+const _surfaceLight = Color(0xFFEFF0F4);
 const _cardLight = Color(0xFFFFFFFF);
 const _elevatedLight = Color(0xFFFFFFFF);
 const _mutedLight = Color(0xFFD9E0EC);
@@ -22,7 +22,7 @@ const _dividerLight = Color(0xFFD5D8E0);
 const _skeletonLight = Color(0xFFE4E5EA);
 const _dangerLight = Color(0xFFD5383D);
 const _liveBannerFillLight = Color(0xFFE8EEFB);
-const _mutedTextLight = Color(0xFF8C8C92);
+const _mutedTextLight = Color(0xFF8E8E93);
 
 const double kCardMinHeight = 64;
 
@@ -110,6 +110,24 @@ ButtonStyle destructiveButtonStyle(BuildContext context) {
   );
 }
 
+BoxDecoration widgetPreviewDecoration(
+    ColorScheme scheme, double width, double radius) {
+  return BoxDecoration(
+    color: scheme.surface,
+    borderRadius: BorderRadius.circular(radius),
+    border: Border.all(
+        color: scheme.onSurface.withValues(alpha: 0.08),
+        width: width * 0.0025),
+    boxShadow: [
+      BoxShadow(
+        color: const Color(0x12000000),
+        blurRadius: width * 0.05,
+        offset: Offset(0, width * 0.012),
+      ),
+    ],
+  );
+}
+
 ThemeData _build(ColorScheme scheme, AppColors colors, Color elevated) =>
     ThemeData(
       useMaterial3: true,
@@ -169,6 +187,7 @@ ThemeData _build(ColorScheme scheme, AppColors colors, Color elevated) =>
             TextStyle(fontSize: 15, color: scheme.onSurface)),
       ),
       listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurface,
         subtitleTextStyle: TextStyle(
           fontSize: 13,
           color: scheme.onSurfaceVariant,
