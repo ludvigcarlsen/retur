@@ -174,6 +174,7 @@ extension Color {
     static let widgetBackground = Color(red: 33/255, green: 32/255, blue: 37/255)
     static let buttonBackground = Color(red: 68/255, green: 79/255, blue: 100/255)
     static let buttonForeground = Color(red: 81/255, green: 154/255, blue: 255/255)
+    static let railLine = Color(red: 77/255, green: 78/255, blue: 91/255)
 }
 
 func handleNetworkError(_ error: Error) -> String {

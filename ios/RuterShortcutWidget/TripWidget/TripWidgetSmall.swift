@@ -40,7 +40,7 @@ private struct SmallExpired : View {
                     VStack(spacing: 0) {
                         Image("dot").resizable().scaledToFit().frame(width: 8)
                         Rectangle()
-                            .fill(Color.gray)
+                            .fill(Color.railLine)
                             .frame(width: 1)
                         Image("pin").resizable().scaledToFit().frame(width: 8)
                     }
@@ -83,7 +83,7 @@ private struct SmallStandard : View {
                     VStack(spacing: 0) {
                         Image("dot").resizable().scaledToFit().frame(width: 8)
                         Rectangle()
-                            .fill(Color.gray)
+                            .fill(Color.railLine)
                             .frame(width: 1)
                         Image("pin").resizable().scaledToFit().frame(width: 8)
                     }
