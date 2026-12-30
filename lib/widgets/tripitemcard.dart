@@ -10,7 +10,7 @@ class TripCard extends StatelessWidget {
   final double legCardHeight = 23;
   final int legCardThreshold = 4;
 
-  TripCard({required this.patterns});
+  const TripCard({super.key, required this.patterns});
 
   String utcTohhmm(String utc) {
     DateTime dateTime = DateTime.parse(utc);

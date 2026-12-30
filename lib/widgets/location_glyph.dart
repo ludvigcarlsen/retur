@@ -27,13 +27,13 @@ class LocationGlyph extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = category.isEmpty ? null : category.first;
 
-    if (first == LocationCategory.street.name ||
-        first == LocationCategory.vegadresse.name) {
+    if (first == LocationCategory.street.value ||
+        first == LocationCategory.vegadresse.value) {
       return _icon('assets/house.svg');
     }
 
     final isStopPlace = (id?.contains("NSR") ?? false) &&
-        first != LocationCategory.GroupOfStopPlaces.name;
+        first != LocationCategory.groupOfStopPlaces.value;
     if (showTransport && isStopPlace) {
       final badges = <Widget>[];
       for (final cat in category.toSet()) {
