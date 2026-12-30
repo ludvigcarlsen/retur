@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:retur/theme.dart';
+import 'package:retur/widgets/rail_marks.dart';
 
 /// The From/To input pair with the dot-line-pin rail laid over its left gutter.
 /// One source of truth shared by the journey editor, the first-run welcome and
@@ -66,10 +66,10 @@ class TripInputHeader extends StatelessWidget {
           ],
         ),
         Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             children: [
-              const _Rail(),
+              const RailMarks(rowHeight: 52, gap: 5, fontSize: 15, size: 18),
               if (onSwap != null) ...[
                 const Spacer(),
                 SwapButton(onPressed: onSwap),
@@ -77,24 +77,6 @@ class TripInputHeader extends StatelessWidget {
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _Rail extends StatelessWidget {
-  const _Rail();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SvgPicture.asset('assets/dot.svg', height: 13),
-        Container(
-            width: 2,
-            height: 32,
-            color: Theme.of(context).colorScheme.outlineVariant),
-        SvgPicture.asset('assets/pin.svg', height: 18),
       ],
     );
   }

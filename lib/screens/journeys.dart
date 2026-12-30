@@ -12,6 +12,7 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/leg_card.dart';
+import 'package:retur/widgets/rail_marks.dart';
 import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/trip_builder.dart';
 
@@ -207,7 +208,6 @@ class _JourneyCard extends StatelessWidget {
     this.active = false,
   });
 
-  static const double _iconSlot = 16;
   static const double _lineHeight = 20;
   static const double _rowGap = 4;
 
@@ -243,7 +243,6 @@ class _JourneyCard extends StatelessWidget {
               final pattern = firstPattern(snap.data);
               if (active) return _hero(scheme, waiting, pattern);
               return _names(
-                scheme,
                 fromContent: _fromText(),
                 toContent: _toText(scheme),
                 toTrailing: _trailing(scheme, waiting, pattern),
@@ -261,7 +260,6 @@ class _JourneyCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _names(
-          scheme,
           fromContent: waiting ? _skeleton(90) : _fromText(),
           toContent: waiting ? _skeleton(130) : _toText(scheme),
         ),
@@ -274,44 +272,40 @@ class _JourneyCard extends StatelessWidget {
     return waiting ? Shimmer(child: hero) : hero;
   }
 
-  Widget _names(
-    ColorScheme scheme, {
+  Widget _names({
     required Widget fromContent,
     required Widget toContent,
     Widget? toTrailing,
   }) {
-    return Stack(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Positioned(
-          left: _iconSlot / 2 - 0.75,
-          top: _lineHeight / 2,
-          bottom: _lineHeight / 2,
-          child: Container(width: 1.5, color: scheme.outlineVariant),
-        ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _node(SvgPicture.asset('assets/dot.svg', height: 7), fromContent),
-            const SizedBox(height: _rowGap),
-            _node(SvgPicture.asset('assets/pin.svg', height: 10), toContent,
-                trailing: toTrailing),
-          ],
+        const RailMarks(
+            rowHeight: _lineHeight, gap: _rowGap, fontSize: 15, size: 12),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                  height: _lineHeight,
+                  child: Align(
+                      alignment: Alignment.centerLeft, child: fromContent)),
+              const SizedBox(height: _rowGap),
+              SizedBox(
+                height: _lineHeight,
+                child: Row(children: [
+                  Expanded(child: toContent),
+                  if (toTrailing != null) ...[
+                    const SizedBox(width: 10),
+                    toTrailing
+                  ],
+                ]),
+              ),
+            ],
+          ),
         ),
       ],
-    );
-  }
-
-  Widget _node(Widget icon, Widget content, {Widget? trailing}) {
-    return SizedBox(
-      height: _lineHeight,
-      child: Row(
-        children: [
-          SizedBox(width: _iconSlot, child: Center(child: icon)),
-          const SizedBox(width: 11),
-          Expanded(child: content),
-          if (trailing != null) ...[const SizedBox(width: 10), trailing],
-        ],
-      ),
     );
   }
 
