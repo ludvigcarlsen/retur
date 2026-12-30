@@ -72,7 +72,6 @@ class _FavoritesPageState extends State<FavoritesPage> {
   Widget build(BuildContext context) {
     final ordered = _ordered;
     return Scaffold(
-      resizeToAvoidBottomInset: false,
       appBar: AppBar(title: const Text("Your places")),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

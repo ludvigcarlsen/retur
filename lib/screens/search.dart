@@ -92,10 +92,12 @@ class StopSearchResults extends StatefulWidget {
     super.key,
     required this.query,
     required this.onPick,
+    this.bottomInset = 0,
   });
 
   final String query;
   final void Function(StopPlace) onPick;
+  final double bottomInset;
 
   @override
   State<StopSearchResults> createState() => _StopSearchResultsState();
@@ -233,7 +235,7 @@ class _StopSearchResultsState extends State<StopSearchResults> {
         if (!snapshot.hasData) return const SizedBox.shrink();
         final features = snapshot.data!.features;
         return ListView.builder(
-          padding: EdgeInsets.only(top: topInset),
+          padding: EdgeInsets.only(top: topInset, bottom: widget.bottomInset),
           itemCount: features.length,
           itemBuilder: (context, index) => LocationCard(
             feature: features[index],

@@ -228,7 +228,10 @@ class _FirstRunWelcomeState extends State<FirstRunWelcome>
   Widget _below() {
     final child = _editing
         ? StopSearchResults(
-            key: const ValueKey('results'), query: _query.text, onPick: _onPick)
+            key: const ValueKey('results'),
+            query: _query.text,
+            onPick: _onPick,
+            bottomInset: MediaQuery.viewInsetsOf(context).bottom)
         : const SizedBox.shrink(key: ValueKey('empty'));
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
