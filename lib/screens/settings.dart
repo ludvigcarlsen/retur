@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:retur/constants.dart';
 import 'package:retur/screens/favorites.dart';
@@ -9,6 +8,7 @@ import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/widget_pin.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/brand_mark.dart';
+import 'package:retur/widgets/svg_icon.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -55,7 +55,7 @@ class _SettingsState extends State<Settings> {
               physics: const ClampingScrollPhysics(),
               children: [
                 ListTile(
-                  leading: SvgPicture.asset('assets/sparkle.svg', height: 24),
+                  leading: const SvgIcon('assets/sparkle.svg', size: 24),
                   title: const Text("Live journey"),
                   subtitle: const Text("Updates your widget on the move"),
                   trailing: Row(
@@ -79,7 +79,7 @@ class _SettingsState extends State<Settings> {
                       .then((_) => _load()),
                 ),
                 ListTile(
-                  leading: SvgPicture.asset('assets/house.svg', height: 24),
+                  leading: const SvgIcon('assets/house.svg', size: 24),
                   title: const Text("Your places"),
                   subtitle: const Text("Home, work and other favorites"),
                   trailing: const Icon(Icons.chevron_right, size: 20),

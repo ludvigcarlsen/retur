@@ -7,9 +7,6 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/widgets/from_to_rail.dart';
 
-/// In-app render of the medium home-screen widget — a scaled copy of the native
-/// TripWidgetMedium. Every dimension is the native value times the width ratio,
-/// so it matches at any size. Pure presentation; the caller resolves the trip.
 class MediumWidgetPreview extends StatelessWidget {
   const MediumWidgetPreview({
     super.key,
@@ -27,8 +24,6 @@ class MediumWidgetPreview extends StatelessWidget {
   static const _refWidth = 361.0;
   static const _aspect = 2.146;
 
-  // Widgets use the OS system font, not the app's brand font, so the preview
-  // matches what's actually on the Home Screen.
   static String get _systemFont =>
       defaultTargetPlatform == TargetPlatform.iOS ||
               defaultTargetPlatform == TargetPlatform.macOS

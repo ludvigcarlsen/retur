@@ -9,10 +9,6 @@ import 'package:retur/models/trip_filter.dart';
 import 'package:retur/models/trip_settings.dart';
 import 'package:retur/utils/widget_pin.dart';
 
-/// Owns the Flutter-side places (nodes) and journeys (edges that reference
-/// places by id), and mirrors the active journey to the 'trip' key the native
-/// widgets read (resolved back to embedded from/to). The widget only ever sees
-/// a single active trip.
 class JourneyStore {
   static const _journeysKey = 'journeys';
   static const _placesKey = 'places';
@@ -22,15 +18,12 @@ class JourneyStore {
   static const _homeKey = 'homePlaceId';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
-  static const _widgetKey = 'trip'; // read by the iOS/Android widgets
+  static const _widgetKey = 'trip';
 
   static int _seq = 0;
   static String newId() => '${DateTime.now().microsecondsSinceEpoch}-${_seq++}';
 
-  /// Bumped after any places/journeys/active change so live screens reload.
   static final ValueNotifier<int> revision = ValueNotifier(0);
-
-  // --- Places -------------------------------------------------------------
 
   static Future<List<Place>> places() async {
     final raw = await HomeWidget.getWidgetData<String>(_placesKey);
@@ -51,9 +44,6 @@ class JourneyStore {
 
   static bool _matches(Place p, StopPlace stop) => p.stop.id == stop.id;
 
-  /// Returns the place with the same Entur id as [stop], refreshing its stop
-  /// data (name/category) while keeping the id + label, or appends a new one.
-  /// Caller persists [into].
   static Place _placeFor(List<Place> into, StopPlace stop) {
     final i = into.indexWhere((p) => _matches(p, stop));
     if (i >= 0) {
@@ -65,8 +55,6 @@ class JourneyStore {
     return place;
   }
 
-  /// Sets the [label] for place [id] (null clears it, reverting to the stop
-  /// name).
   static Future<void> updatePlace(String id, {String? label}) async {
     final list = await places();
     final i = list.indexWhere((p) => p.id == id);
@@ -76,8 +64,6 @@ class JourneyStore {
     await _refreshWidgetIfActive(id);
   }
 
-  /// Re-pushes the widget snapshot if [placeId] is an endpoint of the active
-  /// journey, so a label change shows up without re-selecting the journey.
   static Future<void> _refreshWidgetIfActive(String placeId) async {
     final journeys = await load();
     if (journeys.isEmpty) return;
@@ -88,8 +74,6 @@ class JourneyStore {
       await activate(active);
     }
   }
-
-  // --- Journeys -----------------------------------------------------------
 
   static Future<List<Journey>> load() async {
     final raw = await HomeWidget.getWidgetData<String>(_journeysKey);
@@ -114,9 +98,6 @@ class JourneyStore {
     }
   }
 
-  /// Pure transform (no I/O): the shipped single-trip JSON → places + one
-  /// journey. Null if the trip has no endpoints. Defaults filter/settings if
-  /// absent so a real saved trip always survives.
   static ({List<Place> places, Journey journey})? journeyFromLegacyTrip(
       Map<String, dynamic> trip) {
     if (trip['from'] == null || trip['to'] == null) return null;
@@ -144,7 +125,7 @@ class JourneyStore {
     await savePlaces(m.places);
     await save([m.journey]);
     await setActiveId(m.journey.id!);
-    await setWidgetPromptShown(true); // existing user already has a trip
+    await setWidgetPromptShown(true);
     await activate(m.journey);
     return [m.journey];
   }
@@ -155,7 +136,6 @@ class JourneyStore {
     revision.value++;
   }
 
-  /// Creates places for the draft's endpoints (deduped) and appends a journey.
   static Future<Journey> createJourney(JourneyDraft draft) async {
     final placeList = await places();
     final from = _placeFor(placeList, draft.from!);
@@ -175,7 +155,6 @@ class JourneyStore {
     return journey;
   }
 
-  /// Updates journey [id] from [draft], reusing/creating places as needed.
   static Future<Journey?> updateJourney(String id, JourneyDraft draft) async {
     final placeList = await places();
     final from = _placeFor(placeList, draft.from!);
@@ -203,16 +182,12 @@ class JourneyStore {
     await save(journeys);
     await _pruneOrphanPlaces();
     if (journeys.isEmpty) {
-      // Nothing left to show; drop the widget's trip so it doesn't keep
-      // rendering the deleted journey's departures.
       await _clearWidget();
     } else if (wasActive) {
       await activate(journeys.first);
     }
   }
 
-  /// Clears the mirrored trip + active pointer and refreshes the widgets, so a
-  /// placed widget falls back to its empty state instead of stale departures.
   static Future<void> _clearWidget() async {
     await HomeWidget.saveWidgetData<String>(_widgetKey, null);
     await HomeWidget.saveWidgetData<String>(_activeKey, null);
@@ -260,10 +235,6 @@ class JourneyStore {
     revision.value++;
   }
 
-  /// Stop JSON for the widget, with [Place.displayName] as the name so the
-  /// native header can show the favorite label ("Home"). Routing is unaffected:
-  /// Entur resolves the trip from the place id + coordinates and treats name as
-  /// pass-through.
   static Map<String, dynamic> _widgetStop(Place p) =>
       p.stop.toJson()..['name'] = p.displayName;
 
@@ -274,7 +245,6 @@ class JourneyStore {
     return null;
   }
 
-  /// Journey [id] resolved to concrete endpoints for the editor (null if gone).
   static Future<JourneyDraft?> draftById(String id) async {
     final j = await byId(id);
     if (j == null) return null;
@@ -293,15 +263,12 @@ class JourneyStore {
     if (j != null) await activate(j);
   }
 
-  /// Activates [j] only when no live journey is active, so the first journey
-  /// added claims the widget while later ones are promoted manually.
   static Future<void> activateIfNone(Journey j) async {
     final id = await activeId();
     final hasActive = id != null && await byId(id) != null;
     if (!hasActive) await activate(j);
   }
 
-  /// The active journey resolved to concrete endpoints (or null if none).
   static Future<JourneyDraft?> activeDraft() async {
     final journeys = await load();
     if (journeys.isEmpty) return null;
@@ -318,9 +285,6 @@ class JourneyStore {
     );
   }
 
-  /// Marks [j] active: resolves its places to the embedded from/to the widgets
-  /// read, mirrors it to the widget key, and refreshes the widget. Called from
-  /// the foreground (UI), so it uses the reliable runComposition push.
   static Future<void> activate(Journey j) async {
     final byId = await placesById();
     final from = byId[j.fromPlaceId];
@@ -329,8 +293,6 @@ class JourneyStore {
 
     await _writeTrip(from, to, j.filter, j.settings);
     if (j.id != null) await setActiveId(j.id!);
-    // Android: Glance's update path drops these for placed widgets, so push
-    // RemoteViews directly (needs the foreground MethodChannel).
     if (Platform.isAndroid) {
       await WidgetPin.refresh();
     } else {
@@ -338,10 +300,6 @@ class JourneyStore {
     }
   }
 
-  /// Activates [journey] with the origin at [originPlaceId] (direction outbound
-  /// from the entered geofence anchor). Refreshes widgets via `updateWidget`,
-  /// which works from a background isolate (the routine geofence callback runs
-  /// there, with no MethodChannel/Activity available for [WidgetPin.refresh]).
   static Future<void> activateFromAnchor(
       Journey journey, String originPlaceId) async {
     final byId = await placesById();
@@ -355,8 +313,6 @@ class JourneyStore {
     await _reloadWidgets();
   }
 
-  /// Way-home from a bare coordinate (no Entur stop) to home, all-modes
-  /// defaults. No-op if no home is set. Background-safe.
   static Future<void> wayHomeFromCoords(
       double latitude, double longitude) async {
     final home = await homePlace();
@@ -373,8 +329,6 @@ class JourneyStore {
     await _reloadWidgets();
   }
 
-  /// Reloads both widget kinds via `updateWidget`. Works from a background
-  /// isolate (unlike [WidgetPin.refresh], which needs the foreground Activity).
   static Future<void> _reloadWidgets() async {
     await HomeWidget.updateWidget(
         name: "TripWidgetProvider",
@@ -443,7 +397,6 @@ class JourneyStore {
     revision.value++;
   }
 
-  /// The place most journeys start from — a sensible Home suggestion.
   static Future<Place?> suggestedHome() async {
     final journeys = await load();
     if (journeys.isEmpty) return null;

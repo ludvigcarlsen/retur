@@ -1,12 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A header that "quick-returns": it slides up out of view — clipped at the top
-/// so it tucks behind whatever sits above it — once you scroll the body down
-/// past [threshold], and slides back the moment you scroll up. Direction, not
-/// offset, drives the toggle, so it snaps rather than tracking the finger.
-///
-/// [builder] builds the scrollable body and is handed the header's measured
-/// height so it can inset its content to start below the header.
 class QuickReturnHeader extends StatefulWidget {
   const QuickReturnHeader({
     super.key,
@@ -19,8 +12,6 @@ class QuickReturnHeader extends StatefulWidget {
   final Widget header;
   final Widget Function(BuildContext context, double topInset) builder;
 
-  /// Painted behind the header so body content hides cleanly as it scrolls
-  /// under it. Defaults to the scaffold background.
   final Color? background;
 
   final double threshold;
@@ -44,10 +35,7 @@ class _QuickReturnHeaderState extends State<QuickReturnHeader> {
   bool _onScroll(ScrollNotification n) {
     if (n is! ScrollUpdateNotification) return false;
     final m = n.metrics;
-    // ignore nested horizontal scrollers (e.g. the header's own content)
     if (m.axis != Axis.vertical) return false;
-    // At/above the top, including the overscroll bounce-back: keep it shown and
-    // ignore the downward delta the bounce produces.
     if (m.pixels <= m.minScrollExtent) {
       _accum = 0;
       if (!_show) setState(() => _show = true);
@@ -70,9 +58,6 @@ class _QuickReturnHeaderState extends State<QuickReturnHeader> {
     final bg = widget.background ?? Theme.of(context).scaffoldBackgroundColor;
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
-      // ClipRect, not the Stack's own clip: the slide is a paint transform the
-      // Stack doesn't account for, so without it the header paints up over
-      // whatever sits above instead of behind it.
       child: ClipRect(
         child: Stack(
           children: [

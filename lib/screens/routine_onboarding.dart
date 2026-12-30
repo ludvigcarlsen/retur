@@ -10,14 +10,6 @@ import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/brand_mark.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// The Routine setup flow. The current step is DERIVED from live state on every
-/// refresh (never stored), so it resumes wherever the user left off, self-heals
-/// if permissions change in Settings, and cancelling just pops. Once a home is
-/// set and location is granted, a done step confirms it; its button pops `true`.
-///
-/// Background (Always) isn't its own step: iOS requires When-In-Use before it,
-/// so the one location step asks for both (two system dialogs) rather than
-/// deferring to iOS's provisional-Always prompt, whose timing we can't control.
 enum _Step { home, foreground, foregroundBlocked, done }
 
 class RoutineOnboarding extends StatefulWidget {
@@ -53,8 +45,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     if (state == AppLifecycleState.resumed) _refresh();
   }
 
-  // Home first: by the time we ask for location, the user has set their home,
-  // so the permission prompt is self-explanatory ("show the way back to here").
   _Step get _step {
     if (!_homeSet) return _Step.home;
     if (!_perm.foregroundGranted) {
@@ -62,9 +52,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
           ? _Step.foregroundBlocked
           : _Step.foreground;
     }
-    // When-In-Use granted. The location action also fired the Always request, so
-    // iOS now has provisional Always and will prompt to confirm it later — setup
-    // is complete.
     return _Step.done;
   }
 
@@ -78,8 +65,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       _homeSet = home != null;
       _suggestedHome = suggested;
     });
-    // Persist on reaching done so the state is correct even if the user quits on
-    // the success screen; the Done button is what pops.
     if (_step == _Step.done && !_enabled) {
       _enabled = true;
       await JourneyStore.setRoutineEnabled(true);
@@ -148,8 +133,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
 
   static const _totalSteps = 3;
 
-  // Home → Location. The "blocked" variant is the same logical step (stuck), so
-  // it shares an index.
   int get _stepIndex {
     switch (_step) {
       case _Step.home:
@@ -222,7 +205,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     }
   }
 
-  // 56px theme-blue step glyph, from a Material icon or an SVG asset.
   Widget _stepIcon(IconData icon) =>
       Icon(icon, size: 56, color: Theme.of(context).colorScheme.primary);
 
@@ -235,8 +217,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
                 Theme.of(context).colorScheme.primary, BlendMode.srcIn)),
       );
 
-  // Centered header: the glyph anchors the eye, title and body stacked below it.
-  // Wrapped in Center because _stepScaffold's column stretches its children.
   Widget _stepHeader(Widget icon, String title, String body) {
     final scheme = Theme.of(context).colorScheme;
     return Center(
@@ -266,8 +246,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     );
   }
 
-  // Fixed-top content with a bottom-anchored action, that scrolls instead of
-  // clipping when it doesn't fit (short screens, landscape, large text).
   Widget _stepScaffold(String key, List<Widget> children) {
     return LayoutBuilder(
       key: ValueKey(key),
@@ -288,9 +266,6 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     );
   }
 
-  // Single-action step layout. Both location grants are required, so there's no
-  // per-step skip; the AppBar back arrow abandons setup and the derived step
-  // resumes where it left off next time.
   Widget _actionStep({
     required String key,
     required Widget icon,

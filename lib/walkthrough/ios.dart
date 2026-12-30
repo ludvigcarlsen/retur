@@ -1,8 +1,5 @@
 part of 'walkthrough.dart';
 
-/// The iOS add-widget flow only diverges at one step (opening the gallery):
-/// ≤17 taps a "+", 18+ taps "Edit" then "Add Widget" from a menu. Everything
-/// else is shared, so we pick the flow per OS version and reuse the rest.
 enum AddWidgetFlow { iosModern, iosLegacy }
 
 AddWidgetFlow iosFlowForThisDevice() {
@@ -11,8 +8,6 @@ AddWidgetFlow iosFlowForThisDevice() {
   return major >= 18 ? AddWidgetFlow.iosModern : AddWidgetFlow.iosLegacy;
 }
 
-/// Looping, minimalist animation showing how to add the Retur widget to the iOS
-/// Home Screen. Pure Flutter so it inherits the app theme and the real widget look.
 class WidgetWalkthrough extends StatefulWidget {
   const WidgetWalkthrough({super.key, required this.flow});
 
@@ -29,11 +24,8 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
   late Map<String, _Span> _spans;
   late int _total;
 
-  // Phone aspect (h/w) so a move's distance is measured in real on-screen terms.
   static const double _aspect = 1 / _kPhoneAspect;
-  // Fingertip speed (fraction-distance per ms) — constant across every move.
   static const double _speed = 0.0007;
-  // Floor so very short moves (e.g. Edit → Add Widget) stay readable, not a flick.
   static const int _minMove = 750;
 
   @override
@@ -57,21 +49,16 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     }
   }
 
-  // Ordered segments. A `move` lasts distance/speed (so the finger always travels
-  // at the same pace); a `dwell` is a fixed pause (hold, tap, sheet animation).
-  // The modern flow inserts the Edit-menu beat; everything else is shared.
   void _buildTimeline() {
     final modern = widget.flow == AddWidgetFlow.iosModern;
     const start = Offset(0.5, 0.62);
     const home = Offset(0.5, 0.36);
     const button = Offset(0.14, 0.04);
-    // top "Add Widget" item, not popup center
     const menuItem = Offset(0.28, 0.09);
     const appRow = Offset(0.5, 0.535);
     const swipeStart = Offset(0.8, 0.68);
-    // 0.58 drag == one carousel stride (1:1)
     const swipeEnd = Offset(0.22, 0.68);
-    const addBtn = Offset(0.5, 0.956); // dead-center on the Add Widget button
+    const addBtn = Offset(0.5, 0.956);
     final parked = modern ? menuItem : button;
 
     _segs = [
@@ -81,9 +68,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
       _Seg('tapButton', button, button, false, 450),
       if (modern) _Seg('menuMove', button, menuItem, true, 0),
       if (modern) _Seg('tapMenu', menuItem, menuItem, false, 450),
-      // gallery already presenting; brief settle
       _Seg('sheetUp', parked, parked, false, 250),
-      // "Retur" types in (finger hidden)
       _Seg('search', appRow, appRow, false, 1100),
       _Seg('pickApp', appRow, appRow, false, 1000),
       _Seg('sizesGlide', appRow, swipeStart, true, 0),
@@ -118,7 +103,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
 
   bool _has(String name) => _spans.containsKey(name);
 
-  // Eased progress (0..1) through a named phase at the current elapsed time.
   double _p(double ms, String name, {Curve curve = Curves.easeInOut}) {
     final s = _spans[name];
     if (s == null) return 0;
@@ -151,11 +135,9 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
 
   Widget _phone(double ms, double w, double h) {
     final modern = _has('menuMove');
-    // the instant the (popup's) Add Widget / the legacy + is tapped
     final galleryOpenAt =
         (modern ? _spans['tapMenu']! : _spans['tapButton']!).start + 60;
 
-    // ---- fingertip: every segment eases the same way; moves run at one speed ---
     var seg = _segs.first;
     for (final s in _segs) {
       if (ms >= _spans[s.name]!.start) {
@@ -170,12 +152,9 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     final fp = Offset.lerp(
         seg.from, seg.to, Curves.easeInOut.transform(local.clamp(0.0, 1.0)))!;
 
-    // hold ring fills during the long-press, then clears as the finger leaves
     final holdEnd = _spans['hold']!.end;
     final hold = ms < holdEnd ? _p(ms, 'hold', curve: Curves.easeOut) : 0.0;
 
-    // a quick ripple pulse at each tap's instant; the result taps later (+350),
-    // where the finger fades back in
     double ripple = 0;
     const tapAt = {
       'tapButton': 60,
@@ -193,15 +172,13 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
       }
     });
 
-    // pointer visibility: fade in at the start, out as the sheet rises, back in
-    // over the result, out on drop
     double opacity;
     if (ms < galleryOpenAt + 120) {
-      opacity = _seg(ms, 0, 180); // visible while approaching + tapping
+      opacity = _seg(ms, 0, 180);
     } else if (ms < _spans['pickApp']!.start) {
       opacity = 1 -
           _seg(ms, galleryOpenAt + 120, galleryOpenAt + 380,
-              curve: Curves.easeIn); // fade out as the gallery rises
+              curve: Curves.easeIn);
     } else if (ms < _spans['drop']!.start) {
       opacity =
           _seg(ms, _spans['pickApp']!.start, _spans['pickApp']!.start + 250);
@@ -211,13 +188,10 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
               curve: Curves.easeIn);
     }
 
-    // ---- element states --------------------------------------------------
     final dropStart = _spans['drop']!.start;
     final editStart =
-        holdEnd; // pill appears exactly as the long-press completes
-    final btnTapAt = _spans['tapButton']!.start + 60; // the instant it's tapped
-    // appears on long-press, then collapses into the corner the instant it's
-    // tapped; (18+) the popup springs from / back into that same corner
+        holdEnd;
+    final btnTapAt = _spans['tapButton']!.start + 60;
     final btn =
         _seg(ms, editStart, editStart + 280, curve: Curves.easeOutBack) *
             (1 - _seg(ms, btnTapAt, btnTapAt + 180, curve: Curves.easeIn));
@@ -228,26 +202,19 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                     _spans['tapMenu']!.start + 240,
                     curve: Curves.easeIn))
         : 0.0;
-    // the gallery presents the instant Add Widget is tapped, then dismisses
-    // fast (like a real modal) as the widget drops onto the grid
     final sheet =
         (_seg(ms, galleryOpenAt, galleryOpenAt + 350, curve: Curves.easeOut) -
                 _seg(ms, dropStart, dropStart + 250, curve: Curves.easeIn))
             .clamp(0.0, 1.0);
-    // a brand-new size-picker sheet slides up from the bottom with the exact
-    // same motion as the first sheet, the instant the Retur result is tapped
-    // (its ripple at +350), and dismisses with it on drop
     final returTapAt = _spans['pickApp']!.start + 350;
     final sizeSlide =
         (_seg(ms, returTapAt, returTapAt + 350, curve: Curves.easeOut) -
                 _seg(ms, dropStart, dropStart + 250, curve: Curves.easeIn))
             .clamp(0.0, 1.0);
-    // same easing/progress as the finger's swipe → carousel tracks it 1:1
     final swipe = _p(ms, 'sizesSwipe', curve: Curves.easeInOut);
     final dropped =
         _seg(ms, dropStart + 150, dropStart + 650, curve: Curves.easeOutBack);
 
-    // "Retur" types into the search over the first ~0.7s, then the result fades in
     final searchStart = _spans['search']!.start;
     final typed =
         (_seg(ms, searchStart, searchStart + 700, curve: Curves.linear) * 5)
@@ -258,8 +225,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     final resultOpacity = _seg(ms, searchStart + 650, _spans['search']!.end,
         curve: Curves.easeOut);
 
-    // Layered frame like a real iPhone / the iOS Simulator: a thin bright
-    // outer edge, a dark-gray titanium band, then a black rim around the screen.
     return Container(
       decoration: BoxDecoration(
         color: _deviceFrame,
@@ -283,8 +248,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                 colors: [_wallpaperTop, _wallpaperBottom],
               ),
             ),
-            // measure the actual screen (inside the frame) so everything is
-            // positioned and sized relative to it, not the outer device box
             child: LayoutBuilder(builder: (context, sc) {
               final w = sc.maxWidth;
               final h = sc.maxHeight;
@@ -292,7 +255,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
               final r = w * 0.058;
               return Stack(
                 children: [
-                  // Dynamic Island (iOS 18+) or the wider notch (iOS ≤17)
                   Align(
                     alignment: Alignment.topCenter,
                     child: Padding(
@@ -310,7 +272,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                       ),
                     ),
                   ),
-                  // home-screen dock: a frosted bar behind the bottom row of icons
                   Positioned(
                     left: w * 0.035,
                     right: w * 0.035,
@@ -323,7 +284,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                       ),
                     ),
                   ),
-                  // page-indicator dots just above the dock (current page brighter)
                   Positioned(
                     left: 0,
                     right: 0,
@@ -351,9 +311,9 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                   for (int i = 0; i < 4; i++)
                     Positioned(
                       left: w *
-                          (0.08 + i * 0.2267), // even, side margin == w*0.08
+                          (0.08 + i * 0.2267),
                       top: h -
-                          w * 0.24, // near the bottom, bottom margin == side margin
+                          w * 0.24,
                       child: Container(
                         width: w * 0.16,
                         height: w * 0.16,
@@ -368,20 +328,19 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                     Positioned(
                       left: w * 0.1,
                       top: h * 0.12,
-                      width: w * 0.42, // square 2x2 widget footprint
+                      width: w * 0.42,
                       height: w * 0.42,
                       child: Transform.scale(
                           scale: dropped, child: const _ReturMock(sample: true)),
                     ),
 
-                  // iOS-style Edit pill in the status bar, left of the island
                   Positioned(
                     left: w * 0.06,
                     top: h * 0.016,
                     child: Transform.scale(
                       scale: btn.clamp(0.0, 1.0),
                       alignment:
-                          Alignment.topLeft, // collapse toward the corner
+                          Alignment.topLeft,
                       child: Container(
                         width: w * 0.16,
                         height: w * 0.075,
@@ -407,14 +366,13 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                       child: Transform.scale(
                         scale: menuScale.clamp(0.0, 1.1),
                         alignment: Alignment
-                            .topLeft, // spring from / collapse into the corner
+                            .topLeft,
                         child: Opacity(
                             opacity: menuScale.clamp(0.0, 1.0),
                             child: _menuCard(w)),
                       ),
                     ),
 
-                  // the search/gallery modal
                   Positioned(
                     left: 0,
                     right: 0,
@@ -431,7 +389,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                     ),
                   ),
 
-                  // a separate size-picker modal that presents on top when Retur is tapped
                   Positioned(
                     left: 0,
                     right: 0,
@@ -469,7 +426,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     Widget item(String label, bool highlight) => Container(
           width: w * 0.42,
           padding: EdgeInsets.symmetric(horizontal: w * 0.03, vertical: 7),
-          // pressed-row highlight is a light gray on iOS, not a tint
           color: highlight ? Colors.white.withValues(alpha: 0.12) : null,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -501,8 +457,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     );
   }
 
-  // Shared modal-sheet chrome (rounded top, drag handle, bg) — both the search
-  // gallery and the size picker are presented in an identical shell.
   Widget _sheet(double w, double h, {required Widget child}) {
     return Container(
       decoration: BoxDecoration(
@@ -525,7 +479,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     );
   }
 
-  // Gallery modal body: the search field + the "Retur" result row.
   Widget _searchContent(
       double w, double h, String searchStr, bool cursor, double resultOpacity) {
     return Column(
@@ -560,7 +513,6 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     );
   }
 
-  // Size-picker modal body: the size carousel + the Add Widget button.
   Widget _sizeContent(double w, double h, double swipe) {
     return Column(
       children: [
@@ -591,7 +543,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     return Align(
       alignment: Alignment.topCenter,
       child: Container(
-        width: double.infinity, // fill the modal width, like an iOS list row
+        width: double.infinity,
         padding:
             EdgeInsets.symmetric(horizontal: w * 0.03, vertical: w * 0.025),
         decoration: BoxDecoration(
@@ -617,12 +569,10 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
     );
   }
 
-  // Centered carousel: the active size is centered, neighbours peek on each side
-  // (and don't, at the first/last). `swipe` (0..1) sweeps the active index first→last.
   Widget _sizeCarousel(double w, double swipe) {
     const count = 3;
     final idx =
-        swipe; // scroll one position; stride matches the finger's 0.58w drag (1:1)
+        swipe;
     return LayoutBuilder(
       builder: (context, c) {
         final cardW = w * 0.55;

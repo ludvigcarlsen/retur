@@ -87,9 +87,6 @@ class _SearchState extends State<Search> {
   }
 }
 
-/// Stop picker body shared by the standalone [Search] page and the combined
-/// journey setup. Empty query shows a pill row (your location + saved places)
-/// over nearby stops; a typed query shows debounced Entur geocoder results.
 class StopSearchResults extends StatefulWidget {
   const StopSearchResults({
     super.key,

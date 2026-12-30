@@ -6,9 +6,6 @@ class ModalWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // SafeArea owns the bottom gesture inset (showModalBottomSheet's useSafeArea
-    // skips the bottom). It also strips that inset from descendants' MediaQuery,
-    // so scrollables inside don't re-add it. The Padding is just the base inset.
     return SafeArea(
       top: false,
       child: Padding(
@@ -17,7 +14,6 @@ class ModalWrapper extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // iOS-style grab handle
             Center(
               child: Container(
                 width: 44,

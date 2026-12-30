@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/models/journey.dart' show StopPlace;
 import 'package:retur/models/place.dart';
 import 'package:retur/screens/routine_onboarding.dart';
@@ -12,6 +11,7 @@ import 'package:retur/utils/journey_store.dart';
 import 'package:retur/widgets/from_to_rail.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/app_switch.dart';
+import 'package:retur/widgets/svg_icon.dart';
 
 class RoutinePage extends StatefulWidget {
   const RoutinePage({super.key});
@@ -226,11 +226,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: kCardPadding),
           child: Row(
             children: [
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: SvgPicture.asset('assets/house.svg', fit: BoxFit.contain),
-              ),
+              const SvgIcon('assets/house.svg', size: 24),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

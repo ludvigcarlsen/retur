@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/utils/location_categories.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/widgets/leg_card.dart';
+import 'package:retur/widgets/svg_icon.dart';
 
-/// The location-type glyph used across search results, suggestions and My
-/// places: a house for addresses, transport-mode badges for stops, a pin
-/// otherwise. Driven by the Entur [category] (plus [id] for the NSR check).
 class LocationGlyph extends StatelessWidget {
   const LocationGlyph(
       {super.key,
@@ -19,8 +16,6 @@ class LocationGlyph extends StatelessWidget {
   final List<String> category;
   final double size;
 
-  /// When false, stops fall back to the pin instead of transport-mode badges
-  /// (My places shows only house/pin).
   final bool showTransport;
 
   @override
@@ -54,11 +49,5 @@ class LocationGlyph extends StatelessWidget {
     return _icon('assets/pin.svg');
   }
 
-  // uniform square footprint so house/pin sit consistently regardless of their
-  // differing aspect ratios
-  Widget _icon(String asset) => SizedBox(
-        width: size,
-        height: size,
-        child: SvgPicture.asset(asset, fit: BoxFit.contain),
-      );
+  Widget _icon(String asset) => SvgIcon(asset, size: size);
 }

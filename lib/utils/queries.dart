@@ -20,13 +20,9 @@ class Queries {
 
   static String trip(StopPlace from, StopPlace to, TripFilter? filter) {
     filter ??= TripFilter.def();
-    // Entur rejects an empty transportModes exclusion object; send a bare empty
-    // filter (as the native widgets do) when the user excludes nothing.
     final filters = filter.not.transportModes.isNotEmpty
         ? 'filters: ${filter.toQueryJson()}'
         : 'filters: {}';
-    // jsonEncode yields a quoted, escaped literal (GraphQL strings follow JSON
-    // escaping), so a stop name with a quote/backslash can't break the query.
     return """
       {
         trip(

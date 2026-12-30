@@ -3,9 +3,6 @@ class TripResponse {
 
   TripResponse(this.data);
 
-  // Tolerates an error payload (`data: null`) or a non-200 body: a missing
-  // branch collapses to an empty trip rather than throwing, so callers render
-  // "no departures" instead of a raw exception string.
   factory TripResponse.fromJson(Map<String, dynamic> json) {
     final data = json['data'];
     return TripResponse(

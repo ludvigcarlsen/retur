@@ -2,13 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/widgets/rail_marks.dart';
 
-/// The From/To input pair with the dot-line-pin rail laid over its left gutter.
-/// One source of truth shared by the journey editor, the first-run welcome and
-/// the combined journey setup, so the geometry matches everywhere.
-///
-/// [onSwap] adds the swap button (editor only). [activeTag] draws the focus ring
-/// on the field being edited; [activeInput] (optional) is shown inside that
-/// field's value slot, turning the card itself into the search input.
 class TripInputHeader extends StatelessWidget {
   const TripInputHeader({
     super.key,
@@ -30,7 +23,6 @@ class TripInputHeader extends StatelessWidget {
   final String? toName;
   final String? activeTag;
 
-  /// The field drawn as a dimmed ghost (an endpoint not yet in play).
   final String? ghostTag;
   final Widget? fromPlaceholder;
   final Widget? toPlaceholder;
@@ -98,19 +90,12 @@ class _EndpointField extends StatelessWidget {
   final VoidCallback onTap;
   final bool active;
 
-  /// Fades the whole row — a ghost endpoint not yet in play.
   final bool dimmed;
 
-  /// Shown dimmed when [name] and [input] are null (e.g. "Destination" or the
-  /// cycling welcome hint).
   final Widget? placeholder;
 
-  /// Shown in the value slot instead of text — the inline search field used by
-  /// the combined setup page.
   final Widget? input;
 
-  // Constant value-slot height so swapping text ⇄ input ⇄ hint never reflows the
-  // card (which would make it resize and the rail jump during the Hero rise).
   static const double _valueHeight = 24;
 
   @override
@@ -138,8 +123,6 @@ class _EndpointField extends StatelessWidget {
       ),
     );
     final ringed = active
-        // A box-shadow ring, not a border, so turning the field active never
-        // reflows its content (a border would inset the row by its width).
         ? DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.box),
@@ -149,8 +132,6 @@ class _EndpointField extends StatelessWidget {
           )
         : card;
     return InkWell(
-      // When a field holds the live input, let taps reach the TextField (caret /
-      // keyboard) instead of re-triggering the switch handler.
       onTap: input != null ? null : onTap,
       borderRadius: BorderRadius.circular(AppRadius.box),
       child: dimmed ? Opacity(opacity: 0.4, child: ringed) : ringed,

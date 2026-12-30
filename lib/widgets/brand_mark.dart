@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// The Rutine ribbon-R mark, tinted to the current foreground so it reads as one
-/// color with adjacent text. Pass [color] to override (e.g. a muted footer).
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.height = 36, this.color});
 

@@ -6,9 +6,6 @@ import 'package:retur/models/trip_filter.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:retur/utils/queries.dart';
 
-/// Null signals an unreachable/failed lookup (network down, bad body) so the UI
-/// can distinguish "couldn't load" from a loaded-but-empty result. A well-formed
-/// error payload still parses to an empty [TripResponse] via its tolerant model.
 Future<TripResponse?> fetchTrip(
     StopPlace from, StopPlace to, TripFilter filter) async {
   try {

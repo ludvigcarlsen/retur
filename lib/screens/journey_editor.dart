@@ -92,8 +92,6 @@ class _JourneyEditorState extends State<JourneyEditor> {
     _autosave();
   }
 
-  /// Existing journeys persist on every edit (no Save button). A new journey is
-  /// only committed via "Add journey", so it stays in memory until then.
   Future<void> _autosave() async {
     if (widget.isNew || widget.journeyId == null || !_bothSet) return;
     await JourneyStore.updateJourney(
@@ -360,4 +358,3 @@ class FlexButton extends StatelessWidget {
     );
   }
 }
-

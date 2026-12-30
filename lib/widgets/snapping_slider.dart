@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Hand-rolled (raw pointer events) to avoid the Material slider's drag lag.
 class SnappingSlider extends StatelessWidget {
   const SnappingSlider({
     super.key,

@@ -16,8 +16,6 @@ import 'package:retur/widgets/modal_wrapper.dart';
 part 'common.dart';
 part 'ios.dart';
 
-/// Routes to the best add-widget experience: the pin chooser where the launcher
-/// supports it, otherwise the how-to (iOS animation / Android text steps).
 Future<void> openAddWidget(BuildContext context) async {
   if (await WidgetPin.isSupported()) {
     if (context.mounted) showAddWidgetSheet(context);
@@ -26,9 +24,6 @@ Future<void> openAddWidget(BuildContext context) async {
   }
 }
 
-/// First-run / Settings sheet. Where the launcher can pin (Android) it's the
-/// Compact/Board carousel; otherwise (iOS) the live widget preview with a link
-/// to the how-to.
 Future<void> showAddWidgetSheet(BuildContext context,
     {bool firstRun = false}) async {
   final canPin = await WidgetPin.isSupported();
@@ -44,9 +39,6 @@ Future<void> showAddWidgetSheet(BuildContext context,
   );
 }
 
-/// Opens the add-widget guide: the animated iOS walkthrough, or a short
-/// text-steps list on Android (where pinning isn't supported — a rare, very
-/// launcher-fragmented case, so plain steps beat a misleading bespoke animation).
 Future<void> showWidgetWalkthrough(BuildContext context) {
   return Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
@@ -59,7 +51,6 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
                 ? _stepRows(_androidStepText)
                 : LayoutBuilder(
                     builder: (context, c) {
-                      // as large as fits the available box
                       final w =
                           math.min(c.maxWidth, c.maxHeight * _kPhoneAspect);
                       return Center(
@@ -122,8 +113,6 @@ Widget _stepRows(List<String> steps) {
   );
 }
 
-/// Sheet body: an iOS-gallery-style carousel of the widget layouts with a big
-/// button that pins the chosen one.
 class _AddWidgetChooser extends StatefulWidget {
   const _AddWidgetChooser(
       {required this.canPin, this.draft, this.firstRun = false});

@@ -50,8 +50,6 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
               ),
             );
           } else if (snapshot.hasError || !snapshot.hasData) {
-            // Null/error == the lookup failed (the model collapses a well-formed
-            // error payload to empty, handled below as "no departures").
             return _message(context, "Couldn't load departures. Pull to refresh.");
           }
 

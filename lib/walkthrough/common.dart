@@ -1,23 +1,19 @@
 part of 'walkthrough.dart';
 
-// Palette — grouped so a future theme can drive these. The "app" group tracks
-// Retur's own surfaces; the "iOS mock" group fakes the system UI (device,
-// wallpaper, sheets) and is independent of the app theme.
 const _accent = Color(0xFF519AFF);
-const _surface = Color(0xFF212025); // Retur widget background
-const _widgetDivider = Color(0xFF4D4E5B); // dot→pin connector
-const _widgetTimePill = Color(0x4052535D); // departure-time chip
+const _surface = Color(0xFF212025);
+const _widgetDivider = Color(0xFF4D4E5B);
+const _widgetTimePill = Color(0x4052535D);
 
-const _deviceFrame = Color(0xFF3C3C40); // titanium band
-const _deviceEdge = Color(0xFF8E8E93); // bright outer edge
+const _deviceFrame = Color(0xFF3C3C40);
+const _deviceEdge = Color(0xFF8E8E93);
 const _wallpaperTop = Color(0xFF66666B);
 const _wallpaperBottom = Color(0xFF45454A);
-const _sheetBg = Color(0xFF2C2C30); // bottom-sheet material
-const _menuBg = Color(0xF0353537); // context-menu material
-const _editPill = Color(0xB3D4D4D8); // frosted Edit button
-const _editPillLabel = Color(0xFF1C1C1E); // dark label on light material
+const _sheetBg = Color(0xFF2C2C30);
+const _menuBg = Color(0xF0353537);
+const _editPill = Color(0xB3D4D4D8);
+const _editPillLabel = Color(0xFF1C1C1E);
 
-// Full-device width:height of a modern iPhone (e.g. 16 Pro Max ≈ 77.6/163).
 const _kPhoneAspect = 0.478;
 
 class _Span {
@@ -31,7 +27,7 @@ class _Seg {
   final String name;
   final Offset from;
   final Offset to;
-  final bool isMove; // move (duration ∝ distance) vs dwell (fixed dwellMs)
+  final bool isMove;
   final int dwellMs;
 }
 
@@ -395,7 +391,6 @@ class _CompactMock extends StatelessWidget {
   }
 }
 
-/// Fingertip: soft dot + fill ring while holding + expanding tap ripple.
 class _PointerPainter extends CustomPainter {
   _PointerPainter({required this.hold, required this.ripple});
 
