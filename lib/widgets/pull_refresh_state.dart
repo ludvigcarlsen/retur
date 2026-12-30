@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/tripitemcard.dart';
 import 'package:retur/widgets/tripitemskeleton.dart';
 
@@ -40,11 +41,13 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return ListView.separated(
-              padding: EdgeInsets.only(top: widget.topPadding),
-              itemCount: 2,
-              itemBuilder: (context, index) => const TripCardSkeleton(),
-              separatorBuilder: (context, index) => const SizedBox(height: 15),
+            return Shimmer(
+              child: ListView.separated(
+                padding: EdgeInsets.only(top: widget.topPadding),
+                itemCount: 2,
+                itemBuilder: (context, index) => const TripCardSkeleton(),
+                separatorBuilder: (context, index) => const SizedBox(height: 15),
+              ),
             );
           } else if (snapshot.hasError || !snapshot.hasData) {
             // Null/error == the lookup failed (the model collapses a well-formed

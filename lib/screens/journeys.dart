@@ -12,6 +12,7 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/leg_card.dart';
+import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/trip_builder.dart';
 
 class Journeys extends StatefulWidget {
@@ -221,7 +222,6 @@ class _JourneyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final colors = AppColors.of(context);
     return Card(
       shape: active
           ? RoundedRectangleBorder(
@@ -241,7 +241,7 @@ class _JourneyCard extends StatelessWidget {
             builder: (context, snap) {
               final waiting = snap.connectionState == ConnectionState.waiting;
               final pattern = firstPattern(snap.data);
-              if (active) return _hero(scheme, colors, waiting, pattern);
+              if (active) return _hero(scheme, waiting, pattern);
               return _names(
                 scheme,
                 fromContent: _fromText(),
@@ -255,23 +255,23 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  Widget _hero(
-      ColorScheme scheme, AppColors colors, bool waiting, TripPattern? p) {
-    return Column(
+  Widget _hero(ColorScheme scheme, bool waiting, TripPattern? p) {
+    final hero = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _names(
           scheme,
-          fromContent: waiting ? _skeleton(colors, 90) : _fromText(),
-          toContent: waiting ? _skeleton(colors, 130) : _toText(scheme),
+          fromContent: waiting ? _skeleton(90) : _fromText(),
+          toContent: waiting ? _skeleton(130) : _toText(scheme),
         ),
         const SizedBox(height: 11),
         Container(height: 1, color: scheme.outlineVariant),
         const SizedBox(height: 11),
-        _departure(scheme, colors, waiting, p),
+        _departure(scheme, waiting, p),
       ],
     );
+    return waiting ? Shimmer(child: hero) : hero;
   }
 
   Widget _names(
@@ -315,13 +315,12 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  Widget _departure(
-      ColorScheme scheme, AppColors colors, bool waiting, TripPattern? p) {
+  Widget _departure(ColorScheme scheme, bool waiting, TripPattern? p) {
     Widget left;
     Widget timer;
     if (waiting) {
-      left = _skeleton(colors, 84, 16);
-      timer = _skeleton(colors, 48, 14);
+      left = _skeleton(84, 16);
+      timer = _skeleton(48, 14);
     } else if (p == null) {
       final muted = scheme.onSurface.withValues(alpha: 0.45);
       left = Text("No departures", style: TextStyle(fontSize: 14, color: muted));
@@ -414,16 +413,6 @@ class _JourneyCard extends StatelessWidget {
       style:
           TextStyle(fontSize: 15, color: scheme.onSurface.withValues(alpha: 0.6)));
 
-  Widget _skeleton(AppColors colors, double width, [double height = 15]) =>
-      Align(
-        alignment: Alignment.centerLeft,
-        child: Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: colors.skeleton,
-            borderRadius: BorderRadius.circular(6),
-          ),
-        ),
-      );
+  Widget _skeleton(double width, [double height = 15]) =>
+      Align(alignment: Alignment.centerLeft, child: Bone(width, height));
 }
