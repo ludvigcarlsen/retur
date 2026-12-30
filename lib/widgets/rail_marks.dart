@@ -22,7 +22,9 @@ class RailMarks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.outlineVariant;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final lineColor = onSurface.withValues(alpha: 0.35);
+    final pinColor = onSurface.withValues(alpha: 0.85);
     final pinSize = size;
     final dotSize = size * _dotRatio;
     final lineWidth = (size * _lineRatio).clamp(1.0, 2.0);
@@ -42,7 +44,7 @@ class RailMarks extends StatelessWidget {
             top: fromCenter,
             bottom: total - toCenter,
             left: slot / 2 - lineWidth / 2,
-            child: Container(width: lineWidth, color: color),
+            child: Container(width: lineWidth, color: lineColor),
           ),
           Positioned(
             top: fromCenter - dotSize / 2,
@@ -56,7 +58,9 @@ class RailMarks extends StatelessWidget {
             left: 0,
             right: 0,
             child: Center(
-                child: SvgPicture.asset('assets/pin.svg', height: pinSize)),
+                child: SvgPicture.asset('assets/pin.svg',
+                    height: pinSize,
+                    colorFilter: ColorFilter.mode(pinColor, BlendMode.srcIn))),
           ),
         ],
       ),

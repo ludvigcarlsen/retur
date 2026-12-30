@@ -33,58 +33,56 @@ class MediumWidgetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-        data: appDarkTheme,
-        child: LayoutBuilder(builder: (context, constraints) {
-          final w = constraints.maxWidth;
-          final s = w / _refWidth;
-          final h = w / _aspect;
-          final scheme = Theme.of(context).colorScheme;
-          return DefaultTextStyle.merge(
-            style: TextStyle(fontFamily: _systemFont),
-            child: Container(
-              height: h,
-              padding: EdgeInsets.all(15 * s),
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(22 * s),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: SizedBox(
-                        height: h * 0.5,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _times(context, s),
-                            SizedBox(width: 8 * s),
-                            Flexible(
-                              child: FromToRail(
-                                from: _nameText(fromName, s),
-                                to: _nameText(toName, s),
-                                rowHeight: 20 * s,
-                                gap: h * 0.5 - 40 * s,
-                                fontSize: 15 * s,
-                                size: 10 * s,
-                                textGap: 8 * s,
-                              ),
-                            ),
-                          ],
+    return LayoutBuilder(builder: (context, constraints) {
+      final w = constraints.maxWidth;
+      final s = w / _refWidth;
+      final h = w / _aspect;
+      final scheme = Theme.of(context).colorScheme;
+      return DefaultTextStyle.merge(
+        style: TextStyle(fontFamily: _systemFont),
+        child: Container(
+          height: h,
+          padding: EdgeInsets.all(15 * s),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: BorderRadius.circular(22 * s),
+            border: Border.all(color: scheme.onSurface.withValues(alpha: 0.12)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Center(
+                  child: SizedBox(
+                    height: h * 0.5,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _times(context, s),
+                        SizedBox(width: 8 * s),
+                        Flexible(
+                          child: FromToRail(
+                            from: _nameText(fromName, s),
+                            to: _nameText(toName, s),
+                            rowHeight: 20 * s,
+                            gap: h * 0.5 - 40 * s,
+                            fontSize: 15 * s,
+                            size: 10 * s,
+                            textGap: 8 * s,
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
-                  _legs(s),
-                ],
+                ),
               ),
-            ),
-          );
-        }));
+              _legs(s),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _times(BuildContext context, double s) {
@@ -102,7 +100,9 @@ class MediumWidgetPreview extends StatelessWidget {
     if (p == null) {
       return Center(
         child: Text(context.l10n.noDepartures,
-            style: TextStyle(fontSize: 14 * s, color: Colors.white70)),
+            style: TextStyle(
+                fontSize: 14 * s,
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
       );
     }
     final mins = minutesUntilNow(p.expectedStartTime);
@@ -125,7 +125,7 @@ class MediumWidgetPreview extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 12 * s,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white70)),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ],
         ),
         Text(hhmm(p.expectedEndTime),
@@ -207,7 +207,7 @@ class MediumWidgetPreview extends StatelessWidget {
                 child: Text(dest,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11 * s, color: Colors.white)),
+                    style: TextStyle(fontSize: 11 * s)),
               ),
             ),
         ],

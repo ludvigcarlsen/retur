@@ -10,6 +10,7 @@ const _divider = Color(0xFF4D4E5B);
 const _skeleton = Color(0xFF404149);
 const _danger = Color(0xFFE5484D);
 const _liveBannerFill = Color(0xFF252B39);
+const _mutedText = Color(0xFF9A9AA2);
 
 const _accentLight = Color(0xFF1C6CE0);
 const _accentFillLight = Color(0xFF3B86F2);
@@ -21,6 +22,7 @@ const _dividerLight = Color(0xFFD5D8E0);
 const _skeletonLight = Color(0xFFE4E5EA);
 const _dangerLight = Color(0xFFD5383D);
 const _liveBannerFillLight = Color(0xFFE8EEFB);
+const _mutedTextLight = Color(0xFF8C8C92);
 
 const double kCardMinHeight = 64;
 
@@ -75,6 +77,7 @@ const _schemeDark = ColorScheme.dark(
   secondaryContainer: _muted,
   error: _danger,
   outlineVariant: _divider,
+  onSurfaceVariant: _mutedText,
 );
 
 const _schemeLight = ColorScheme.light(
@@ -84,6 +87,7 @@ const _schemeLight = ColorScheme.light(
   secondaryContainer: _mutedLight,
   error: _dangerLight,
   outlineVariant: _dividerLight,
+  onSurfaceVariant: _mutedTextLight,
 );
 
 const _appColorsDark = AppColors(
@@ -167,7 +171,7 @@ ThemeData _build(ColorScheme scheme, AppColors colors, Color elevated) =>
       listTileTheme: ListTileThemeData(
         subtitleTextStyle: TextStyle(
           fontSize: 13,
-          color: scheme.onSurface.withValues(alpha: 0.5),
+          color: scheme.onSurfaceVariant,
         ),
       ),
     );

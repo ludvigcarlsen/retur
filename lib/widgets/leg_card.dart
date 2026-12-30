@@ -20,7 +20,8 @@ class LegCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.pill)),
       color: color,
       child: Padding(
         padding: EdgeInsets.all(padding),
@@ -58,7 +59,8 @@ class LegCard extends StatelessWidget {
             ),
             Text(
               seconds == null ? "" : "${(seconds / 60).ceil()}",
-              style: const TextStyle(fontSize: 10, height: 1),
+              style:
+                  const TextStyle(fontSize: 10, height: 1, color: Colors.white),
             ),
           ],
         ),
@@ -82,7 +84,9 @@ class LegCard extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 2),
                 child: Text(publicCode,
                     style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 14)))
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.white)))
             : Container(),
       ],
     );

@@ -63,7 +63,7 @@ private struct SmallExpired : View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(EdgeInsets(top: 15, leading: 5, bottom: 15, trailing: 5))
-        .foregroundColor(.white)
+        .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }
@@ -133,7 +133,7 @@ private struct SmallStandard : View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(15)
-        .foregroundColor(.white)
+        .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }

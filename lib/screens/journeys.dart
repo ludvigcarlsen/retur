@@ -93,8 +93,10 @@ class _JourneysState extends State<Journeys> {
   }
 
   Future<void> _open(Journey journey) async {
-    await Navigator.push(context,
-        MaterialPageRoute(builder: (_) => JourneyEditor(journeyId: journey.id)));
+    await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => JourneyEditor(journeyId: journey.id)));
     await _load();
   }
 
@@ -154,8 +156,8 @@ class _JourneysState extends State<Journeys> {
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: InkWell(
-        onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const RoutinePage()))
+        onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const RoutinePage()))
             .then((_) => _load()),
         child: Padding(
           padding: const EdgeInsets.all(kCardPadding),
@@ -177,8 +179,7 @@ class _JourneysState extends State<Journeys> {
                     const SizedBox(height: 2),
                     Text(context.l10n.liveJourneySubtitle,
                         style: TextStyle(
-                            fontSize: 13,
-                            color: scheme.onSurface.withValues(alpha: 0.55))),
+                            fontSize: 13, color: scheme.onSurfaceVariant)),
                   ],
                 ),
               ),
@@ -319,9 +320,8 @@ class _JourneyCard extends StatelessWidget {
       left = _skeleton(84, 16);
       timer = _skeleton(48, 14);
     } else if (p == null) {
-      final muted = scheme.onSurface.withValues(alpha: 0.45);
-      left =
-          Text(l10n.noDepartures, style: TextStyle(fontSize: 14, color: muted));
+      left = Text(l10n.noDepartures,
+          style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant));
       timer = const SizedBox.shrink();
     } else {
       final leg =
@@ -345,17 +345,14 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  Widget _trailing(
-          AppLocalizations l10n, ColorScheme scheme, bool waiting,
+  Widget _trailing(AppLocalizations l10n, ColorScheme scheme, bool waiting,
           TripPattern? p) =>
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!waiting && p != null) ...[
             Text(_timerLabel(l10n, p),
-                style: TextStyle(
-                    fontSize: 13,
-                    color: scheme.onSurface.withValues(alpha: 0.5))),
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
             const SizedBox(width: 4),
           ],
           _chevron(scheme),
@@ -388,8 +385,7 @@ class _JourneyCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSurface.withValues(alpha: 0.55))),
+                        fontSize: 13, color: scheme.onSurfaceVariant)),
               ),
             ),
           ],
@@ -411,8 +407,8 @@ class _JourneyCard extends StatelessWidget {
   Widget _toText(ColorScheme scheme) => Text(toName,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style:
-          TextStyle(fontSize: 15, color: scheme.onSurface.withValues(alpha: 0.6)));
+      style: TextStyle(
+          fontSize: 15, color: scheme.onSurface.withValues(alpha: 0.6)));
 
   Widget _skeleton(double width, [double height = 15]) =>
       Align(alignment: Alignment.centerLeft, child: Bone(width, height));

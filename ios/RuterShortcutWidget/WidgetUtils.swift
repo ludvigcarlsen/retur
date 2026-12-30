@@ -52,7 +52,8 @@ struct TransportModeCard : View {
             .padding(3)
             .background(TransportMode.transportModeColors[mode])
             .cornerRadius(5)
-            
+            .foregroundColor(.white)
+
             destinationDisplay.map { Text($0).lineLimit(1).padding(.trailing, 3).font(.system(size: 11)) }
         }
        
@@ -171,10 +172,12 @@ extension View {
 }
 
 extension Color {
-    static let widgetBackground = Color(red: 33/255, green: 32/255, blue: 37/255)
-    static let buttonBackground = Color(red: 68/255, green: 79/255, blue: 100/255)
-    static let buttonForeground = Color(red: 81/255, green: 154/255, blue: 255/255)
-    static let railLine = Color(red: 77/255, green: 78/255, blue: 91/255)
+    /// Appearance-aware colorsets (Assets.xcassets); follow the device light/dark setting.
+    static let widgetBackground = Color("WidgetBackground")
+    static let onWidgetBackground = Color("OnWidgetBackground")
+    static let buttonBackground = Color("ButtonBackground")
+    static let buttonForeground = Color("ButtonForeground")
+    static let railLine = Color("RailLine")
 }
 
 func handleNetworkError(_ error: Error) -> String {
