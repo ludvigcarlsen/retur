@@ -4,7 +4,7 @@
   "navHome": "Hjem",
   "settingsTitle": "Innstillinger",
 
-  "welcomeTagline": "Se de daglige reisene dine på startskjermen",
+  "welcomeTagline": "Se de daglige reisene dine direkte på startskjermen",
   "searchStartingPoint": "Startpunkt",
   "searchDestination": "Reisemål",
 
@@ -14,7 +14,7 @@
   "exampleSchool": "Skole",
   "exampleMom": "Mamma",
 
-  "yourLocation": "Min posisjon",
+  "yourLocation": "Din posisjon",
   "nearby": "I nærheten",
   "searchErrorConnection": "Kunne ikke søke. Sjekk tilkoblingen og prøv igjen.",
   "searchNoResults": "Vi fant ingenting for det søket.",
@@ -49,7 +49,7 @@
   "version": "Versjon {version}",
 
   "routinePromoBody": "Widgeten oppdaterer seg mens du er på farten og viser reisen fra der du er, eller veien hjem fra hvor som helst ellers.",
-  "setUp": "Sett opp",
+  "setUp": "Kom i gang",
   "widgetNotUpdatingTitle": "Widgeten oppdaterer seg ikke",
   "widgetNotUpdatingBody": "Den trenger tilgang til posisjonen din i bakgrunnen.",
   "enableLocation": "Slå på posisjon",
@@ -80,7 +80,7 @@
   "addWidgetButton": "Legg til widget",
 
   "iosEdit": "Rediger",
-  "iosAddWidget": "Legg til modul",
+  "iosAddWidget": "Legg til widget",
   "iosEditPages": "Rediger sider",
 
   "confirm": "Bekreft",

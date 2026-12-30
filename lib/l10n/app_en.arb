@@ -99,7 +99,7 @@
 
   "routinePromoBody": "Your widget updates on the move, showing the journey from your current place or your way home from anywhere else.",
   "@routinePromoBody": { "description": "Explanation of the live journey feature on its promo screen" },
-  "setUp": "Set up",
+  "setUp": "Get started",
   "@setUp": { "description": "Button that starts the live journey setup" },
   "widgetNotUpdatingTitle": "Your widget isn't updating",
   "@widgetNotUpdatingTitle": { "description": "Warning title when background location is missing" },
