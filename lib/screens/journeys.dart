@@ -147,13 +147,12 @@ class _JourneysState extends State<Journeys> {
   Widget _promoBanner() {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: Colors.transparent,
+      color: AppColors.of(context).liveBannerFill,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: scheme.primary.withValues(alpha: 0.32)),
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.box),
         onTap: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const RoutinePage()))
             .then((_) => _load()),
