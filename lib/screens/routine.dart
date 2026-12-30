@@ -359,78 +359,80 @@ class _AdaptPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final w = constraints.maxWidth;
-      final s = w / _refWidth;
-      final h = w / _aspect;
-      final scheme = Theme.of(context).colorScheme;
-      final content = Align(
-        alignment: const Alignment(-0.35, 0),
-        child: SizedBox(
-          height: h * 0.5,
-          width: (w - 30 * s) * _contentWidthFactor,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _skeletonTimes(context, s),
-              SizedBox(width: 8 * s),
-              Expanded(
-                child: FromToRail(
-                  from: _slot(origin, s, fromBelow: true),
-                  to: _slot(dest, s, fromBelow: false),
-                  rowHeight: 20 * s,
-                  gap: h * 0.5 - 40 * s,
-                  fontSize: 15 * s,
-                  size: 10 * s,
-                  textGap: 8 * s,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      return AnimatedBuilder(
-        animation: trace,
-        child: content,
-        builder: (context, child) {
-          return Stack(
-            children: [
-              Container(
-                height: h,
-                padding: EdgeInsets.all(15 * s),
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(22 * s),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      blurRadius: 18 * s,
-                      offset: Offset(0, 8 * s),
-                    ),
-                  ],
-                ),
-                child: child,
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(
-                    painter: _BorderTracer(
-                      t: trace.value,
-                      color: scheme.primary,
-                      radius: 22 * s,
-                      stroke: 2 * s,
+    return Theme(
+        data: appDarkTheme,
+        child: LayoutBuilder(builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          final s = w / _refWidth;
+          final h = w / _aspect;
+          final scheme = Theme.of(context).colorScheme;
+          final content = Align(
+            alignment: const Alignment(-0.35, 0),
+            child: SizedBox(
+              height: h * 0.5,
+              width: (w - 30 * s) * _contentWidthFactor,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _skeletonTimes(context, s),
+                  SizedBox(width: 8 * s),
+                  Expanded(
+                    child: FromToRail(
+                      from: _slot(origin, s, fromBelow: true),
+                      to: _slot(dest, s, fromBelow: false),
+                      rowHeight: 20 * s,
+                      gap: h * 0.5 - 40 * s,
+                      fontSize: 15 * s,
+                      size: 10 * s,
+                      textGap: 8 * s,
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           );
-        },
-      );
-    });
+          return AnimatedBuilder(
+            animation: trace,
+            child: content,
+            builder: (context, child) {
+              return Stack(
+                children: [
+                  Container(
+                    height: h,
+                    padding: EdgeInsets.all(15 * s),
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(22 * s),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.12)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 18 * s,
+                          offset: Offset(0, 8 * s),
+                        ),
+                      ],
+                    ),
+                    child: child,
+                  ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _BorderTracer(
+                          t: trace.value,
+                          color: scheme.primary,
+                          radius: 22 * s,
+                          stroke: 2 * s,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        }));
   }
 
   Widget _skeletonTimes(BuildContext context, double s) {

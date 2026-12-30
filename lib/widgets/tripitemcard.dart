@@ -38,8 +38,7 @@ class TripCard extends StatelessWidget {
             height: legCardHeight,
             padding: 6,
             color: accentFill.withValues(alpha: 80 / 255),
-            child: LegCard.overflowLeg(
-                patterns.legs.length - i, accentFill)));
+            child: LegCard.overflowLeg(patterns.legs.length - i, accentFill)));
         break;
       }
 
@@ -49,7 +48,9 @@ class TripCard extends StatelessWidget {
     children.add(const Spacer());
     children.add(Text(
       formatSeconds(context.l10n, patterns.duration),
-      style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+      style: TextStyle(
+          color:
+              Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
     ));
     return children;
   }

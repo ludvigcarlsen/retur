@@ -40,7 +40,9 @@ class LocationCard extends StatelessWidget {
                             Text(
                               county,
                               style: TextStyle(
-                                  color: Colors.grey[600], fontSize: 12.0),
+                                  color:
+                                      scheme.onSurface.withValues(alpha: 0.6),
+                                  fontSize: 12.0),
                             ),
                           ],
                         ],

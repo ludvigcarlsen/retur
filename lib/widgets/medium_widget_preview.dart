@@ -33,56 +33,58 @@ class MediumWidgetPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final w = constraints.maxWidth;
-      final s = w / _refWidth;
-      final h = w / _aspect;
-      final scheme = Theme.of(context).colorScheme;
-      return DefaultTextStyle.merge(
-        style: TextStyle(fontFamily: _systemFont),
-        child: Container(
-          height: h,
-          padding: EdgeInsets.all(15 * s),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            borderRadius: BorderRadius.circular(22 * s),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Center(
-                  child: SizedBox(
-                    height: h * 0.5,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _times(context, s),
-                        SizedBox(width: 8 * s),
-                        Flexible(
-                          child: FromToRail(
-                            from: _nameText(fromName, s),
-                            to: _nameText(toName, s),
-                            rowHeight: 20 * s,
-                            gap: h * 0.5 - 40 * s,
-                            fontSize: 15 * s,
-                            size: 10 * s,
-                            textGap: 8 * s,
-                          ),
+    return Theme(
+        data: appDarkTheme,
+        child: LayoutBuilder(builder: (context, constraints) {
+          final w = constraints.maxWidth;
+          final s = w / _refWidth;
+          final h = w / _aspect;
+          final scheme = Theme.of(context).colorScheme;
+          return DefaultTextStyle.merge(
+            style: TextStyle(fontFamily: _systemFont),
+            child: Container(
+              height: h,
+              padding: EdgeInsets.all(15 * s),
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                borderRadius: BorderRadius.circular(22 * s),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: SizedBox(
+                        height: h * 0.5,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _times(context, s),
+                            SizedBox(width: 8 * s),
+                            Flexible(
+                              child: FromToRail(
+                                from: _nameText(fromName, s),
+                                to: _nameText(toName, s),
+                                rowHeight: 20 * s,
+                                gap: h * 0.5 - 40 * s,
+                                fontSize: 15 * s,
+                                size: 10 * s,
+                                textGap: 8 * s,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                  _legs(s),
+                ],
               ),
-              _legs(s),
-            ],
-          ),
-        ),
-      );
-    });
+            ),
+          );
+        }));
   }
 
   Widget _times(BuildContext context, double s) {

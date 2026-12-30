@@ -66,7 +66,12 @@ class _AsyncToggleState extends State<AsyncToggle> {
               ? Container()
               : Text(
                   widget.description!,
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                  style: TextStyle(
+                      fontSize: 11,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.6)),
                 )
         ]),
         const Spacer(),
