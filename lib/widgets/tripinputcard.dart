@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/widgets/rail_marks.dart';
 
@@ -15,7 +16,8 @@ const TextStyle _valueStyle = TextStyle(fontSize: _valueFontSize);
 enum TripEndpoint { from, to }
 
 extension on TripEndpoint {
-  String get tag => this == TripEndpoint.from ? "From" : "To";
+  String label(AppLocalizations l10n) =>
+      this == TripEndpoint.from ? l10n.endpointFrom : l10n.endpointTo;
 }
 
 class TripInputHeader extends StatelessWidget {
@@ -148,7 +150,7 @@ class _EndpointCard extends StatelessWidget {
             SizedBox(
               width: _tagWidth,
               child: Text(
-                endpoint.tag,
+                endpoint.label(context.l10n),
                 style: const TextStyle(
                     fontWeight: FontWeight.bold, fontSize: _tagFontSize),
               ),

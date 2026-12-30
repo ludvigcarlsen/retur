@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trip_widget_description">Din neste avgang med live nedtelling</string>
+    <string name="trip_board_widget_description">De neste avgangene dine i én oversikt</string>
+    <string name="widget_updated">Oppdatert %1$s</string>
+    <string name="widget_no_departures">Fant ingen avganger</string>
+    <string name="widget_error_network">Ingen nettverkstilkobling</string>
+    <string name="widget_error_timeout">Forespørselen tok for lang tid</string>
+    <string name="widget_error_generic">Noe gikk galt</string>
+    <string name="widget_get_started">Kom i gang</string>
+    <string name="widget_swap">Bytt retning</string>
+    <string name="widget_refresh">Oppdater</string>
+</resources>

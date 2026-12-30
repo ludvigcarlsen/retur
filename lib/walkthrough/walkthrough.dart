@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:retur/constants.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/tripresponse.dart';
 import 'package:retur/utils/journey_store.dart';
@@ -43,12 +45,12 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
   return Navigator.of(context).push<void>(
     MaterialPageRoute<void>(
       builder: (context) => Scaffold(
-        appBar: AppBar(title: const Text("How to add a widget")),
+        appBar: AppBar(title: Text(context.l10n.howToAddWidget)),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Platform.isAndroid
-                ? _stepRows(_androidStepText)
+                ? _stepRows(_androidSteps(context.l10n))
                 : LayoutBuilder(
                     builder: (context, c) {
                       final w =
@@ -69,12 +71,12 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
   );
 }
 
-const _androidStepText = [
-  "Touch and hold the Home Screen",
-  "Tap Widgets",
-  "Find Rutine",
-  "Drag it to your Home Screen",
-];
+List<String> _androidSteps(AppLocalizations l10n) => [
+      l10n.androidWidgetStep1,
+      l10n.androidWidgetStep2,
+      l10n.androidWidgetStep3(kAppName),
+      l10n.androidWidgetStep4,
+    ];
 
 Widget _stepRows(List<String> steps) {
   return Column(
@@ -184,7 +186,10 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.firstRun ? "Your journey is ready!" : "Add a widget",
+          Text(
+              widget.firstRun
+                  ? context.l10n.journeyReadyTitle
+                  : context.l10n.addWidget,
               style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
           const SizedBox(height: 40),
           if (d?.from != null && d?.to != null)
@@ -208,7 +213,7 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
               ),
             ),
           const SizedBox(height: 42),
-          Text("Add your first widget to see it on your Home Screen.",
+          Text(context.l10n.addFirstWidgetBody,
               style: TextStyle(
                   fontSize: 15,
                   height: 1.45,
@@ -224,13 +229,13 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text("How to add a widget",
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                  Icon(Icons.chevron_right, size: 18),
+                  Text(context.l10n.howToAddWidget,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Icon(Icons.chevron_right, size: 18),
                 ],
               ),
             ),
@@ -246,11 +251,14 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.firstRun ? "Your journey is ready!" : "Add a widget",
+        Text(
+            widget.firstRun
+                ? context.l10n.journeyReadyTitle
+                : context.l10n.addWidget,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
-        Text("Pick a widget for your Home Screen.",
+        Text(context.l10n.pickWidgetBody,
             textAlign: TextAlign.center,
             style: TextStyle(
                 fontSize: 15,
@@ -310,9 +318,9 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
         const SizedBox(height: 18),
         ElevatedButton(
           onPressed: () => WidgetPin.request(_which[_page]),
-          child: const Padding(
-            padding: EdgeInsets.all(15),
-            child: Text("Add widget"),
+          child: Padding(
+            padding: const EdgeInsets.all(15),
+            child: Text(context.l10n.addWidgetButton),
           ),
         ),
       ],

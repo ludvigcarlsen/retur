@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/trip_settings.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/tripresponse.dart';
@@ -146,24 +147,25 @@ class _JourneyEditorState extends State<JourneyEditor> {
   }
 
   Future<void> _delete() async {
+    final l10n = context.l10n;
     final fromLabel = _labelFor(from) ?? from?.name;
     final toLabel = _labelFor(to) ?? to?.name;
-    final route = (fromLabel != null && toLabel != null)
-        ? "$fromLabel to $toLabel"
-        : "This journey";
+    final body = (fromLabel != null && toLabel != null)
+        ? l10n.deleteJourneyBodyNamed(fromLabel, toLabel)
+        : l10n.deleteJourneyBodyGeneric;
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("Delete journey?"),
-        content: Text("$route will be gone for good."),
+        title: Text(l10n.deleteJourneyTitle),
+        content: Text(body),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text("Cancel")),
+              child: Text(l10n.cancel)),
           ElevatedButton(
               style: destructiveButtonStyle,
               onPressed: () => Navigator.pop(context, true),
-              child: const Text("Delete")),
+              child: Text(l10n.delete)),
         ],
       ),
     );
@@ -177,7 +179,9 @@ class _JourneyEditorState extends State<JourneyEditor> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isNew ? "New journey" : "Edit journey"),
+        title: Text(widget.isNew
+            ? context.l10n.journeyNewTitle
+            : context.l10n.journeyEditTitle),
         actions: [
           if (!widget.isNew && widget.journeyId != null)
             PopupMenuButton<String>(
@@ -197,7 +201,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
                       children: [
                         Icon(Icons.delete_outline, size: 20, color: error),
                         const SizedBox(width: 12),
-                        Text("Delete journey",
+                        Text(context.l10n.deleteJourneyAction,
                             style: TextStyle(color: error)),
                       ],
                     ),
@@ -250,7 +254,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
                                     ),
                                   ).then((v) => onFilterUpdate(v));
                                 },
-                                text: "Filter",
+                                text: context.l10n.filter,
                                 child: const Icon(Icons.tune, size: 20),
                               ),
                               const SizedBox(width: 15.0),
@@ -267,7 +271,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
                                     ),
                                   ).then((v) => onSettingsUpdate(v));
                                 },
-                                text: "Settings",
+                                text: context.l10n.settingsTitle,
                                 child: const Icon(Icons.settings, size: 20),
                               ),
                             ],
@@ -296,7 +300,7 @@ class _JourneyEditorState extends State<JourneyEditor> {
       return Padding(
         padding: const EdgeInsets.only(top: 15),
         child: _CtaButton(
-          label: "Add journey",
+          label: context.l10n.addJourney,
           onPressed: _bothSet && !_adding ? _addJourney : null,
         ),
       );
@@ -304,7 +308,8 @@ class _JourneyEditorState extends State<JourneyEditor> {
     if (_isActive) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 15),
-      child: _CtaButton(label: "Show on widget", onPressed: _showOnWidget),
+      child: _CtaButton(
+          label: context.l10n.showOnWidget, onPressed: _showOnWidget),
     );
   }
 }

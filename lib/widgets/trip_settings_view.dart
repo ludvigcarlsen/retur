@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/trip_settings.dart';
 import 'package:retur/widgets/app_switch.dart';
 
@@ -15,8 +16,8 @@ class TripSettingsView extends StatelessWidget {
       shrinkWrap: true,
       children: [
         AsyncToggle(
-            text: "Include walk to first stop",
-            description: "Time accounts for the walk from the starting point",
+            text: context.l10n.includeFirstWalkTitle,
+            description: context.l10n.includeFirstWalkBody,
             value: settings.includeFirstWalk,
             onChanged: (value) {
               settings.includeFirstWalk = value;
@@ -25,9 +26,9 @@ class TripSettingsView extends StatelessWidget {
         const SizedBox(height: 20),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, settings),
-          child: const Padding(
-            padding: EdgeInsets.all(15.0),
-            child: Text("Confirm"),
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Text(context.l10n.confirm),
           ),
         ),
       ],

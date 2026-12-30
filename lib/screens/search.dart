@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/models/searchresponse.dart';
 import 'package:retur/theme.dart';
@@ -242,7 +243,8 @@ class _StopSearchResultsState extends State<StopSearchResults> {
         children: [
           Icon(Icons.near_me, size: 16, color: scheme.primary),
           const SizedBox(width: 8),
-          Text('Your location', style: TextStyle(color: scheme.primary)),
+          Text(context.l10n.yourLocation,
+              style: TextStyle(color: scheme.primary)),
         ],
       ),
     );
@@ -288,7 +290,7 @@ class _StopSearchResultsState extends State<StopSearchResults> {
   double _bodyTop(double topInset) => topInset > 0 ? topInset : _rowGap;
 
   Widget _resting(double topInset) {
-    if (_locating) return _skeletonList(topInset, header: 'Nearby');
+    if (_locating) return _skeletonList(topInset, header: context.l10n.nearby);
     final nearby = _nearby;
     if (nearby != null && nearby.isNotEmpty) {
       return _nearbyList(topInset, nearby);
@@ -310,7 +312,7 @@ class _StopSearchResultsState extends State<StopSearchResults> {
       padding: EdgeInsets.only(top: _bodyTop(topInset), bottom: widget.bottomInset),
       itemCount: nearby.length + 1,
       itemBuilder: (context, i) {
-        if (i == 0) return _sectionLabel('Nearby');
+        if (i == 0) return _sectionLabel(context.l10n.nearby);
         final feature = nearby[i - 1];
         return LocationCard(
           feature: feature,
@@ -328,13 +330,12 @@ class _StopSearchResultsState extends State<StopSearchResults> {
           return _skeletonList(topInset);
         }
         if (snapshot.hasError) {
-          return _message(
-              "Couldn't search. Check your connection and try again.");
+          return _message(context.l10n.searchErrorConnection);
         }
         if (!snapshot.hasData) return const SizedBox.shrink();
         final features = snapshot.data!.features;
         if (features.isEmpty) {
-          return _message("We couldn't find anything for that search.");
+          return _message(context.l10n.searchNoResults);
         }
         return ListView.builder(
           padding: EdgeInsets.only(top: _bodyTop(topInset), bottom: widget.bottomInset),

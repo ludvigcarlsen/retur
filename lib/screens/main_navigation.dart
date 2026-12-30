@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/screens/first_run_welcome.dart';
 import 'package:retur/screens/journeys.dart';
@@ -138,8 +139,9 @@ class _NavBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            tab(0, Icons.home_outlined, Icons.home, "Home"),
-            tab(1, Icons.settings_outlined, Icons.settings, "Settings"),
+            tab(0, Icons.home_outlined, Icons.home, context.l10n.navHome),
+            tab(1, Icons.settings_outlined, Icons.settings,
+                context.l10n.settingsTitle),
           ],
         ),
       ),

@@ -57,7 +57,7 @@ object WidgetRepository {
         val response = try {
             getCachedOrFetch(context, config, maxAgeMillis)
         } catch (e: Exception) {
-            return WidgetState.Message(label, to, humanError(e))
+            return WidgetState.Message(label, to, humanError(context, e))
         }
 
         val now = System.currentTimeMillis()
@@ -66,7 +66,9 @@ object WidgetRepository {
         val departures = patterns
             .mapNotNull { toDeparture(it, includeFirstWalk = config.settings.includeFirstWalk) }
             .filter { it.departureEpochMillis > now }
-        if (departures.isEmpty()) return WidgetState.Message(from, to, "No departures found")
+        if (departures.isEmpty()) {
+            return WidgetState.Message(from, to, context.getString(R.string.widget_no_departures))
+        }
 
         return WidgetState.Success(
             departures = departures,
@@ -191,9 +193,9 @@ object WidgetRepository {
     private fun parseIso(iso: String?): Long? =
         iso?.let { runCatching { OffsetDateTime.parse(it).toInstant().toEpochMilli() }.getOrNull() }
 
-    private fun humanError(e: Exception): String = when (e) {
-        is java.net.UnknownHostException -> "No network connection"
-        is java.net.SocketTimeoutException -> "Request timed out"
-        else -> "Something went wrong"
+    private fun humanError(context: Context, e: Exception): String = when (e) {
+        is java.net.UnknownHostException -> context.getString(R.string.widget_error_network)
+        is java.net.SocketTimeoutException -> context.getString(R.string.widget_error_timeout)
+        else -> context.getString(R.string.widget_error_generic)
     }
 }

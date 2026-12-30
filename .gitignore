@@ -1,3 +1,6 @@
+# Generated localizations (produced from lib/l10n/*.arb by gen-l10n)
+lib/l10n/app_localizations*.dart
+
 # Miscellaneous
 *.class
 *.log

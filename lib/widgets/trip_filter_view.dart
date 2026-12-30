@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:retur/l10n/l10n.dart';
 import 'package:retur/theme.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
@@ -30,9 +31,9 @@ class TripFilterView extends StatelessWidget {
           width: double.infinity,
           child: ElevatedButton(
             onPressed: () => Navigator.pop(context, filter),
-            child: const Padding(
-              padding: EdgeInsets.all(15.0),
-              child: Text("Confirm"),
+            child: Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Text(context.l10n.confirm),
             ),
           ),
         ),
@@ -73,28 +74,28 @@ class _TransportModeFilterState extends State<TransportModeFilter> {
     });
   }
 
-  String _join(List<String> names) {
+  String _join(AppLocalizations l10n, List<String> names) {
     if (names.length == 1) return names.first;
     final head = names.sublist(0, names.length - 1).join(', ');
-    return "$head or ${names.last}";
+    return "$head ${l10n.listConjunction} ${names.last}";
   }
 
-  String _getModesShowingText() {
+  String _getModesShowingText(AppLocalizations l10n) {
     final excluded = allTransportModes.keys
         .where(widget.excludeModes.contains)
-        .map((m) => m.name)
+        .map((m) => m.localizedName(l10n))
         .toList();
-    if (excluded.isEmpty) return "Showing all transport modes";
+    if (excluded.isEmpty) return l10n.showingAllModes;
 
     final selected = allTransportModes.keys
         .where((m) => !widget.excludeModes.contains(m))
-        .map((m) => m.name)
+        .map((m) => m.localizedName(l10n))
         .toList();
-    if (selected.isEmpty) return "Not showing any transport modes";
+    if (selected.isEmpty) return l10n.showingNoModes;
 
     return excluded.length > allTransportModes.length / 2
-        ? "Only showing ${_join(selected)}"
-        : "Not showing ${_join(excluded)}";
+        ? l10n.onlyShowingModes(_join(l10n, selected))
+        : l10n.notShowingModes(_join(l10n, excluded));
   }
 
   List<Widget> _gridTiles(Map<TransportMode, int> modes) {
@@ -115,7 +116,7 @@ class _TransportModeFilterState extends State<TransportModeFilter> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_getModesShowingText()),
+        Text(_getModesShowingText(context.l10n)),
         const SizedBox(height: 5),
         StaggeredGrid.count(
           crossAxisCount: 6,
@@ -162,7 +163,7 @@ class TransportModeCard extends StatelessWidget {
                       const ColorFilter.mode(Colors.white, BlendMode.srcIn),
                 ),
                 const SizedBox(height: 10.0),
-                Text(mode.displayName.capitalize()),
+                Text(mode.localizedName(context.l10n).capitalize()),
               ],
             ),
           ),
@@ -192,9 +193,10 @@ class _WalkSpeedCardState extends State<WalkSpeedCard> {
       children: [
         Row(
           children: [
-            const Text("What is your pace?"),
+            Text(context.l10n.paceQuestion),
             const Spacer(),
-            Text("${double.parse(_walkSpeed.toStringAsFixed(1))} km/h"),
+            Text(context.l10n.speedKmh(
+                double.parse(_walkSpeed.toStringAsFixed(1)).toString())),
           ],
         ),
         const SizedBox(height: 5),
@@ -230,9 +232,12 @@ class _WalkSpeedCardState extends State<WalkSpeedCard> {
                             Colors.white, BlendMode.srcIn)),
                   ],
                 ),
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [Text("Slow"), Text("Fast")],
+                  children: [
+                    Text(context.l10n.slow),
+                    Text(context.l10n.fast)
+                  ],
                 )
               ],
             ),

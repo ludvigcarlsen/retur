@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.ImageProvider
 import androidx.glance.action.Action
@@ -307,6 +308,7 @@ val UPDATED_LABEL_MIN_WIDTH = 150.dp
  */
 @Composable
 fun WidgetButtonRow(updatedAtMillis: Long) {
+    val context = LocalContext.current
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Box(GlanceModifier.fillMaxWidth().height(1.dp).background(ColorProvider(WidgetColors.divider))) {}
         Spacer(GlanceModifier.height(8.dp))
@@ -314,7 +316,8 @@ fun WidgetButtonRow(updatedAtMillis: Long) {
             val width = LocalSize.current.width
             val stamp = when {
                 updatedAtMillis <= 0 || width < UPDATED_MIN_WIDTH -> null
-                width >= UPDATED_LABEL_MIN_WIDTH -> "Updated ${epochToHHmm(updatedAtMillis)}"
+                width >= UPDATED_LABEL_MIN_WIDTH ->
+                    context.getString(R.string.widget_updated, epochToHHmm(updatedAtMillis))
                 else -> epochToHHmm(updatedAtMillis)
             }
             if (stamp != null) {
@@ -327,9 +330,9 @@ fun WidgetButtonRow(updatedAtMillis: Long) {
             } else {
                 Spacer(GlanceModifier.defaultWeight())
             }
-            IconButton(R.drawable.ic_swap, "Swap direction", actionRunCallback<SwapAction>())
+            IconButton(R.drawable.ic_swap, context.getString(R.string.widget_swap), actionRunCallback<SwapAction>())
             Spacer(GlanceModifier.width(WIDGET_GAP))
-            IconButton(R.drawable.ic_refresh, "Refresh", actionRunCallback<RefreshAction>())
+            IconButton(R.drawable.ic_refresh, context.getString(R.string.widget_refresh), actionRunCallback<RefreshAction>())
         }
     }
 }
@@ -348,6 +351,7 @@ fun widgetSurface(rounded: Boolean): GlanceModifier {
 /** No-saved-trip state: a button into the app to set one up. */
 @Composable
 fun GetStartedButton() {
+    val context = LocalContext.current
     Box(modifier = widgetSurface(rounded = false), contentAlignment = Alignment.Center) {
         Box(
             modifier = GlanceModifier
@@ -358,7 +362,7 @@ fun GetStartedButton() {
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "Get started",
+                text = context.getString(R.string.widget_get_started),
                 style = TextStyle(
                     color = ColorProvider(WidgetColors.buttonForeground),
                     fontWeight = FontWeight.Bold,

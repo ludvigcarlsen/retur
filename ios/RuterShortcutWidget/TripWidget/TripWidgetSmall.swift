@@ -18,11 +18,11 @@ struct TripWidgetSmall : View {
         case .standard:
             SmallStandard(data: entry.widgetData)
         case .expired:
-            SmallExpired(message: "Tap to refresh", data: entry.widgetData)
+            SmallExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            SmallExpired(message: "No departures found", data: entry.widgetData)
+            SmallExpired(message: String(localized: "No departures found"), data: entry.widgetData)
         case .noData:
-            EmptyView(message: "Tap to get started!")
+            EmptyView(message: String(localized: "Get started"))
         case .error:
             SmallExpired(message: entry.message!, data: entry.widgetData)
         }
