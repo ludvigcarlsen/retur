@@ -38,8 +38,6 @@
 		90AC46F12AFFFFFF0056D47E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 90AC46F02AFFFFFF0056D47E /* Localizable.xcstrings */; };
 		90BAEB932A0A195600B41432 /* TripWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEB922A0A195600B41432 /* TripWidget.swift */; };
 		90BAEB962A0A195600B41432 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 90BAEB952A0A195600B41432 /* Assets.xcassets */; };
-		90BAEB982A0A195600B41432 /* ios_widget_flutter.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEB942A0A195600B41432 /* ios_widget_flutter.intentdefinition */; };
-		90BAEB992A0A195600B41432 /* ios_widget_flutter.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEB942A0A195600B41432 /* ios_widget_flutter.intentdefinition */; };
 		90BAEB9C2A0A195600B41432 /* TripWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 90BAEB8A2A0A195600B41432 /* TripWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		90BAEBA52A0B848C00B41432 /* Response.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEBA42A0B848C00B41432 /* Response.swift */; };
 		90BAEBA62A0B848C00B41432 /* Response.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90BAEBA42A0B848C00B41432 /* Response.swift */; };
@@ -114,7 +112,6 @@
 		90BAEB902A0A195600B41432 /* RuterShortcutBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuterShortcutBundle.swift; sourceTree = "<group>"; };
 		90AC46F02AFFFFFF0056D47E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		90BAEB922A0A195600B41432 /* TripWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripWidget.swift; sourceTree = "<group>"; };
-		90BAEB942A0A195600B41432 /* ios_widget_flutter.intentdefinition */ = {isa = PBXFileReference; lastKnownFileType = file.intentdefinition; path = ios_widget_flutter.intentdefinition; sourceTree = "<group>"; };
 		90BAEB952A0A195600B41432 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		90BAEB972A0A195600B41432 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		90BAEBA22A0A1D8200B41432 /* ios widget flutterExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ios widget flutterExtension.entitlements"; sourceTree = "<group>"; };
@@ -190,7 +187,6 @@
 				90AC461B2AFFAD830056D47E /* TripBoardWidget */,
 				9030F4062A1F7A45001D4105 /* TripWidget */,
 				90BAEB902A0A195600B41432 /* RuterShortcutBundle.swift */,
-				90BAEB942A0A195600B41432 /* ios_widget_flutter.intentdefinition */,
 				90BAEB952A0A195600B41432 /* Assets.xcassets */,
 				90BAEB972A0A195600B41432 /* Info.plist */,
 				90BAEBA42A0B848C00B41432 /* Response.swift */,
@@ -486,7 +482,6 @@
 				90BFCB9D2FECF7A600591D82 /* RoutineResolver.swift in Sources */,
 				90AC462C2AFFD15E0056D47E /* TripBoardWidgetSmall.swift in Sources */,
 				90AC46232AFFB4760056D47E /* TripBoardWidgetMedium.swift in Sources */,
-				90BAEB982A0A195600B41432 /* ios_widget_flutter.intentdefinition in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -509,7 +504,6 @@
 				90764B5A2A0EEAE200AABC78 /* TransportMode.swift in Sources */,
 				90BAEBA82A0B86CB00B41432 /* NetworkManager.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
-				90BAEB992A0A195600B41432 /* ios_widget_flutter.intentdefinition in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
