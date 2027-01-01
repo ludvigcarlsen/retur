@@ -386,6 +386,7 @@ fun GetStartedButton() {
  */
 @Composable
 fun MessageContent(fromName: String, toName: String, message: String, rounded: Boolean) {
+    val context = LocalContext.current
     val tall = LocalSize.current.height >= CONTROLS_MIN_HEIGHT
     Column(
         modifier = widgetSurface(rounded),
@@ -393,11 +394,23 @@ fun MessageContent(fromName: String, toName: String, message: String, rounded: B
     ) {
         FromToHeader(from = fromName, to = toName)
         Spacer(GlanceModifier.defaultWeight())
-        Text(
-            text = message,
-            maxLines = 2,
-            style = TextStyle(color = WidgetColors.muted, fontSize = 13.sp, textAlign = TextAlign.Center)
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = GlanceModifier.clickable(actionRunCallback<RefreshAction>())
+        ) {
+            Text(
+                text = message,
+                maxLines = 2,
+                style = TextStyle(color = WidgetColors.muted, fontSize = 13.sp, textAlign = TextAlign.Center)
+            )
+            Spacer(GlanceModifier.width(4.dp))
+            Image(
+                provider = ImageProvider(R.drawable.ic_refresh),
+                contentDescription = context.getString(R.string.widget_refresh),
+                modifier = GlanceModifier.size(13.dp),
+                colorFilter = ColorFilter.tint(WidgetColors.muted)
+            )
+        }
         Spacer(GlanceModifier.defaultWeight())
         if (tall) WidgetButtonRow(updatedAtMillis = 0L)
     }

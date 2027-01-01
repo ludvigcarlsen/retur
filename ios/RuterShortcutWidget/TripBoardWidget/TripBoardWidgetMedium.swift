@@ -191,7 +191,7 @@ private struct TripBoardMediumExpired : View {
                 .invalidateIfAvailable()
                 Spacer()
                 refreshButton() {
-                    Text(message)
+                    refreshLabel(message)
                 }
                 Spacer()
             }

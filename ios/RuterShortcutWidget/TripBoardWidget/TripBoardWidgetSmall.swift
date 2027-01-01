@@ -49,11 +49,11 @@ private struct TripBoardSmallExpired : View {
                     Text(data.to).opacity(0.7)
                 }
             }
-            .frame(height: 30)
+            .frame(height: 26)
 
             Spacer()
             refreshButton() {
-                Text(message)
+                refreshLabel(message)
             }
             Spacer()
            
@@ -88,7 +88,7 @@ private struct TripBoardSmallStandard : View {
                         Text(data.to).opacity(0.7)
                     }
                 }
-                .frame(height: 30)
+                .frame(height: 26)
                 .padding(.bottom, 10)
             }
             .invalidateIfAvailable()

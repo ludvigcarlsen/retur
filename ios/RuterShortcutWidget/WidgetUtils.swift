@@ -229,6 +229,14 @@ func swapWrapperView(@ViewBuilder content: () -> some View) -> some View {
 }
 
 @ViewBuilder
+func refreshLabel(_ message: String) -> some View {
+    HStack(spacing: 4) {
+        Text(message)
+        Image(systemName: "arrow.clockwise").imageScale(.small).opacity(0.5)
+    }
+}
+
+@ViewBuilder
 func refreshButton(@ViewBuilder content: () -> some View) -> some View {
     if #available(iOS 17.0, *) {
         Button(intent: RefreshWidgetIntent()) {

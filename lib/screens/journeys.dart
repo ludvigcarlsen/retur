@@ -379,10 +379,8 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  String _timerLabel(AppLocalizations l10n, TripPattern p) {
-    final mins = minutesUntilNow(p.expectedStartTime);
-    return mins <= 0 ? l10n.countdownNow : l10n.countdownInMinutes(mins);
-  }
+  String _timerLabel(AppLocalizations l10n, TripPattern p) =>
+      departureLabel(l10n, p.expectedStartTime);
 
   Widget _fromText() => Text(fromName,
       maxLines: 1,

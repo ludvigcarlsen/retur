@@ -50,13 +50,13 @@ private struct SmallExpired : View {
                         Text(data.to).opacity(0.7)
                     }
                 }
-                .frame(height: 30)
+                .frame(height: 26)
             }
             .invalidateIfAvailable()
 
             Spacer()
             refreshButton() {
-                Text(message)
+                refreshLabel(message)
             }
             Spacer()
            
@@ -93,7 +93,7 @@ private struct SmallStandard : View {
                         Text(data.to).opacity(0.7)
                     }
                 }
-                .frame(height: 30)
+                .frame(height: 26)
             }
             .invalidateIfAvailable()
             

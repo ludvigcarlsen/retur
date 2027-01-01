@@ -119,7 +119,7 @@ private struct MediumExpired : View {
             HStack() {
                 VStack(alignment: HorizontalAlignment.trailing, spacing: 0) {
                     refreshButton() {
-                        Text(message)
+                        refreshLabel(message)
                     }
                 }
                 swapWrapperView() {
