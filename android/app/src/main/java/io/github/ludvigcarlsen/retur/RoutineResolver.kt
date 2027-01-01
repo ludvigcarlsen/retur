@@ -60,7 +60,7 @@ object RoutineResolver {
         // Away → way home. (If Entur returns no trip — e.g. too close to walk — the
         // widget shows its no-trips state; the manual trip is untouched.)
         val home = prefs.getString("homePlaceId", null)?.let { byId[it] } ?: return null
-        val origin = StopPlace(id = "", name = "Current location", latitude = location.latitude, longitude = location.longitude)
+        val origin = StopPlace(id = "", name = "Your location", latitude = location.latitude, longitude = location.longitude)
         return TripData(origin, stop(home), TripSettings(true), TripFilter(ExcludeModes(emptySet()), 4.8))
     }
 

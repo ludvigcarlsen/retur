@@ -43,23 +43,24 @@ struct TransportModeCard : View {
     var destinationDisplay: String?
     
     var body: some View {
+        let isFoot = mode == .foot
         HStack(spacing: 3) {
             HStack(alignment: .center, spacing: 1.5) {
-                
+
                 Image(mode.rawValue).resizable().scaledToFit().frame(width: 13)
                 publicCode.map { Text($0).font(.system(size: 12, weight: .bold)).padding(0).lineLimit(1).fixedSize().padding(0) }
             }
             .padding(3)
-            .background(TransportMode.transportModeColors[mode])
+            .background(isFoot ? Color.onWidgetBackground.opacity(0.12) : TransportMode.transportModeColors[mode])
             .cornerRadius(5)
-            .foregroundColor(.white)
+            .foregroundColor(isFoot ? Color.onWidgetBackground : .white)
 
             destinationDisplay.map { Text($0).lineLimit(1).padding(.trailing, 3).font(.system(size: 11)) }
         }
-       
+
         .background(Color.onWidgetBackground.opacity(0.05))
         .cornerRadius(5)
-        
+
     }
 }
 
@@ -126,7 +127,7 @@ func removeFirstFootLegFromPatterns(patterns: inout [TripPattern]) {
 // favorite label; with the leading walk stripped, the listed times are
 // departures from the boarding stop, so we show that stop instead of the label.
 func originDisplayName(firstPattern: TripPattern, label: String, includeFirstWalk: Bool, isWayHome: Bool = false) -> String {
-    // Routine way-home: origin is a coordinate ("Current location"), so show the
+    // Routine way-home: origin is a coordinate ("Your location"), so show the
     // boarding stop instead — tells the user where to walk to. The walk leg is
     // still shown. Saved journeys are unaffected (isWayHome false).
     if isWayHome {
@@ -184,7 +185,7 @@ func handleNetworkError(_ error: Error) -> String {
     if let urlError = error as? URLError {
         switch urlError.code {
         case .notConnectedToInternet:
-            return String(localized: "No network connection")
+            return String(localized: "No connection")
         case .timedOut:
             return String(localized: "Request timed out")
         default:

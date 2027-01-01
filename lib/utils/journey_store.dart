@@ -319,7 +319,7 @@ class JourneyStore {
     if (home == null) return;
     final origin = {
       'id': '',
-      'name': 'Current location',
+      'name': 'Your location',
       'latitude': latitude,
       'longitude': longitude,
       'category': <String>[],

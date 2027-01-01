@@ -225,8 +225,6 @@
 
   "couldntLoadDepartures": "Couldn't load departures. Pull to refresh.",
   "@couldntLoadDepartures": { "description": "Error state in the trip list" },
-  "noDeparturesFound": "No departures found",
-  "@noDeparturesFound": { "description": "Empty state in the trip list" },
 
   "minutesShort": "{minutes} min",
   "@minutesShort": {

@@ -35,13 +35,13 @@ fun BoardSuccessPreview() {
 @Preview(widthDp = 250, heightDp = 200)
 @Composable
 fun NoConnectionPreview() {
-    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No network connection"), rounded = true)
+    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No connection"), rounded = true)
 }
 
 @Preview(widthDp = 250, heightDp = 200)
 @Composable
 fun NoDeparturesPreview() {
-    TripBoardWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No departures found"), rounded = true)
+    TripBoardWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No departures"), rounded = true)
 }
 
 @Preview(widthDp = 250, heightDp = 200)
@@ -74,17 +74,17 @@ fun SingleNarrowPreview() {
 @Preview(widthDp = 200, heightDp = 110)
 @Composable
 fun ErrorShortPreview() {
-    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No network connection"), rounded = true)
+    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No connection"), rounded = true)
 }
 
 @Preview(widthDp = 110, heightDp = 200)
 @Composable
 fun ErrorNarrowPreview() {
-    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No network connection"), rounded = true)
+    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No connection"), rounded = true)
 }
 
 @Preview(widthDp = 110, heightDp = 110)
 @Composable
 fun ErrorSmallestPreview() {
-    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No network connection"), rounded = true)
+    TripWidgetContent(LocalContext.current, WidgetState.Message(FROM, TO, "No connection"), rounded = true)
 }

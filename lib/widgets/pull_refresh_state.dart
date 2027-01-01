@@ -63,7 +63,7 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
           }
 
           if (patterns.isEmpty) {
-            return _message(context, context.l10n.noDeparturesFound);
+            return _message(context, context.l10n.noDepartures);
           }
 
           return CustomScrollView(

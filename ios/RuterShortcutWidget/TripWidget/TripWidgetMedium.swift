@@ -19,7 +19,7 @@ struct TripWidgetMedium : View {
         case .expired:
             MediumExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            MediumExpired(message: String(localized: "No departures found"), data: entry.widgetData)
+            MediumExpired(message: String(localized: "No departures"), data: entry.widgetData)
         case .noData:
             EmptyView(message: String(localized: "Get started"))
         case .error:
@@ -59,7 +59,7 @@ private struct MediumStandard : View {
                         Rectangle()
                             .fill(Color.railLine)
                             .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
+                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
                         Spacer()
                     }
                     .padding(.horizontal, 5)
@@ -129,7 +129,7 @@ private struct MediumExpired : View {
                         Rectangle()
                             .fill(Color.railLine)
                             .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
+                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
                         Spacer()
                     }
                     .padding(.horizontal, 5)

@@ -33,38 +33,14 @@ class LegCard extends StatelessWidget {
   }
 
   static Widget forLeg(Leg leg, {double height = 23, double padding = 6}) {
-    final isWalk = leg.mode == TransportMode.foot.name;
+    if (leg.mode == TransportMode.foot.name) {
+      return _WalkLeg(seconds: leg.duration, height: height, padding: padding);
+    }
     return LegCard(
       height: height,
       padding: padding,
       color: TransportMode.getColor(leg.mode),
-      child: isWalk
-          ? LegCard.walkLeg(leg.duration)
-          : LegCard.transportLeg(leg.mode, leg.line?.publicCode),
-    );
-  }
-
-  static Widget walkLeg(int? seconds) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(1),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SvgPicture.asset(
-              'assets/foot.svg',
-              height: 12,
-              colorFilter:
-                  const ColorFilter.mode(Colors.white, BlendMode.srcIn),
-            ),
-            Text(
-              seconds == null ? "" : "${(seconds / 60).ceil()}",
-              style:
-                  const TextStyle(fontSize: 10, height: 1, color: Colors.white),
-            ),
-          ],
-        ),
-      ),
+      child: LegCard.transportLeg(leg.mode, leg.line?.publicCode),
     );
   }
 
@@ -100,6 +76,44 @@ class LegCard extends StatelessWidget {
           "+$count",
           style: TextStyle(
               color: color, fontWeight: FontWeight.bold, fontSize: 10),
+        ),
+      ),
+    );
+  }
+}
+
+class _WalkLeg extends StatelessWidget {
+  const _WalkLeg(
+      {required this.seconds, required this.height, required this.padding});
+
+  final int? seconds;
+  final double height;
+  final double padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    return LegCard(
+      height: height,
+      padding: padding,
+      color: onSurface.withValues(alpha: 0.12),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SvgPicture.asset(
+                'assets/foot.svg',
+                height: 12,
+                colorFilter: ColorFilter.mode(onSurface, BlendMode.srcIn),
+              ),
+              Text(
+                seconds == null ? "" : "${(seconds! / 60).ceil()}",
+                style: TextStyle(fontSize: 10, height: 1, color: onSurface),
+              ),
+            ],
+          ),
         ),
       ),
     );

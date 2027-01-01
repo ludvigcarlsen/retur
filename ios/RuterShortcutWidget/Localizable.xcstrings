@@ -12,24 +12,24 @@
         }
       }
     },
-    "No departures found" : {
+    "No departures" : {
       "extractionState" : "manual",
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fant ingen avganger"
+            "value" : "Ingen avganger"
           }
         }
       }
     },
-    "No network connection" : {
+    "No connection" : {
       "extractionState" : "manual",
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen nettverkstilkobling"
+            "value" : "Ingen tilkobling"
           }
         }
       }

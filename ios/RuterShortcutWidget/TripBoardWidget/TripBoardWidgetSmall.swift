@@ -20,7 +20,7 @@ struct TripBoardWidgetSmall : View {
         case .expired:
             TripBoardSmallExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            TripBoardSmallExpired(message: String(localized: "No departures found"), data: entry.widgetData)
+            TripBoardSmallExpired(message: String(localized: "No departures"), data: entry.widgetData)
         case .noData:
             EmptyView(message: String(localized: "Get started"))
         case .error:
@@ -41,7 +41,7 @@ private struct TripBoardSmallExpired : View {
                     Rectangle()
                         .fill(Color.railLine)
                         .frame(width: 1)
-                    Image("pin").resizable().scaledToFit().frame(width: 8)
+                    Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
                 }
                 VStack(alignment: HorizontalAlignment.leading) {
                     Text(data.from).bold()
@@ -80,7 +80,7 @@ private struct TripBoardSmallStandard : View {
                         Rectangle()
                             .fill(Color.railLine)
                             .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
+                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
                     }
                     VStack( alignment: HorizontalAlignment.leading) {
                         Text(data.from).bold()

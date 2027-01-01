@@ -70,7 +70,7 @@ private func resolveRoutine(_ coord: CLLocationCoordinate2D, _ defaults: UserDef
     // Away → way home. (If Entur returns no trip — e.g. too close to walk — the
     // widget shows its no-trips state; the manual trip is untouched.)
     guard let homeId = defaults?.string(forKey: "homePlaceId"), let home = byId[homeId] else { return nil }
-    let origin = StopPlace(id: "", name: "Current location", latitude: coord.latitude, longitude: coord.longitude)
+    let origin = StopPlace(id: "", name: "Your location", latitude: coord.latitude, longitude: coord.longitude)
     let defaultFilter = Filter(not: ExcludeModes(transportModes: []), walkSpeed: 4.8)
     return FlutterData(from: origin, to: stop(home), filter: defaultFilter, settings: TripSettings(includeFirstWalk: true))
 }

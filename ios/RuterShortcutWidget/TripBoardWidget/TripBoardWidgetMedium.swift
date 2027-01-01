@@ -19,7 +19,7 @@ struct TripBoardWidgetMedium : View {
         case .expired:
             TripBoardMediumExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            TripBoardMediumExpired(message: String(localized: "No departures found"), data: entry.widgetData)
+            TripBoardMediumExpired(message: String(localized: "No departures"), data: entry.widgetData)
         case .noData:
             EmptyView(message: String(localized: "Get started"))
         case .error:
@@ -52,7 +52,7 @@ private struct TripBoardMediumStandard : View {
                                 .padding(0)
                         }
                           
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
+                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
                         Text(data.to.description).fontWeight(/*@START_MENU_TOKEN@*/.bold/*@END_MENU_TOKEN@*/).lineLimit(1).fixedSize().padding(.leading, 10).font(.system(size: 13))
                     }
                     .padding(.bottom, 10)
@@ -183,7 +183,7 @@ private struct TripBoardMediumExpired : View {
                                 .padding(0)
                         }
                           
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
+                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
                         Text(data.to.description).fontWeight(/*@START_MENU_TOKEN@*/.bold/*@END_MENU_TOKEN@*/).lineLimit(1).fixedSize().padding(.leading, 10).font(.system(size: 13))
                     }
                     .padding(.bottom, 10)

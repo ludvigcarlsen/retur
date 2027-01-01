@@ -21,6 +21,7 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.ColorFilter
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -57,6 +58,7 @@ object WidgetColors {
     val buttonBackground = ColorProvider(R.color.widget_button_bg)
     val buttonForeground = ColorProvider(R.color.widget_button_fg)
     val divider = ColorProvider(R.color.widget_divider)
+    val rail = ColorProvider(R.color.widget_rail)
 
     val chipFallback = Color(0xFF949494)
 
@@ -146,7 +148,8 @@ fun LineBadge(leg: LegInfo) {
         Image(
             provider = ImageProvider(modeIconRes(leg.mode)),
             contentDescription = leg.mode,
-            modifier = GlanceModifier.size(13.dp)
+            modifier = GlanceModifier.size(13.dp),
+            colorFilter = if (leg.mode == "foot") ColorFilter.tint(WidgetColors.onBackground) else null
         )
         if (!leg.publicCode.isNullOrEmpty()) {
             Spacer(GlanceModifier.width(2.dp))
@@ -410,10 +413,11 @@ fun FromToHeader(from: String, to: String) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(ImageProvider(R.drawable.ic_dot), contentDescription = null, modifier = GlanceModifier.size(8.dp))
-                Box(GlanceModifier.width(1.dp).height(8.dp).background(ColorProvider(Color(0xFF4D4E5B)))) {}
+                Box(GlanceModifier.width(1.dp).height(8.dp).background(WidgetColors.rail)) {}
                 Image(
                     ImageProvider(R.drawable.ic_pin), contentDescription = null,
-                    modifier = GlanceModifier.width(8.dp).height(11.dp)
+                    modifier = GlanceModifier.width(8.dp).height(11.dp),
+                    colorFilter = ColorFilter.tint(WidgetColors.rail)
                 )
             }
             Spacer(GlanceModifier.width(8.dp))

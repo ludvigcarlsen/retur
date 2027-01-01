@@ -107,7 +107,6 @@
   "endpointTo": "Til",
 
   "couldntLoadDepartures": "Kunne ikke laste inn avganger. Dra for å oppdatere.",
-  "noDeparturesFound": "Fant ingen avganger",
 
   "minutesShort": "{minutes} min",
   "durationHoursMinutes": "{hours} t {minutes} min"
