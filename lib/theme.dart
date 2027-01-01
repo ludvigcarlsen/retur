@@ -25,7 +25,7 @@ const _skeletonLight = Color(0xFFE4E5EA);
 const _dangerLight = Color(0xFFD5383D);
 const _liveBannerFillLight = Color(0xFFE8EEFB);
 const _warningLight = Color(0xFFB5730C);
-const _warningFillLight = Color(0xFFF9E6B8);
+const _warningFillLight = Color(0xFFFAF0DC);
 const _mutedTextLight = Color(0xFF8E8E93);
 
 const double kCardMinHeight = 64;
