@@ -173,6 +173,7 @@ class _JourneysState extends State<Journeys> {
 
   Widget _gapBanner() => _liveJourneyBanner(
         fill: AppColors.of(context).warningFill,
+        borderColor: AppColors.of(context).warning.withValues(alpha: 0.35),
         icon: Icon(Icons.error_outline,
             size: 22, color: AppColors.of(context).warning),
         title: context.l10n.liveJourneyGapTitle,
@@ -181,6 +182,7 @@ class _JourneysState extends State<Journeys> {
 
   Widget _liveJourneyBanner(
       {required Color fill,
+      Color? borderColor,
       required Widget icon,
       required String title,
       required String subtitle}) {
@@ -190,6 +192,9 @@ class _JourneysState extends State<Journeys> {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.box),
+        side: borderColor == null
+            ? BorderSide.none
+            : BorderSide(color: borderColor),
       ),
       child: InkWell(
         onTap: () => Navigator.push(

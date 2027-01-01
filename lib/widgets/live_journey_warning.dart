@@ -47,6 +47,7 @@ class _LiveJourneyWarningState extends State<LiveJourneyWarning> {
       decoration: BoxDecoration(
         color: colors.warningFill,
         borderRadius: BorderRadius.circular(AppRadius.box),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
