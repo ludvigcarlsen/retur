@@ -1,16 +1,20 @@
-name: CI
+name: Flutter
 
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'apps/web/**'
   push:
     branches: [main]
+    paths-ignore:
+      - 'apps/web/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: flutter-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
