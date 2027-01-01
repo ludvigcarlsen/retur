@@ -548,7 +548,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset('assets/icon/retur_dark.png',
+              child: Image.asset('assets/icon/rutine_appicon.png',
                   width: w * 0.1, height: w * 0.1, fit: BoxFit.cover),
             ),
             SizedBox(width: w * 0.03),
