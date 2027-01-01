@@ -50,8 +50,9 @@
 
   "routinePromoBody": "Widgeten oppdaterer seg mens du er på farten og viser reisen fra der du er, eller veien hjem fra hvor som helst ellers.",
   "setUp": "Kom i gang",
-  "widgetNotUpdatingTitle": "Widgeten oppdaterer seg ikke",
-  "widgetNotUpdatingBody": "Den trenger tilgang til posisjonen din i bakgrunnen.",
+  "liveJourneyGapTitle": "Levende reise oppdateres ikke",
+  "liveJourneyGapBody": "Den trenger bakgrunnsposisjon for å oppdatere widgeten din.",
+  "liveJourneyGapBannerSubtitle": "Slå på bakgrunnsposisjon",
   "enableLocation": "Slå på posisjon",
   "openSettings": "Åpne Innstillinger",
   "homeLabel": "Hjem",

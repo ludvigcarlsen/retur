@@ -44,7 +44,7 @@ class _LiveJourneyWarningState extends State<LiveJourneyWarning> {
     return Container(
       padding: const EdgeInsets.all(kCardPadding),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: AppColors.of(context).liveBannerFill,
         borderRadius: BorderRadius.circular(AppRadius.box),
       ),
       child: Column(
@@ -52,17 +52,16 @@ class _LiveJourneyWarningState extends State<LiveJourneyWarning> {
         children: [
           Row(
             children: [
-              Icon(Icons.info_outline,
-                  size: 20, color: scheme.onSurfaceVariant),
+              Icon(Icons.info_outline, size: 20, color: scheme.primary),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(l10n.widgetNotUpdatingTitle,
+                child: Text(l10n.liveJourneyGapTitle,
                     style: const TextStyle(fontWeight: FontWeight.w600)),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(l10n.widgetNotUpdatingBody,
+          Text(l10n.liveJourneyGapBody,
               style: TextStyle(height: 1.4, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 12),
           Align(

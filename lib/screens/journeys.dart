@@ -14,7 +14,6 @@ import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/leg_card.dart';
-import 'package:retur/widgets/live_journey_warning.dart';
 import 'package:retur/widgets/rail_marks.dart';
 import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/trip_builder.dart';
@@ -135,10 +134,10 @@ class _JourneysState extends State<Journeys> {
         padding: const EdgeInsets.all(15),
         children: [
           if (_permissionGap) ...[
-            LiveJourneyWarning(perm: _perm, onResolved: _load),
+            _gapBanner(),
             const SizedBox(height: 14),
           ] else if (_showPromo) ...[
-            _promoBanner(),
+            _discoveryBanner(),
             const SizedBox(height: 14),
           ],
           for (final j in [if (active != null) active, ...others]) ...[
@@ -162,7 +161,26 @@ class _JourneysState extends State<Journeys> {
         onTap: () => _open(journey),
       );
 
-  Widget _promoBanner() {
+  Widget _discoveryBanner() => _liveJourneyBanner(
+        icon: SvgPicture.asset('assets/sparkle.svg',
+            height: 22,
+            colorFilter: ColorFilter.mode(
+                Theme.of(context).colorScheme.primary, BlendMode.srcIn)),
+        title: context.l10n.liveJourneyTitle,
+        subtitle: context.l10n.liveJourneySubtitle,
+      );
+
+  Widget _gapBanner() => _liveJourneyBanner(
+        icon: Icon(Icons.info_outline,
+            size: 22, color: Theme.of(context).colorScheme.primary),
+        title: context.l10n.liveJourneyGapTitle,
+        subtitle: context.l10n.liveJourneyGapBannerSubtitle,
+      );
+
+  Widget _liveJourneyBanner(
+      {required Widget icon,
+      required String title,
+      required String subtitle}) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: AppColors.of(context).liveBannerFill,
@@ -178,21 +196,18 @@ class _JourneysState extends State<Journeys> {
           padding: const EdgeInsets.all(kCardPadding),
           child: Row(
             children: [
-              SvgPicture.asset('assets/sparkle.svg',
-                  height: 22,
-                  colorFilter:
-                      ColorFilter.mode(scheme.primary, BlendMode.srcIn)),
+              icon,
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(context.l10n.liveJourneyTitle,
+                    Text(title,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15)),
                     const SizedBox(height: 2),
-                    Text(context.l10n.liveJourneySubtitle,
+                    Text(subtitle,
                         style: TextStyle(
                             fontSize: 13, color: scheme.onSurfaceVariant)),
                   ],
