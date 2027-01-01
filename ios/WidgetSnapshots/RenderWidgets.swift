@@ -29,6 +29,7 @@ final class RenderWidgets: XCTestCase {
             let content = view
                 .frame(width: size.width, height: size.height)
                 .background(Color.widgetBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .environment(\.colorScheme, scheme)
             let renderer = ImageRenderer(content: content)
             renderer.scale = 3
