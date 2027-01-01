@@ -22,7 +22,7 @@ struct EmptyView : View {
     let message: String
     
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 18) {
             Spacer()
             Image("rutine_mark", bundle: .widget)
                 .resizable().scaledToFit()

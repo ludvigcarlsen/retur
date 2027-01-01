@@ -397,10 +397,9 @@ fun GetStartedButton() {
                 Image(
                     provider = ImageProvider(R.drawable.ic_rutine_mark),
                     contentDescription = null,
-                    modifier = GlanceModifier.width(30.dp).height(28.dp),
-                    colorFilter = ColorFilter.tint(WidgetColors.muted)
+                    modifier = GlanceModifier.width(30.dp).height(28.dp)
                 )
-                Spacer(GlanceModifier.height(12.dp))
+                Spacer(GlanceModifier.height(16.dp))
                 StatusPill(text = label, refresh = false, onClick = actionStartActivity<MainActivity>())
             }
         } else {
