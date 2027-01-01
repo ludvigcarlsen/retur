@@ -304,10 +304,10 @@ private fun IconButton(iconRes: Int, description: String, action: Action) {
 /** Below this widget height the bottom controls row is dropped to save vertical space. */
 val CONTROLS_MIN_HEIGHT = 150.dp
 
-/** Below this width the bottom row shows no timestamp at all (only the buttons fit). */
-val UPDATED_MIN_WIDTH = 120.dp
+/** Below this widget width the bottom row shows no timestamp at all (only the buttons fit). */
+val UPDATED_MIN_WIDTH = 140.dp
 /** Below this the timestamp drops its "Updated " prefix to just the time, so it never truncates. */
-val UPDATED_LABEL_MIN_WIDTH = 150.dp
+val UPDATED_LABEL_MIN_WIDTH = 190.dp
 
 /**
  * Swap (widget-only) and refresh buttons (bottom-right) under a faint divider, with a last-updated
