@@ -389,12 +389,23 @@ fun StatusPill(text: String, refresh: Boolean, onClick: Action) {
 @Composable
 fun GetStartedButton() {
     val context = LocalContext.current
+    val label = context.getString(R.string.widget_get_started)
+    val tall = LocalSize.current.height >= CONTROLS_MIN_HEIGHT
     Box(modifier = widgetSurface(rounded = false), contentAlignment = Alignment.Center) {
-        StatusPill(
-            text = context.getString(R.string.widget_get_started),
-            refresh = false,
-            onClick = actionStartActivity<MainActivity>()
-        )
+        if (tall) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_rutine_mark),
+                    contentDescription = null,
+                    modifier = GlanceModifier.width(30.dp).height(28.dp),
+                    colorFilter = ColorFilter.tint(WidgetColors.muted)
+                )
+                Spacer(GlanceModifier.height(12.dp))
+                StatusPill(text = label, refresh = false, onClick = actionStartActivity<MainActivity>())
+            }
+        } else {
+            StatusPill(text = label, refresh = false, onClick = actionStartActivity<MainActivity>())
+        }
     }
 }
 

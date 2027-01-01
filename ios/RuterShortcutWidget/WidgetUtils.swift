@@ -22,8 +22,13 @@ struct EmptyView : View {
     let message: String
     
     var body: some View {
-        VStack() {
+        VStack(spacing: 14) {
             Spacer()
+            Image("rutine_mark", bundle: .widget)
+                .resizable().scaledToFit()
+                .frame(height: 22)
+                .foregroundColor(Color.onWidgetBackground)
+                .opacity(0.3)
             StatusPill(text: message)
             Spacer()
         }
