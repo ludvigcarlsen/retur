@@ -343,7 +343,7 @@ struct StatusPill: View {
         HStack(spacing: 4) {
             Text(text)
             if refresh {
-                Image(systemName: "arrow.clockwise").imageScale(.small).opacity(0.6)
+                Image("refresh", bundle: .widget).resizable().scaledToFit().frame(width: 14, height: 14)
             }
         }
         .font(.system(size: 13, weight: .medium))
