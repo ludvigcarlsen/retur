@@ -13,6 +13,7 @@ import 'package:retur/widgets/from_to_rail.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/app_switch.dart';
 import 'package:retur/widgets/live_journey_warning.dart';
+import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/svg_icon.dart';
 
 class RoutinePage extends StatefulWidget {
@@ -360,14 +361,14 @@ class _AdaptPreview extends StatelessWidget {
   }
 
   Widget _skeletonTimes(BuildContext context, double s) {
-    final c = AppColors.of(context).skeleton;
+    final base = AppColors.of(context).skeleton;
     Widget bar(double wd, double ht) => Container(
           width: wd,
           height: ht,
           decoration: BoxDecoration(
-              color: c, borderRadius: BorderRadius.circular(6 * s)),
+              color: base, borderRadius: BorderRadius.circular(6 * s)),
         );
-    return Column(
+    final bars = Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -382,6 +383,22 @@ class _AdaptPreview extends StatelessWidget {
         ),
         bar(48 * s, 18 * s),
       ],
+    );
+    if (reduceMotion) return bars;
+    return AnimatedBuilder(
+      animation: trace,
+      child: bars,
+      builder: (context, child) {
+        if (trace.value < 0.5) return child!;
+        final p = ((trace.value - 0.5) / 0.3).clamp(0.0, 1.0);
+        final slide = -0.6 + p * 2.2;
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) =>
+              sheenGradient(base, slide, intensity: 0.4).createShader(bounds),
+          child: child,
+        );
+      },
     );
   }
 

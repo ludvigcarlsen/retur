@@ -128,16 +128,7 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
     await _load();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final live = _routineEnabled ? _resolved : null;
-    final active = _active;
-    final others = _journeys.where((j) => j.id != active?.id).toList();
-    if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    return Scaffold(
-      appBar: AppBar(
+  PreferredSizeWidget _appBar() => AppBar(
         title: Text(context.l10n.journeysTitle),
         actions: [
           IconButton(
@@ -147,7 +138,32 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
             iconSize: 28,
           ),
         ],
-      ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final live = _routineEnabled ? _resolved : null;
+    final active = _active;
+    final others = _journeys.where((j) => j.id != active?.id).toList();
+    if (_loading) {
+      return Scaffold(
+        appBar: _appBar(),
+        body: Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.all(15),
+            children: const [
+              _JourneyCardSkeleton(),
+              SizedBox(height: 10),
+              _JourneyCardSkeleton(),
+              SizedBox(height: 10),
+              _JourneyCardSkeleton(),
+            ],
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: _appBar(),
       body: ListView(
         padding: const EdgeInsets.all(15),
         children: [
@@ -219,6 +235,48 @@ Widget _chevron(ColorScheme scheme) => Transform.translate(
       child: Icon(Icons.chevron_right,
           size: 18, color: scheme.onSurface.withValues(alpha: 0.35)),
     );
+
+class _JourneyCardSkeleton extends StatelessWidget {
+  const _JourneyCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.all(kCardPadding),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RailMarks(
+                rowHeight: _JourneyCard._lineHeight,
+                gap: _JourneyCard._rowGap,
+                fontSize: 15,
+                size: 12),
+            SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: _JourneyCard._lineHeight,
+                    child: Align(
+                        alignment: Alignment.centerLeft, child: Bone(120, 15)),
+                  ),
+                  SizedBox(height: _JourneyCard._rowGap),
+                  SizedBox(
+                    height: _JourneyCard._lineHeight,
+                    child: Align(
+                        alignment: Alignment.centerLeft, child: Bone(90, 15)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _JourneyCard extends StatelessWidget {
   const _JourneyCard({
