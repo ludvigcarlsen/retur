@@ -28,13 +28,14 @@ class RenderWidgets {
     private val appCtx: Context = instrumentation.targetContext
     private val outDir = File(appCtx.filesDir, "widget-snapshots")
 
-    // Representative sizes across the resize range (widths x heights, dp), covering the
-    // responsive breakpoints (controls row appears taller, board adds rows).
-    private val tripSizes = sizeGrid(listOf(160, 250, 340), listOf(110, 200, 300))
-    private val boardSizes = sizeGrid(listOf(160, 250, 340), listOf(110, 220, 340))
-
-    private fun sizeGrid(widths: List<Int>, heights: List<Int>): List<DpSize> =
-        heights.flatMap { h -> widths.map { w -> DpSize(w.dp, h.dp) } }
+    // Standard (data) layout reflows with size, so sweep widths x heights across the resize range.
+    private val standardSizes = listOf(160, 340).flatMap { w ->
+        listOf(110, 220, 320).map { h -> DpSize(w.dp, h.dp) }
+    }
+    // Get Started is size-invariant except the logo breakpoint (hidden when short) -> short + tall only.
+    private val nodataSizes = listOf(DpSize(250.dp, 110.dp), DpSize(250.dp, 230.dp))
+    // Message states (centered pill) don't reflow -> one representative size.
+    private val messageSizes = listOf(DpSize(250.dp, 160.dp))
 
     @Test
     fun renderAll() {
@@ -47,18 +48,19 @@ class RenderWidgets {
             toName = "Tjuvholmen",
             updatedAtMillis = System.currentTimeMillis()
         )
-        val message = WidgetState.Message(
-            "Carl Berners plass", "Tjuvholmen", appCtx.getString(R.string.widget_no_departures)
-        )
+        val noDepartures = WidgetState.Message("Carl Berners plass", "Tjuvholmen", appCtx.getString(R.string.widget_no_departures))
+        val noConnection = WidgetState.Message("Carl Berners plass", "Tjuvholmen", "No connection")
         val noData = WidgetState.NoData
 
-        val tripStates = listOf("standard" to success, "nodepartures" to message, "nodata" to noData)
-        for ((label, state) in tripStates) for (size in tripSizes) {
-            one("trip-$label-${name(size)}", size) { TripWidgetContent(it, state) }
-        }
-        for ((label, state) in tripStates) for (size in boardSizes) {
-            one("board-$label-${name(size)}", size) { TripBoardWidgetContent(it, state) }
-        }
+        for (s in standardSizes) one("trip-standard-${name(s)}", s) { TripWidgetContent(it, success) }
+        for (s in nodataSizes) one("trip-nodata-${name(s)}", s) { TripWidgetContent(it, noData) }
+        for (s in messageSizes) one("trip-nodepartures-${name(s)}", s) { TripWidgetContent(it, noDepartures) }
+        for (s in messageSizes) one("trip-noconnection-${name(s)}", s) { TripWidgetContent(it, noConnection) }
+
+        for (s in standardSizes) one("board-standard-${name(s)}", s) { TripBoardWidgetContent(it, success) }
+        for (s in nodataSizes) one("board-nodata-${name(s)}", s) { TripBoardWidgetContent(it, noData) }
+        for (s in messageSizes) one("board-nodepartures-${name(s)}", s) { TripBoardWidgetContent(it, noDepartures) }
+        for (s in messageSizes) one("board-noconnection-${name(s)}", s) { TripBoardWidgetContent(it, noConnection) }
     }
 
     private fun name(size: DpSize) = "${size.width.value.toInt()}x${size.height.value.toInt()}"
@@ -91,7 +93,6 @@ class RenderWidgets {
         val raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(raw))
 
-        // Mask to the launcher's rounded-corner radius so it matches a placed widget.
         val radius = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
             ctx.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
         else 16f * d
