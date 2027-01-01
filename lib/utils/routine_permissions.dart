@@ -16,6 +16,8 @@ class RoutinePermissionState {
   bool get foregroundBlocked =>
       !foregroundGranted &&
       (whenInUse.isPermanentlyDenied || whenInUse.isRestricted);
+
+  bool needsBackground(bool enabled) => enabled && !alwaysGranted;
 }
 
 class RoutinePermissions {

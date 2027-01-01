@@ -36,7 +36,7 @@ class _JourneysState extends State<Journeys> {
   bool _loading = true;
   bool _promptChecked = false;
 
-  bool get _permissionGap => _routineEnabled && !_perm.alwaysGranted;
+  bool get _permissionGap => _perm.needsBackground(_routineEnabled);
 
   @override
   void initState() {

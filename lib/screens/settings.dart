@@ -45,7 +45,7 @@ class _SettingsState extends State<Settings> {
     if (!mounted) return;
     setState(() {
       _routineEnabled = enabled;
-      _permissionGap = enabled && perm.foregroundGranted && !perm.alwaysGranted;
+      _permissionGap = perm.needsBackground(enabled);
       _canPinWidget = canPin;
       _version = info.version;
     });

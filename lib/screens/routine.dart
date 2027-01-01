@@ -31,7 +31,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
 
   bool get _isSetUp => _home != null;
 
-  bool get _permissionGap => _enabled && !_perm.alwaysGranted;
+  bool get _permissionGap => _perm.needsBackground(_enabled);
 
   @override
   void initState() {
