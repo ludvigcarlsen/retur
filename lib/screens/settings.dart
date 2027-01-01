@@ -89,7 +89,7 @@ class _SettingsState extends State<Settings> {
                       .then((_) => _load()),
                 ),
                 ListTile(
-                  leading: const SvgIcon('assets/house.svg', size: 24),
+                  leading: const Icon(Icons.draw),
                   title: Text(context.l10n.yourPlacesTitle),
                   subtitle: Text(context.l10n.yourPlacesSubtitle),
                   trailing: Icon(Icons.chevron_right,

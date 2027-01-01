@@ -93,14 +93,26 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
 
   Future<void> _openSettings() => _run(RoutinePermissions.openSettings);
 
-  Future<void> _useSuggested(Place p) =>
-      _run(() => JourneyStore.setHomePlaceId(p.id));
+  Future<void> _useSuggested(Place p) {
+    final homeLabel = context.l10n.defaultHomeLabel;
+    return _run(() async {
+      if (p.label == null) await JourneyStore.renamePlace(p.id, homeLabel);
+      await JourneyStore.setHomePlaceId(p.id);
+    });
+  }
 
   Future<void> _pickHome() async {
+    final homeLabel = context.l10n.defaultHomeLabel;
     final stop = await Navigator.push<StopPlace>(
         context, MaterialPageRoute(builder: (_) => const Search()));
     if (stop == null || !mounted) return;
-    await _run(() => JourneyStore.setHome(stop));
+    await _run(() async {
+      await JourneyStore.setHome(stop);
+      final home = await JourneyStore.homePlace();
+      if (home != null && home.label == null) {
+        await JourneyStore.renamePlace(home.id, homeLabel);
+      }
+    });
   }
 
   @override

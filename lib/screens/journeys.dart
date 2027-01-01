@@ -4,6 +4,7 @@ import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/models/trip_filter.dart';
 import 'package:retur/models/tripresponse.dart';
+import 'package:retur/screens/favorites.dart';
 import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
@@ -31,6 +32,7 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
   Map<String, Place> _places = {};
   String? _activeId;
   bool _routinePromoSeen = false;
+  bool _placesNudgeSeen = false;
   bool _routineEnabled = false;
   ResolvedTrip? _resolved;
   RoutinePermissionState _perm = RoutinePermissionState.initial;
@@ -64,6 +66,7 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
     var places = <String, Place>{};
     String? active;
     var promoSeen = false;
+    var nudgeSeen = false;
     var enabled = false;
     var perm = RoutinePermissionState.initial;
     try {
@@ -71,6 +74,7 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
       places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
       promoSeen = await JourneyStore.routinePromoSeen();
+      nudgeSeen = await JourneyStore.placesNudgeSeen();
       enabled = await JourneyStore.routineEnabled();
       perm = await RoutinePermissions.read();
     } catch (e) {
@@ -82,6 +86,7 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
       _places = places;
       _activeId = active;
       _routinePromoSeen = promoSeen;
+      _placesNudgeSeen = nudgeSeen;
       _routineEnabled = enabled;
       _perm = perm;
       _loading = false;
@@ -185,6 +190,15 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
               onTap: _openLiveJourney,
             ),
             const SizedBox(height: 14),
+          ] else if (_showPlacesNudge) ...[
+            AppBanner(
+              tone: AppTone.info,
+              icon: Icons.draw,
+              title: context.l10n.namePlacesBannerTitle,
+              subtitle: context.l10n.namePlacesBannerSubtitle,
+              onTap: _openNamePlaces,
+            ),
+            const SizedBox(height: 14),
           ],
           if (live != null) ...[
             _liveCard(live),
@@ -214,6 +228,18 @@ class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
       );
 
   bool get _showPromo => !_routinePromoSeen;
+
+  bool get _showPlacesNudge =>
+      !_placesNudgeSeen && _places.values.any((p) => p.label == null);
+
+  void _openNamePlaces() {
+    JourneyStore.setPlacesNudgeSeen(true);
+    Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => const FavoritesPage(autoEditFirst: true)))
+        .then((_) => _load());
+  }
 
   Widget _journeyCard(Journey journey, {bool active = false}) => _JourneyCard(
         fromName: _displayName(journey.fromPlaceId),

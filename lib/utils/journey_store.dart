@@ -15,6 +15,7 @@ class JourneyStore {
   static const _activeKey = 'activeId';
   static const _routineKey = 'routineEnabled';
   static const _routinePromoKey = 'routinePromoSeen';
+  static const _placesNudgeKey = 'placesNudgeSeen';
   static const _homeKey = 'homePlaceId';
   static const _defaultKey = 'defaultId';
   static const _widgetPromptKey = 'widgetPromptShown';
@@ -369,6 +370,12 @@ class JourneyStore {
 
   static Future<void> setRoutinePromoSeen(bool value) =>
       HomeWidget.saveWidgetData<bool>(_routinePromoKey, value);
+
+  static Future<bool> placesNudgeSeen() async =>
+      (await HomeWidget.getWidgetData<bool>(_placesNudgeKey)) ?? false;
+
+  static Future<void> setPlacesNudgeSeen(bool value) =>
+      HomeWidget.saveWidgetData<bool>(_placesNudgeKey, value);
 
   static Future<String?> homePlaceId() async {
     final id = await HomeWidget.getWidgetData<String>(_homeKey);

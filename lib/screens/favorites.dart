@@ -7,7 +7,9 @@ import 'package:retur/widgets/location_glyph.dart';
 import 'package:retur/widgets/shimmer.dart';
 
 class FavoritesPage extends StatefulWidget {
-  const FavoritesPage({super.key});
+  const FavoritesPage({super.key, this.autoEditFirst = false});
+
+  final bool autoEditFirst;
 
   @override
   State<FavoritesPage> createState() => _FavoritesPageState();
@@ -18,6 +20,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
   bool _loading = true;
   String? _editingId;
   TextEditingController? _controller;
+  bool _autoEditDone = false;
 
   @override
   void initState() {
@@ -38,6 +41,15 @@ class _FavoritesPageState extends State<FavoritesPage> {
       _places = places;
       _loading = false;
     });
+    if (widget.autoEditFirst && !_autoEditDone) {
+      _autoEditDone = true;
+      for (final p in _ordered) {
+        if (p.label == null) {
+          _startEdit(p);
+          break;
+        }
+      }
+    }
   }
 
   Future<void> _startEdit(Place p) async {
