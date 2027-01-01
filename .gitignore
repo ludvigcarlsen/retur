@@ -72,3 +72,6 @@ app.*.map.json
 # test-only GPX (Xcode Simulate Location), never commit
 *.gpx
 gpx/
+
+# Local docs / planning notes (kept out of the repo)
+docs/
