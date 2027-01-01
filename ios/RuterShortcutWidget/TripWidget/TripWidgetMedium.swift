@@ -53,27 +53,11 @@ private struct MediumStandard : View {
                 .transitionifAvailable()
                 
                 swapWrapperView() {
-                    VStack(spacing: 0) {
-                        Spacer()
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        Rectangle()
-                            .fill(Color.railLine)
-                            .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 10)
-                    
-                    VStack(alignment: HorizontalAlignment.leading, spacing: 0) {
-                        Text(data.from).font(.subheadline).bold().frame(height: 40)
-                        Spacer()
-                        Text(data.to).font(.subheadline).bold().frame(height: 40)
-                    }
+                    MediumFromToRail(from: data.from, to: data.to)
                 }
                 .invalidateIfAvailable()
             }
-            
+
             Spacer()
             
             HStack(spacing: 2) {
@@ -123,27 +107,10 @@ private struct MediumExpired : View {
                     }
                 }
                 swapWrapperView() {
-                    VStack(spacing: 0) {
-                        Spacer()
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        Rectangle()
-                            .fill(Color.railLine)
-                            .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 10)
-                    
-                    VStack(alignment: HorizontalAlignment.leading, spacing: 0) {
-                        Text(data.from).font(.subheadline).bold().frame(height: 40)
-                        Spacer()
-                        Text(data.to).font(.subheadline).bold().frame(height: 40)
-                    }
+                    MediumFromToRail(from: data.from, to: data.to)
                 }
                 .invalidateIfAvailable()
             }
-            .frame(maxHeight: 60)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(EdgeInsets(top: 20, leading: 5, bottom: 20, trailing: 5))

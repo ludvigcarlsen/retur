@@ -35,21 +35,7 @@ private struct TripBoardSmallExpired : View {
     
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
-            HStack() {
-                VStack(spacing: 0) {
-                    Image("dot").resizable().scaledToFit().frame(width: 8)
-                    Rectangle()
-                        .fill(Color.railLine)
-                        .frame(width: 1)
-                    Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
-                }
-                VStack(alignment: HorizontalAlignment.leading) {
-                    Text(data.from).bold()
-                    Spacer()
-                    Text(data.to).opacity(0.7)
-                }
-            }
-            .frame(height: 26)
+            SmallFromToRail(from: data.from, to: data.to)
 
             Spacer()
             refreshButton() {
@@ -74,22 +60,8 @@ private struct TripBoardSmallStandard : View {
         
         VStack(alignment: .center, spacing: 0) {
             swapWrapperView() {
-                HStack() {
-                    VStack(spacing: 0) {
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        Rectangle()
-                            .fill(Color.railLine)
-                            .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8).foregroundColor(Color.railLine)
-                    }
-                    VStack( alignment: HorizontalAlignment.leading) {
-                        Text(data.from).bold()
-                        Spacer()
-                        Text(data.to).opacity(0.7)
-                    }
-                }
-                .frame(height: 26)
-                .padding(.bottom, 10)
+                SmallFromToRail(from: data.from, to: data.to)
+                    .padding(.bottom, 10)
             }
             .invalidateIfAvailable()
             

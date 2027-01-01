@@ -416,31 +416,45 @@ fun MessageContent(fromName: String, toName: String, message: String, rounded: B
     }
 }
 
-/** from/to header with the dot/pin column and connecting line. */
 @Composable
 fun FromToHeader(from: String, to: String) {
+    val rowHeight = 18.dp
+    val railSlot = 10.dp
+    val pinH = 11.dp
     Box(
         modifier = GlanceModifier.fillMaxWidth().clickable(actionRunCallback<SwapAction>()),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(ImageProvider(R.drawable.ic_dot), contentDescription = null, modifier = GlanceModifier.size(8.dp))
-                Box(GlanceModifier.width(1.dp).height(8.dp).background(WidgetColors.rail)) {}
-                Image(
-                    ImageProvider(R.drawable.ic_pin), contentDescription = null,
-                    modifier = GlanceModifier.width(8.dp).height(11.dp),
-                    colorFilter = ColorFilter.tint(WidgetColors.rail)
-                )
+            Box(modifier = GlanceModifier.width(railSlot).height(rowHeight * 2), contentAlignment = Alignment.TopCenter) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(GlanceModifier.height(rowHeight / 2f))
+                    Box(GlanceModifier.width(1.dp).height(rowHeight - pinH / 2f).background(WidgetColors.rail)) {}
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                        Image(ImageProvider(R.drawable.ic_dot), contentDescription = null, modifier = GlanceModifier.size(8.dp))
+                    }
+                    Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                        Image(
+                            ImageProvider(R.drawable.ic_pin), contentDescription = null,
+                            modifier = GlanceModifier.width(8.dp).height(pinH),
+                            colorFilter = ColorFilter.tint(WidgetColors.rail)
+                        )
+                    }
+                }
             }
             Spacer(GlanceModifier.width(8.dp))
             Column {
-                Text(
-                    from, maxLines = 1,
-                    style = TextStyle(color = WidgetColors.onBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                )
-                Spacer(GlanceModifier.height(2.dp))
-                Text(to, maxLines = 1, style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp))
+                Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                    Text(
+                        from, maxLines = 1,
+                        style = TextStyle(color = WidgetColors.onBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    )
+                }
+                Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                    Text(to, maxLines = 1, style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp))
+                }
             }
         }
     }

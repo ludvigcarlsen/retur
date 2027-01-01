@@ -47,7 +47,7 @@ struct TransportModeCard : View {
         HStack(spacing: 3) {
             HStack(alignment: .center, spacing: 1.5) {
 
-                Image(mode.rawValue).resizable().scaledToFit().frame(width: 13)
+                Image(mode.rawValue, bundle: .widget).resizable().scaledToFit().frame(width: 13)
                 publicCode.map { Text($0).font(.system(size: 12, weight: .bold)).padding(0).lineLimit(1).fixedSize().padding(0) }
             }
             .padding(3)
@@ -172,13 +172,19 @@ extension View {
     }
 }
 
+final class WidgetBundleToken {}
+
+extension Bundle {
+    static let widget = Bundle(for: WidgetBundleToken.self)
+}
+
 extension Color {
     /// Appearance-aware colorsets (Assets.xcassets); follow the device light/dark setting.
-    static let widgetBackground = Color("WidgetBackground")
-    static let onWidgetBackground = Color("OnWidgetBackground")
-    static let buttonBackground = Color("ButtonBackground")
-    static let buttonForeground = Color("ButtonForeground")
-    static let railLine = Color("RailLine")
+    static let widgetBackground = Color("WidgetBackground", bundle: .widget)
+    static let onWidgetBackground = Color("OnWidgetBackground", bundle: .widget)
+    static let buttonBackground = Color("ButtonBackground", bundle: .widget)
+    static let buttonForeground = Color("ButtonForeground", bundle: .widget)
+    static let railLine = Color("RailLine", bundle: .widget)
 }
 
 func handleNetworkError(_ error: Error) -> String {
@@ -228,6 +234,105 @@ func swapWrapperView(@ViewBuilder content: () -> some View) -> some View {
     }
 }
 
+struct RailMarks: View {
+    let rowHeight: CGFloat
+    let gap: CGFloat
+    let fontSize: CGFloat
+    let size: CGFloat
+
+    private var dotSize: CGFloat { size * 0.72 }
+    private var lineWidth: CGFloat { min(max(size * 0.11, 1), 2) }
+    private var slot: CGFloat { size * 0.9 }
+    private var baseline: CGFloat { fontSize * 0.28 }
+    private var fromCenter: CGFloat { rowHeight / 2 }
+    private var toCenter: CGFloat { rowHeight * 1.5 + gap }
+    private var total: CGFloat { rowHeight * 2 + gap }
+    private var pinTop: CGFloat { toCenter + baseline - size }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.clear.frame(width: slot, height: total)
+            Rectangle()
+                .fill(Color.railLine)
+                .frame(width: lineWidth, height: pinTop - fromCenter)
+                .offset(y: fromCenter)
+            Image("dot", bundle: .widget).resizable().scaledToFit()
+                .frame(width: dotSize, height: dotSize)
+                .offset(y: fromCenter - dotSize / 2)
+            Image("pin", bundle: .widget).resizable().scaledToFit()
+                .frame(width: size, height: size)
+                .foregroundColor(Color.railLine)
+                .offset(y: pinTop)
+        }
+    }
+}
+
+struct FromToRail<From: View, To: View>: View {
+    let from: From
+    let to: To
+    let rowHeight: CGFloat
+    let gap: CGFloat
+    let fontSize: CGFloat
+    let size: CGFloat
+    var textGap: CGFloat = 8
+
+    var body: some View {
+        HStack(alignment: .top, spacing: textGap) {
+            RailMarks(rowHeight: rowHeight, gap: gap, fontSize: fontSize, size: size)
+            VStack(spacing: gap) {
+                from.frame(maxWidth: .infinity, alignment: .leading).frame(height: rowHeight)
+                to.frame(maxWidth: .infinity, alignment: .leading).frame(height: rowHeight)
+            }
+        }
+    }
+}
+
+struct FromToRailHorizontal<From: View, To: View>: View {
+    let from: From
+    let to: To
+    let size: CGFloat
+    var textGap: CGFloat = 10
+
+    private var dotSize: CGFloat { size * 0.72 }
+    private var lineWidth: CGFloat { min(max(size * 0.11, 1), 2) }
+
+    var body: some View {
+        HStack(spacing: textGap) {
+            from
+            HStack(spacing: 0) {
+                Image("dot", bundle: .widget).resizable().scaledToFit().frame(width: dotSize, height: dotSize)
+                Rectangle().fill(Color.railLine).frame(height: lineWidth)
+                Image("pin", bundle: .widget).resizable().scaledToFit().frame(width: size, height: size).foregroundColor(Color.railLine)
+            }
+            to
+        }
+    }
+}
+
+struct SmallFromToRail: View {
+    let from: String
+    let to: String
+
+    var body: some View {
+        FromToRail(
+            from: Text(from).bold(),
+            to: Text(to).opacity(0.7),
+            rowHeight: 16, gap: 3, fontSize: 12, size: 11)
+    }
+}
+
+struct MediumFromToRail: View {
+    let from: String
+    let to: String
+
+    var body: some View {
+        FromToRail(
+            from: Text(from).font(.system(size: 15, weight: .bold)),
+            to: Text(to).font(.system(size: 15, weight: .bold)),
+            rowHeight: 40, gap: 16, fontSize: 15, size: 13)
+    }
+}
+
 @ViewBuilder
 func refreshLabel(_ message: String) -> some View {
     HStack(spacing: 4) {
@@ -245,7 +350,7 @@ func refreshButton(@ViewBuilder content: () -> some View) -> some View {
         .tint(Color.buttonBackground)
         .foregroundColor(Color.buttonForeground)
         .padding(0)
-        
+
     } else {
         content()
     }
