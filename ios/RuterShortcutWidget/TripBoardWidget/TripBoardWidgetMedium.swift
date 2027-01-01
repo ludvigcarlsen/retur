@@ -170,9 +170,7 @@ private struct TripBoardMediumExpired : View {
                 }
                 .invalidateIfAvailable()
                 Spacer()
-                refreshButton() {
-                    refreshLabel(message)
-                }
+                refreshPill(message)
                 Spacer()
             }
         }

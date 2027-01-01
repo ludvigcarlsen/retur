@@ -41,9 +41,7 @@ private struct SmallExpired : View {
             .invalidateIfAvailable()
 
             Spacer()
-            refreshButton() {
-                refreshLabel(message)
-            }
+            refreshPill(message)
             Spacer()
            
         }

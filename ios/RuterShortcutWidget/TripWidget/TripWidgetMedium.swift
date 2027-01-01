@@ -102,9 +102,7 @@ private struct MediumExpired : View {
         VStack() {
             HStack() {
                 VStack(alignment: HorizontalAlignment.trailing, spacing: 0) {
-                    refreshButton() {
-                        refreshLabel(message)
-                    }
+                    refreshPill(message)
                 }
                 swapWrapperView() {
                     MediumFromToRail(from: data.from, to: data.to)

@@ -24,10 +24,7 @@ struct EmptyView : View {
     var body: some View {
         VStack() {
             Spacer()
-            Text(message)
-                .padding(9)
-                .background(RoundedRectangle(cornerRadius: 15).fill(Color.buttonBackground).opacity(0.1))
-                .foregroundColor(Color.buttonForeground)
+            StatusPill(text: message)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -333,11 +330,33 @@ struct MediumFromToRail: View {
     }
 }
 
+struct StatusPill: View {
+    let text: String
+    var refresh: Bool = false
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(text)
+            if refresh {
+                Image(systemName: "arrow.clockwise").imageScale(.small).opacity(0.6)
+            }
+        }
+        .font(.system(size: 13, weight: .medium))
+        .padding(9)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.buttonBackground))
+        .foregroundColor(Color.buttonForeground)
+    }
+}
+
 @ViewBuilder
-func refreshLabel(_ message: String) -> some View {
-    HStack(spacing: 4) {
-        Text(message)
-        Image(systemName: "arrow.clockwise").imageScale(.small).opacity(0.5)
+func refreshPill(_ message: String) -> some View {
+    if #available(iOS 17.0, *) {
+        Button(intent: RefreshWidgetIntent()) {
+            StatusPill(text: message, refresh: true)
+        }
+        .buttonStyle(.plain)
+    } else {
+        StatusPill(text: message, refresh: true)
     }
 }
 

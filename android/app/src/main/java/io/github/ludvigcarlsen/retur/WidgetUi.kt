@@ -39,7 +39,6 @@ import androidx.glance.layout.wrapContentHeight
 import androidx.glance.layout.wrapContentSize
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import java.time.Instant
@@ -355,28 +354,47 @@ fun widgetSurface(rounded: Boolean): GlanceModifier {
         .padding(12.dp)
 }
 
+@Composable
+fun StatusPill(text: String, refresh: Boolean, onClick: Action) {
+    Row(
+        modifier = GlanceModifier
+            .background(WidgetColors.buttonBackground)
+            .cornerRadius(10.dp)
+            .clickable(onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text,
+            maxLines = 2,
+            style = TextStyle(
+                color = WidgetColors.buttonForeground,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp
+            )
+        )
+        if (refresh) {
+            Spacer(GlanceModifier.width(6.dp))
+            Image(
+                provider = ImageProvider(R.drawable.ic_refresh),
+                contentDescription = null,
+                modifier = GlanceModifier.size(14.dp),
+                colorFilter = ColorFilter.tint(WidgetColors.buttonForeground)
+            )
+        }
+    }
+}
+
 /** No-saved-trip state: a button into the app to set one up. */
 @Composable
 fun GetStartedButton() {
     val context = LocalContext.current
     Box(modifier = widgetSurface(rounded = false), contentAlignment = Alignment.Center) {
-        Box(
-            modifier = GlanceModifier
-                .background(WidgetColors.buttonBackground)
-                .cornerRadius(8.dp)
-                .clickable(actionStartActivity<MainActivity>())
-                .padding(horizontal = 14.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = context.getString(R.string.widget_get_started),
-                style = TextStyle(
-                    color = WidgetColors.buttonForeground,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-            )
-        }
+        StatusPill(
+            text = context.getString(R.string.widget_get_started),
+            refresh = false,
+            onClick = actionStartActivity<MainActivity>()
+        )
     }
 }
 
@@ -386,33 +404,14 @@ fun GetStartedButton() {
  */
 @Composable
 fun MessageContent(fromName: String, toName: String, message: String, rounded: Boolean) {
-    val context = LocalContext.current
-    val tall = LocalSize.current.height >= CONTROLS_MIN_HEIGHT
     Column(
         modifier = widgetSurface(rounded),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         FromToHeader(from = fromName, to = toName)
         Spacer(GlanceModifier.defaultWeight())
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = GlanceModifier.clickable(actionRunCallback<RefreshAction>())
-        ) {
-            Text(
-                text = message,
-                maxLines = 2,
-                style = TextStyle(color = WidgetColors.muted, fontSize = 13.sp, textAlign = TextAlign.Center)
-            )
-            Spacer(GlanceModifier.width(4.dp))
-            Image(
-                provider = ImageProvider(R.drawable.ic_refresh),
-                contentDescription = context.getString(R.string.widget_refresh),
-                modifier = GlanceModifier.size(13.dp),
-                colorFilter = ColorFilter.tint(WidgetColors.muted)
-            )
-        }
+        StatusPill(text = message, refresh = true, onClick = actionRunCallback<RefreshAction>())
         Spacer(GlanceModifier.defaultWeight())
-        if (tall) WidgetButtonRow(updatedAtMillis = 0L)
     }
 }
 

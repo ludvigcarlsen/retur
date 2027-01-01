@@ -38,9 +38,7 @@ private struct TripBoardSmallExpired : View {
             SmallFromToRail(from: data.from, to: data.to)
 
             Spacer()
-            refreshButton() {
-                refreshLabel(message)
-            }
+            refreshPill(message)
             Spacer()
            
         }
