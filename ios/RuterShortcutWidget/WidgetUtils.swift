@@ -28,7 +28,7 @@ struct EmptyView : View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(EdgeInsets.init(top: 15, leading: 5, bottom: 15, trailing: 5))
+        .padding(15)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }
