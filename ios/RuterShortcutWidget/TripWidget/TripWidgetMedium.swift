@@ -99,17 +99,15 @@ private struct MediumExpired : View {
     var data: TripWidgetData
     
     var body: some View {
-        VStack(spacing: 14) {
+        HStack(spacing: 8) {
+            refreshPill(message)
+                .frame(minWidth: 110, alignment: .center)
             swapWrapperView() {
-                FromToRail(
-                    from: Text(data.from).font(.system(size: 15, weight: .bold)),
-                    to: Text(data.to).font(.system(size: 15, weight: .bold)),
-                    rowHeight: 24, gap: 6, fontSize: 15, size: 13)
+                MediumFromToRail(from: data.from, to: data.to)
             }
             .invalidateIfAvailable()
-            refreshPill(message)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(15)
         .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))

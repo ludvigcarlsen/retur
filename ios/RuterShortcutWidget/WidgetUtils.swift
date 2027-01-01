@@ -324,8 +324,8 @@ struct MediumFromToRail: View {
 
     var body: some View {
         FromToRail(
-            from: Text(from).font(.system(size: 15, weight: .bold)),
-            to: Text(to).font(.system(size: 15, weight: .bold)),
+            from: Text(from).font(.system(size: 15, weight: .bold)).lineLimit(1),
+            to: Text(to).font(.system(size: 15, weight: .bold)).lineLimit(1),
             rowHeight: 40, gap: 16, fontSize: 15, size: 13)
     }
 }
