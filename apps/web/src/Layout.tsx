@@ -7,7 +7,7 @@ import Rail from './assets/rail.svg?react'
 
 export const CONTACT_EMAIL = 'hello@getrutine.app'
 export const APP_STORE_URL = 'https://apps.apple.com/no/app/id6470313375'
-export const PLAY_STORE_URL = '#'
+export const PLAY_STORE_URL: string | null = null
 
 function Brand({ className }: { className?: string }) {
   return (

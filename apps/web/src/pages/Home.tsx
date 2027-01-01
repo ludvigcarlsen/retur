@@ -31,10 +31,12 @@ export default function Home() {
             <AppleMark />
             App Store
           </a>
-          <a className="btn btn-ghost" href={PLAY_STORE_URL}>
-            <PlayMark />
-            Google Play
-          </a>
+          {PLAY_STORE_URL && (
+            <a className="btn btn-ghost" href={PLAY_STORE_URL}>
+              <PlayMark />
+              Google Play
+            </a>
+          )}
         </div>
       </div>
       <div className="hero-art">
