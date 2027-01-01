@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
@@ -13,6 +12,7 @@ import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
+import 'package:retur/widgets/app_banner.dart';
 import 'package:retur/widgets/leg_card.dart';
 import 'package:retur/widgets/rail_marks.dart';
 import 'package:retur/widgets/shimmer.dart';
@@ -134,10 +134,22 @@ class _JourneysState extends State<Journeys> {
         padding: const EdgeInsets.all(15),
         children: [
           if (_permissionGap) ...[
-            _gapBanner(),
+            AppBanner(
+              tone: AppTone.warning,
+              icon: Icons.error_outline,
+              title: context.l10n.liveJourneyGapTitle,
+              subtitle: context.l10n.liveJourneyGapBannerSubtitle,
+              onTap: _openLiveJourney,
+            ),
             const SizedBox(height: 14),
           ] else if (_showPromo) ...[
-            _discoveryBanner(),
+            AppBanner(
+              tone: AppTone.info,
+              svgIcon: 'assets/sparkle.svg',
+              title: context.l10n.liveJourneyTitle,
+              subtitle: context.l10n.liveJourneySubtitle,
+              onTap: _openLiveJourney,
+            ),
             const SizedBox(height: 14),
           ],
           for (final j in [if (active != null) active, ...others]) ...[
@@ -161,73 +173,9 @@ class _JourneysState extends State<Journeys> {
         onTap: () => _open(journey),
       );
 
-  Widget _discoveryBanner() => _liveJourneyBanner(
-        fill: AppColors.of(context).liveBannerFill,
-        icon: SvgPicture.asset('assets/sparkle.svg',
-            height: 22,
-            colorFilter: ColorFilter.mode(
-                Theme.of(context).colorScheme.primary, BlendMode.srcIn)),
-        title: context.l10n.liveJourneyTitle,
-        subtitle: context.l10n.liveJourneySubtitle,
-      );
-
-  Widget _gapBanner() => _liveJourneyBanner(
-        fill: AppColors.of(context).warningFill,
-        borderColor: AppColors.of(context).warning.withValues(alpha: 0.35),
-        icon: Icon(Icons.error_outline,
-            size: 22, color: AppColors.of(context).warning),
-        title: context.l10n.liveJourneyGapTitle,
-        subtitle: context.l10n.liveJourneyGapBannerSubtitle,
-      );
-
-  Widget _liveJourneyBanner(
-      {required Color fill,
-      Color? borderColor,
-      required Widget icon,
-      required String title,
-      required String subtitle}) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: fill,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.box),
-        side: borderColor == null
-            ? BorderSide.none
-            : BorderSide(color: borderColor),
-      ),
-      child: InkWell(
-        onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const RoutinePage()))
-            .then((_) => _load()),
-        child: Padding(
-          padding: const EdgeInsets.all(kCardPadding),
-          child: Row(
-            children: [
-              icon,
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
-                    const SizedBox(height: 2),
-                    Text(subtitle,
-                        style: TextStyle(
-                            fontSize: 13, color: scheme.onSurfaceVariant)),
-                  ],
-                ),
-              ),
-              _chevron(scheme),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  void _openLiveJourney() => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const RoutinePage()))
+      .then((_) => _load());
 }
 
 Widget _chevron(ColorScheme scheme) => Transform.translate(

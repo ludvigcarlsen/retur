@@ -41,20 +41,20 @@ class _LiveJourneyWarningState extends State<LiveJourneyWarning> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    final colors = AppColors.of(context);
+    final tone = appToneStyle(context, AppTone.warning);
     return Container(
       padding: const EdgeInsets.all(kCardPadding),
       decoration: BoxDecoration(
-        color: colors.warningFill,
+        color: tone.fill,
         borderRadius: BorderRadius.circular(AppRadius.box),
-        border: Border.all(color: colors.warning.withValues(alpha: 0.35)),
+        border: Border.all(color: tone.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.error_outline, size: 20, color: colors.warning),
+              Icon(Icons.error_outline, size: 20, color: tone.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(l10n.liveJourneyGapTitle,

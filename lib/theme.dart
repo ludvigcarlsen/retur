@@ -11,7 +11,7 @@ const _skeleton = Color(0xFF404149);
 const _danger = Color(0xFFE5484D);
 const _liveBannerFill = Color(0xFF252B39);
 const _warning = Color(0xFFE6A33E);
-const _warningFill = Color(0xFF473A1E);
+const _warningFill = Color(0xFF3F341A);
 const _mutedText = Color(0xFF9A9AA2);
 
 const _accentLight = Color(0xFF1C6CE0);
@@ -121,6 +121,34 @@ const _appColorsLight = AppColors(
   warning: _warningLight,
   warningFill: _warningFillLight,
 );
+
+enum AppTone { info, warning }
+
+class AppToneStyle {
+  const AppToneStyle(
+      {required this.fill, required this.border, required this.accent});
+
+  final Color fill;
+  final Color border;
+  final Color accent;
+}
+
+AppToneStyle appToneStyle(BuildContext context, AppTone tone) {
+  final scheme = Theme.of(context).colorScheme;
+  final colors = AppColors.of(context);
+  switch (tone) {
+    case AppTone.info:
+      return AppToneStyle(
+          fill: colors.liveBannerFill,
+          border: scheme.primary.withValues(alpha: 0.12),
+          accent: scheme.primary);
+    case AppTone.warning:
+      return AppToneStyle(
+          fill: colors.warningFill,
+          border: colors.warning.withValues(alpha: 0.12),
+          accent: colors.warning);
+  }
+}
 
 ButtonStyle destructiveButtonStyle(BuildContext context) {
   final error = Theme.of(context).colorScheme.error;
