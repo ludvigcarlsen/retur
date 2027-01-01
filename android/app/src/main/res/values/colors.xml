@@ -8,6 +8,7 @@
     <color name="widget_button_bg">#323B86F2</color>
     <color name="widget_button_fg">#1C6CE0</color>
     <color name="widget_divider">#12000000</color>
-    <color name="widget_rail">#8E8E93</color>
+    <color name="widget_rail_line">#59000000</color>
+    <color name="widget_rail_pin">#8E8E93</color>
     <color name="widget_logo">#4D1C1B1F</color>
 </resources>

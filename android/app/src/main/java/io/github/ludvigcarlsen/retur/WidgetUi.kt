@@ -57,7 +57,8 @@ object WidgetColors {
     val buttonBackground = ColorProvider(R.color.widget_button_bg)
     val buttonForeground = ColorProvider(R.color.widget_button_fg)
     val divider = ColorProvider(R.color.widget_divider)
-    val rail = ColorProvider(R.color.widget_rail)
+    val railLine = ColorProvider(R.color.widget_rail_line)
+    val railPin = ColorProvider(R.color.widget_rail_pin)
 
     val chipFallback = Color(0xFF949494)
 
@@ -437,7 +438,7 @@ fun FromToHeader(from: String, to: String) {
             Box(modifier = GlanceModifier.width(railSlot).height(rowHeight * 2), contentAlignment = Alignment.TopCenter) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(GlanceModifier.height(rowHeight / 2f))
-                    Box(GlanceModifier.width(1.dp).height(rowHeight - pinH / 2f).background(WidgetColors.rail)) {}
+                    Box(GlanceModifier.width(1.dp).height(rowHeight - pinH / 2f).background(WidgetColors.railLine)) {}
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
@@ -447,7 +448,7 @@ fun FromToHeader(from: String, to: String) {
                         Image(
                             ImageProvider(R.drawable.ic_pin), contentDescription = null,
                             modifier = GlanceModifier.width(8.dp).height(pinH),
-                            colorFilter = ColorFilter.tint(WidgetColors.rail)
+                            colorFilter = ColorFilter.tint(WidgetColors.railPin)
                         )
                     }
                 }

@@ -7,6 +7,7 @@
     <color name="widget_button_bg">#327BAEF5</color>
     <color name="widget_button_fg">#519AFF</color>
     <color name="widget_divider">#14FFFFFF</color>
-    <color name="widget_rail">#9A9AA2</color>
+    <color name="widget_rail_line">#59FFFFFF</color>
+    <color name="widget_rail_pin">#9A9AA2</color>
     <color name="widget_logo">#4DFFFFFF</color>
 </resources>

@@ -187,6 +187,7 @@ extension Color {
     static let buttonBackground = Color("ButtonBackground", bundle: .widget)
     static let buttonForeground = Color("ButtonForeground", bundle: .widget)
     static let railLine = Color("RailLine", bundle: .widget)
+    static let railPin = Color("RailPin", bundle: .widget)
 }
 
 func handleNetworkError(_ error: Error) -> String {
@@ -263,7 +264,7 @@ struct RailMarks: View {
                 .offset(y: fromCenter - dotSize / 2)
             Image("pin", bundle: .widget).resizable().scaledToFit()
                 .frame(width: size, height: size)
-                .foregroundColor(Color.railLine)
+                .foregroundColor(Color.railPin)
                 .offset(y: pinTop)
         }
     }
@@ -304,7 +305,7 @@ struct FromToRailHorizontal<From: View, To: View>: View {
             HStack(spacing: 0) {
                 Image("dot", bundle: .widget).resizable().scaledToFit().frame(width: dotSize, height: dotSize)
                 Rectangle().fill(Color.railLine).frame(height: lineWidth)
-                Image("pin", bundle: .widget).resizable().scaledToFit().frame(width: size, height: size).foregroundColor(Color.railLine)
+                Image("pin", bundle: .widget).resizable().scaledToFit().frame(width: size, height: size).foregroundColor(Color.railPin)
             }
             to
         }
