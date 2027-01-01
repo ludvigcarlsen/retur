@@ -80,7 +80,7 @@ struct TripWidgetProvider: TimelineProvider {
                 let tripCount = trip.tripPatterns.count
                 
                 if (tripCount == 0) {
-                    let data = TripWidgetData(trip: nil, from: flutterData!.from.name, to: flutterData!.to.name)
+                    let data = TripWidgetData(trip: nil, from: wayHomeAwareName(flutterData!.from), to: flutterData!.to.name)
                     let entry = TripWidgetEntry(date: entryDate, widgetData: data, type: .noTrips)
                     let timeline = Timeline(entries: [entry], policy: .after(entryDate.addingTimeInterval(60 * 60 * 2)))
                     completion(timeline)
@@ -121,7 +121,7 @@ struct TripWidgetProvider: TimelineProvider {
                 completion(timeline)
                 
             case .failure(let error):
-                let data = TripWidgetData(trip: nil, from: flutterData!.from.name, to: flutterData!.to.name)
+                let data = TripWidgetData(trip: nil, from: wayHomeAwareName(flutterData!.from), to: flutterData!.to.name)
                 let message = handleNetworkError(error)
                 
                 let entry = TripWidgetEntry(date: Date(), widgetData: data, type: .error, message: message)

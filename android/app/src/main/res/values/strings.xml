@@ -5,8 +5,8 @@
     <string name="widget_updated">Updated %1$s</string>
     <string name="widget_no_departures">No departures</string>
     <string name="widget_error_network">No connection</string>
-    <string name="widget_error_timeout">Request timed out</string>
     <string name="widget_error_generic">Something went wrong</string>
+    <string name="widget_your_location">Your location</string>
     <string name="widget_get_started">Get started</string>
     <string name="widget_swap">Swap direction</string>
     <string name="widget_refresh">Refresh</string>

@@ -56,17 +56,6 @@
         }
       }
     },
-    "Request timed out" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forespørselen tok for lang tid"
-          }
-        }
-      }
-    },
     "Something went wrong" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -89,13 +78,13 @@
         }
       }
     },
-    "Unknown network error" : {
+    "Your location" : {
       "extractionState" : "manual",
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukjent nettverksfeil"
+            "value" : "Din posisjon"
           }
         }
       }

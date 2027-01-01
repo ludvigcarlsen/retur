@@ -133,11 +133,15 @@ func originDisplayName(firstPattern: TripPattern, label: String, includeFirstWal
     // boarding stop instead — tells the user where to walk to. The walk leg is
     // still shown. Saved journeys are unaffected (isWayHome false).
     if isWayHome {
-        return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+        return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? String(localized: "Your location")
     }
     if includeFirstWalk { return label }
     guard firstPattern.legs.first?.mode == .foot else { return label }
     return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+}
+
+func wayHomeAwareName(_ place: StopPlace) -> String {
+    (place.id ?? "").isEmpty ? String(localized: "Your location") : place.name
 }
 
 extension WidgetConfiguration {
@@ -195,10 +199,8 @@ func handleNetworkError(_ error: Error) -> String {
         switch urlError.code {
         case .notConnectedToInternet:
             return String(localized: "No connection")
-        case .timedOut:
-            return String(localized: "Request timed out")
         default:
-            return String(localized: "Unknown network error")
+            break
         }
     }
     return String(localized: "Something went wrong")
@@ -342,7 +344,7 @@ struct StatusPill: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(text)
+            Text(text).lineLimit(2).minimumScaleFactor(0.85)
             if refresh {
                 Image(systemName: "arrow.clockwise").imageScale(.small)
             }
