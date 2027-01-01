@@ -162,6 +162,7 @@ class _JourneysState extends State<Journeys> {
       );
 
   Widget _discoveryBanner() => _liveJourneyBanner(
+        fill: AppColors.of(context).liveBannerFill,
         icon: SvgPicture.asset('assets/sparkle.svg',
             height: 22,
             colorFilter: ColorFilter.mode(
@@ -171,19 +172,21 @@ class _JourneysState extends State<Journeys> {
       );
 
   Widget _gapBanner() => _liveJourneyBanner(
-        icon: Icon(Icons.info_outline,
-            size: 22, color: Theme.of(context).colorScheme.primary),
+        fill: AppColors.of(context).warningFill,
+        icon: Icon(Icons.error_outline,
+            size: 22, color: AppColors.of(context).warning),
         title: context.l10n.liveJourneyGapTitle,
         subtitle: context.l10n.liveJourneyGapBannerSubtitle,
       );
 
   Widget _liveJourneyBanner(
-      {required Widget icon,
+      {required Color fill,
+      required Widget icon,
       required String title,
       required String subtitle}) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: AppColors.of(context).liveBannerFill,
+      color: fill,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.box),

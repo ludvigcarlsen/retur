@@ -10,6 +10,8 @@ const _divider = Color(0xFF4D4E5B);
 const _skeleton = Color(0xFF404149);
 const _danger = Color(0xFFE5484D);
 const _liveBannerFill = Color(0xFF252B39);
+const _warning = Color(0xFFE6A33E);
+const _warningFill = Color(0xFF473A1E);
 const _mutedText = Color(0xFF9A9AA2);
 
 const _accentLight = Color(0xFF1C6CE0);
@@ -22,6 +24,8 @@ const _dividerLight = Color(0xFFD5D8E0);
 const _skeletonLight = Color(0xFFE4E5EA);
 const _dangerLight = Color(0xFFD5383D);
 const _liveBannerFillLight = Color(0xFFE8EEFB);
+const _warningLight = Color(0xFFB5730C);
+const _warningFillLight = Color(0xFFF9E6B8);
 const _mutedTextLight = Color(0xFF8E8E93);
 
 const double kCardMinHeight = 64;
@@ -40,22 +44,32 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accentFill,
     required this.skeleton,
     required this.liveBannerFill,
+    required this.warning,
+    required this.warningFill,
   });
 
   final Color accentFill;
   final Color skeleton;
   final Color liveBannerFill;
+  final Color warning;
+  final Color warningFill;
 
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>() ?? _appColorsDark;
 
   @override
   AppColors copyWith(
-      {Color? accentFill, Color? skeleton, Color? liveBannerFill}) {
+      {Color? accentFill,
+      Color? skeleton,
+      Color? liveBannerFill,
+      Color? warning,
+      Color? warningFill}) {
     return AppColors(
       accentFill: accentFill ?? this.accentFill,
       skeleton: skeleton ?? this.skeleton,
       liveBannerFill: liveBannerFill ?? this.liveBannerFill,
+      warning: warning ?? this.warning,
+      warningFill: warningFill ?? this.warningFill,
     );
   }
 
@@ -66,6 +80,8 @@ class AppColors extends ThemeExtension<AppColors> {
       accentFill: Color.lerp(accentFill, other.accentFill, t)!,
       skeleton: Color.lerp(skeleton, other.skeleton, t)!,
       liveBannerFill: Color.lerp(liveBannerFill, other.liveBannerFill, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      warningFill: Color.lerp(warningFill, other.warningFill, t)!,
     );
   }
 }
@@ -94,12 +110,16 @@ const _appColorsDark = AppColors(
   accentFill: _accentFill,
   skeleton: _skeleton,
   liveBannerFill: _liveBannerFill,
+  warning: _warning,
+  warningFill: _warningFill,
 );
 
 const _appColorsLight = AppColors(
   accentFill: _accentFillLight,
   skeleton: _skeletonLight,
   liveBannerFill: _liveBannerFillLight,
+  warning: _warningLight,
+  warningFill: _warningFillLight,
 );
 
 ButtonStyle destructiveButtonStyle(BuildContext context) {

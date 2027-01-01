@@ -4,6 +4,7 @@ import 'package:retur/constants.dart';
 import 'package:retur/l10n/l10n.dart';
 import 'package:retur/screens/favorites.dart';
 import 'package:retur/screens/routine.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/widget_pin.dart';
@@ -71,7 +72,7 @@ class _SettingsState extends State<Settings> {
                     children: [
                       if (_permissionGap)
                         Icon(Icons.error_outline,
-                            size: 18, color: Theme.of(context).colorScheme.error)
+                            size: 18, color: AppColors.of(context).warning)
                       else if (!_routineEnabled)
                         Text(context.l10n.off,
                             style: Theme.of(context)
