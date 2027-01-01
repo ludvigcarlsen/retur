@@ -378,8 +378,7 @@ fun StatusPill(text: String, refresh: Boolean, onClick: Action) {
             Image(
                 provider = ImageProvider(R.drawable.ic_refresh),
                 contentDescription = null,
-                modifier = GlanceModifier.size(14.dp),
-                colorFilter = ColorFilter.tint(WidgetColors.buttonForeground)
+                modifier = GlanceModifier.size(14.dp)
             )
         }
     }
