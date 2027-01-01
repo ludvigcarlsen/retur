@@ -305,7 +305,7 @@ private fun IconButton(iconRes: Int, description: String, action: Action) {
 val CONTROLS_MIN_HEIGHT = 150.dp
 
 /** Below this widget width the bottom row shows no timestamp at all (only the buttons fit). */
-val UPDATED_MIN_WIDTH = 140.dp
+val UPDATED_MIN_WIDTH = 150.dp
 /** Below this the timestamp drops its "Updated " prefix to just the time, so it never truncates. */
 val UPDATED_LABEL_MIN_WIDTH = 190.dp
 
@@ -321,19 +321,26 @@ fun WidgetButtonRow(updatedAtMillis: Long) {
         Spacer(GlanceModifier.height(8.dp))
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             val width = LocalSize.current.width
-            val stamp = when {
-                updatedAtMillis <= 0 || width < UPDATED_MIN_WIDTH -> null
-                width >= UPDATED_LABEL_MIN_WIDTH ->
-                    context.getString(R.string.widget_updated, epochToHHmm(updatedAtMillis))
-                else -> epochToHHmm(updatedAtMillis)
-            }
-            if (stamp != null) {
-                Text(
-                    text = stamp,
-                    maxLines = 1,
-                    modifier = GlanceModifier.defaultWeight(),
-                    style = TextStyle(color = WidgetColors.muted, fontSize = 10.sp)
-                )
+            val showStamp = updatedAtMillis > 0 && width >= UPDATED_MIN_WIDTH
+            val withLabel = width >= UPDATED_LABEL_MIN_WIDTH
+            if (showStamp) {
+                Row(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                    if (!withLabel) {
+                        Image(
+                            provider = ImageProvider(R.drawable.ic_refresh),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(11.dp),
+                            colorFilter = ColorFilter.tint(WidgetColors.muted)
+                        )
+                        Spacer(GlanceModifier.width(4.dp))
+                    }
+                    Text(
+                        text = if (withLabel) context.getString(R.string.widget_updated, epochToHHmm(updatedAtMillis))
+                        else epochToHHmm(updatedAtMillis),
+                        maxLines = 1,
+                        style = TextStyle(color = WidgetColors.muted, fontSize = 10.sp)
+                    )
+                }
             } else {
                 Spacer(GlanceModifier.defaultWeight())
             }
