@@ -9,10 +9,12 @@ import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
 import 'package:retur/widgets/leg_card.dart';
+import 'package:retur/widgets/live_journey_warning.dart';
 import 'package:retur/widgets/rail_marks.dart';
 import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/trip_builder.dart';
@@ -29,8 +31,12 @@ class _JourneysState extends State<Journeys> {
   Map<String, Place> _places = {};
   String? _activeId;
   bool _routinePromoSeen = false;
+  bool _routineEnabled = false;
+  RoutinePermissionState _perm = RoutinePermissionState.initial;
   bool _loading = true;
   bool _promptChecked = false;
+
+  bool get _permissionGap => _routineEnabled && !_perm.alwaysGranted;
 
   @override
   void initState() {
@@ -50,11 +56,15 @@ class _JourneysState extends State<Journeys> {
     var places = <String, Place>{};
     String? active;
     var promoSeen = false;
+    var enabled = false;
+    var perm = RoutinePermissionState.initial;
     try {
       journeys = await JourneyStore.load();
       places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
       promoSeen = await JourneyStore.routinePromoSeen();
+      enabled = await JourneyStore.routineEnabled();
+      perm = await RoutinePermissions.read();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
     }
@@ -64,6 +74,8 @@ class _JourneysState extends State<Journeys> {
       _places = places;
       _activeId = active;
       _routinePromoSeen = promoSeen;
+      _routineEnabled = enabled;
+      _perm = perm;
       _loading = false;
     });
     _maybePromptWidget();
@@ -122,7 +134,10 @@ class _JourneysState extends State<Journeys> {
       body: ListView(
         padding: const EdgeInsets.all(15),
         children: [
-          if (_showPromo) ...[
+          if (_permissionGap) ...[
+            LiveJourneyWarning(perm: _perm, onResolved: _load),
+            const SizedBox(height: 14),
+          ] else if (_showPromo) ...[
             _promoBanner(),
             const SizedBox(height: 14),
           ],

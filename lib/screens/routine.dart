@@ -12,6 +12,7 @@ import 'package:retur/utils/journey_store.dart';
 import 'package:retur/widgets/from_to_rail.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/app_switch.dart';
+import 'package:retur/widgets/live_journey_warning.dart';
 import 'package:retur/widgets/svg_icon.dart';
 
 class RoutinePage extends StatefulWidget {
@@ -140,75 +141,12 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _reRequestLocation() async {
-    setState(() => _busy = true);
-    try {
-      await RoutinePermissions.requestForeground();
-      await RoutinePermissions.requestBackground();
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-        await _refresh();
-      }
-    }
-  }
-
-  Widget _permissionWarning() {
-    final scheme = Theme.of(context).colorScheme;
-    final canReask = !_perm.foregroundGranted && !_perm.foregroundBlocked;
-    return Container(
-      padding: const EdgeInsets.all(kCardPadding),
-      decoration: BoxDecoration(
-        color: scheme.error.withValues(alpha: 30 / 255),
-        borderRadius: BorderRadius.circular(AppRadius.box),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.info_outline, size: 20, color: scheme.error),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(context.l10n.widgetNotUpdatingTitle,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600, color: scheme.error)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(context.l10n.widgetNotUpdatingBody,
-              style: TextStyle(
-                  height: 1.4, color: scheme.onSurface.withValues(alpha: 0.7))),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: _busy
-                  ? null
-                  : (canReask
-                      ? _reRequestLocation
-                      : RoutinePermissions.openSettings),
-              style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: Text(canReask
-                  ? context.l10n.enableLocation
-                  : context.l10n.openSettings),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _management() {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_permissionGap) ...[
-          _permissionWarning(),
+          LiveJourneyWarning(perm: _perm, onResolved: _refresh),
           const SizedBox(height: 16),
         ],
         _homeCard(_home!),

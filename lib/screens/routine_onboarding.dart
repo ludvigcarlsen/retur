@@ -356,7 +356,8 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       const Spacer(flex: 3),
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        onPressed: () => Navigator.pop(context, true),
+        onPressed: () =>
+            Navigator.popUntil(context, (route) => route.isFirst),
         child: Text(l10n.done,
             style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
