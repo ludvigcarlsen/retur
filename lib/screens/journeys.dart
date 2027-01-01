@@ -9,6 +9,7 @@ import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
+import 'package:retur/utils/routine_resolver.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
@@ -25,12 +26,13 @@ class Journeys extends StatefulWidget {
   State<Journeys> createState() => _JourneysState();
 }
 
-class _JourneysState extends State<Journeys> {
+class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
   List<Journey> _journeys = [];
   Map<String, Place> _places = {};
   String? _activeId;
   bool _routinePromoSeen = false;
   bool _routineEnabled = false;
+  ResolvedTrip? _resolved;
   RoutinePermissionState _perm = RoutinePermissionState.initial;
   bool _loading = true;
   bool _promptChecked = false;
@@ -40,14 +42,21 @@ class _JourneysState extends State<Journeys> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
     JourneyStore.revision.addListener(_load);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     JourneyStore.revision.removeListener(_load);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _routineEnabled) _resolveLive();
   }
 
   Future<void> _load() async {
@@ -76,8 +85,16 @@ class _JourneysState extends State<Journeys> {
       _routineEnabled = enabled;
       _perm = perm;
       _loading = false;
+      if (!enabled) _resolved = null;
     });
+    if (enabled) _resolveLive();
     _maybePromptWidget();
+  }
+
+  Future<void> _resolveLive() async {
+    final resolved = await RoutineResolver.resolve();
+    if (!mounted || !_routineEnabled) return;
+    setState(() => _resolved = resolved);
   }
 
   Future<void> _maybePromptWidget() async {
@@ -113,6 +130,7 @@ class _JourneysState extends State<Journeys> {
 
   @override
   Widget build(BuildContext context) {
+    final live = _routineEnabled ? _resolved : null;
     final active = _active;
     final others = _journeys.where((j) => j.id != active?.id).toList();
     if (_loading) {
@@ -152,14 +170,32 @@ class _JourneysState extends State<Journeys> {
             ),
             const SizedBox(height: 14),
           ],
-          for (final j in [if (active != null) active, ...others]) ...[
-            _journeyCard(j, active: j.id == active?.id),
+          if (live != null) ...[
+            _liveCard(live),
             const SizedBox(height: 10),
-          ],
+            for (final j in _journeys.where((j) => j.id != live.journeyId)) ...[
+              _journeyCard(j),
+              const SizedBox(height: 10),
+            ],
+          ] else
+            for (final j in [if (active != null) active, ...others]) ...[
+              _journeyCard(j, active: j.id == active?.id),
+              const SizedBox(height: 10),
+            ],
         ],
       ),
     );
   }
+
+  Widget _liveCard(ResolvedTrip trip) => _JourneyCard(
+        fromName: trip.wayHome ? context.l10n.yourLocation : trip.from.name,
+        toName: trip.to.name,
+        from: trip.from,
+        to: trip.to,
+        filter: trip.filter,
+        active: true,
+        onTap: _openLiveJourney,
+      );
 
   bool get _showPromo => !_routinePromoSeen;
 
