@@ -161,7 +161,7 @@ ButtonStyle destructiveButtonStyle(BuildContext context) {
 BoxDecoration widgetPreviewDecoration(
     ColorScheme scheme, double width, double radius) {
   return BoxDecoration(
-    color: scheme.surface,
+    color: scheme.surfaceContainerHighest,
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
         color: scheme.onSurface.withValues(alpha: 0.08),

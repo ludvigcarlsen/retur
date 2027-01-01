@@ -103,6 +103,8 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
 
   bool _has(String name) => _spans.containsKey(name);
 
+  _Chrome get _chrome => _chromeOf(Theme.of(context).brightness);
+
   double _p(double ms, String name, {Curve curve = Curves.easeInOut}) {
     final s = _spans[name];
     if (s == null) return 0;
@@ -134,6 +136,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
   }
 
   Widget _phone(double ms, double w, double h) {
+    final chrome = _chrome;
     final modern = _has('menuMove');
     final galleryOpenAt =
         (modern ? _spans['tapMenu']! : _spans['tapButton']!).start + 60;
@@ -227,9 +230,9 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
 
     return Container(
       decoration: BoxDecoration(
-        color: _deviceFrame,
+        color: chrome.frame,
         borderRadius: BorderRadius.circular(w * 0.145),
-        border: Border.all(color: _deviceEdge, width: 1),
+        border: Border.all(color: chrome.edge, width: 1),
       ),
       padding: EdgeInsets.all(w * 0.014),
       child: Container(
@@ -241,11 +244,11 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
         child: ClipRRect(
           borderRadius: BorderRadius.circular(w * 0.119),
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [_wallpaperTop, _wallpaperBottom],
+                colors: [chrome.wallpaperTop, chrome.wallpaperBottom],
               ),
             ),
             child: LayoutBuilder(builder: (context, sc) {
@@ -279,7 +282,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                     height: w * 0.24,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: chrome.on(0.08),
                         borderRadius: BorderRadius.circular(w * 0.085),
                       ),
                     ),
@@ -300,8 +303,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                                   EdgeInsets.symmetric(horizontal: w * 0.009),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.white
-                                    .withValues(alpha: i == 0 ? 0.7 : 0.25),
+                                color: chrome.on(i == 0 ? 0.7 : 0.25),
                               ),
                             ),
                         ],
@@ -318,7 +320,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                         width: w * 0.16,
                         height: w * 0.16,
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
+                          color: chrome.on(0.18),
                           borderRadius: BorderRadius.circular(w * 0.04),
                         ),
                       ),
@@ -346,12 +348,12 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                         height: w * 0.075,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: _editPill,
+                          color: chrome.editPill,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(modern ? context.l10n.iosEdit : "+",
-                            style: const TextStyle(
-                                color: _editPillLabel,
+                            style: TextStyle(
+                                color: chrome.editPillLabel,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 decoration: TextDecoration.none)),
@@ -409,7 +411,8 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                         size: Size(r * 2, r * 2),
                         painter: _PointerPainter(
                             hold: hold.clamp(0.0, 1.0),
-                            ripple: ripple.clamp(0.0, 1.0)),
+                            ripple: ripple.clamp(0.0, 1.0),
+                            color: Theme.of(context).colorScheme.primary),
                       ),
                     ),
                   ),
@@ -423,29 +426,30 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
   }
 
   Widget _menuCard(double w) {
+    final chrome = _chrome;
     Widget item(String label, bool highlight, IconData icon) => Container(
           width: w * 0.42,
           padding: EdgeInsets.symmetric(horizontal: w * 0.03, vertical: 7),
-          color: highlight ? Colors.white.withValues(alpha: 0.12) : null,
+          color: highlight ? chrome.on(0.12) : null,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(label,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: chrome.ink,
                       fontSize: 11,
                       decoration: TextDecoration.none)),
-              Icon(icon, color: Colors.white70, size: 13),
+              Icon(icon, color: chrome.on(0.70), size: 13),
             ],
           ),
         );
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        color: _menuBg,
+        color: chrome.menu,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           item(context.l10n.iosAddWidget, true, Icons.add_box_outlined),
-          Container(height: 0.5, color: Colors.white24),
+          Container(height: 0.5, color: chrome.on(0.24)),
           item(context.l10n.iosEditPages, false, Icons.edit_outlined),
         ]),
       ),
@@ -453,9 +457,10 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
   }
 
   Widget _sheet(double w, double h, {required Widget child}) {
+    final chrome = _chrome;
     return Container(
       decoration: BoxDecoration(
-        color: _sheetBg,
+        color: chrome.sheet,
         borderRadius: BorderRadius.vertical(top: Radius.circular(w * 0.08)),
       ),
       padding: EdgeInsets.fromLTRB(w * 0.07, h * 0.016, w * 0.07, h * 0.02),
@@ -465,7 +470,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
             width: w * 0.12,
             height: 4,
             decoration: BoxDecoration(
-                color: Colors.white30, borderRadius: BorderRadius.circular(2)),
+                color: chrome.on(0.30), borderRadius: BorderRadius.circular(2)),
           ),
           SizedBox(height: h * 0.016),
           Expanded(child: child),
@@ -476,21 +481,22 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
 
   Widget _searchContent(
       double w, double h, String searchStr, bool cursor, double resultOpacity) {
+    final chrome = _chrome;
     return Column(
       children: [
         Container(
           height: h * 0.042,
           padding: EdgeInsets.symmetric(horizontal: w * 0.04),
           decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: chrome.on(0.1),
               borderRadius: BorderRadius.circular(10)),
           child: Row(
             children: [
-              const Icon(Icons.search, color: Colors.white54, size: 14),
+              Icon(Icons.search, color: chrome.on(0.54), size: 14),
               const SizedBox(width: 6),
               Text(searchStr,
-                  style: const TextStyle(
-                      color: Colors.white,
+                  style: TextStyle(
+                      color: chrome.ink,
                       fontSize: 12,
                       decoration: TextDecoration.none)),
               if (cursor)
@@ -498,7 +504,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                     width: 1.5,
                     height: h * 0.022,
                     margin: const EdgeInsets.only(left: 1),
-                    color: _accent),
+                    color: Theme.of(context).colorScheme.primary),
             ],
           ),
         ),
@@ -524,7 +530,8 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
       height: h * 0.048,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-          color: _accent, borderRadius: BorderRadius.circular(12)),
+          color: Theme.of(context).colorScheme.primary,
+          borderRadius: BorderRadius.circular(12)),
       child: Text(context.l10n.iosAddWidget,
           style: const TextStyle(
               color: Colors.white,
@@ -535,6 +542,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
   }
 
   Widget _appRow(double w) {
+    final chrome = _chrome;
     return Align(
       alignment: Alignment.topCenter,
       child: Container(
@@ -542,7 +550,7 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
         padding:
             EdgeInsets.symmetric(horizontal: w * 0.03, vertical: w * 0.025),
         decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.06),
+            color: chrome.on(0.06),
             borderRadius: BorderRadius.circular(12)),
         child: Row(
           children: [
@@ -552,9 +560,9 @@ class _WidgetWalkthroughState extends State<WidgetWalkthrough>
                   width: w * 0.1, height: w * 0.1, fit: BoxFit.cover),
             ),
             SizedBox(width: w * 0.03),
-            const Text("Rutine",
+            Text("Rutine",
                 style: TextStyle(
-                    color: Colors.white,
+                    color: chrome.ink,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     decoration: TextDecoration.none)),
