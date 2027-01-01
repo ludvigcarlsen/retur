@@ -60,11 +60,15 @@ cat > "$OUT/index.html" <<'HTML'
   button { font: inherit; padding: 4px 11px; border-radius: 999px; cursor: pointer;
     border: 1px solid #8886; background: transparent; color: inherit; }
   button.on { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-  main { padding: 20px; display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  main { padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
   figure { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; }
-  figure img { display: block; box-shadow: 0 1px 10px #0003; }
+  figure img { display: block; filter: drop-shadow(0 2px 7px #00000026); cursor: zoom-in; }
   figcaption { font-size: 11px; opacity: .6; }
   #count { opacity: .5; font-size: 12px; }
+  #lb { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+    background: #000a; cursor: zoom-out; }
+  #lb.on { display: flex; }
+  #lb img { max-width: 92vw; max-height: 92vh; filter: drop-shadow(0 8px 30px #0008); }
 </style>
 </head>
 <body class="light">
@@ -73,13 +77,20 @@ cat > "$OUT/index.html" <<'HTML'
   <div class="group"><b>platform</b><span id="platform"></span></div>
   <div class="group"><b>widget</b><span id="widget"></span></div>
   <div class="group"><b>state</b><span id="state"></span></div>
+  <div class="group"><b>zoom</b><span id="zoom"></span></div>
   <span id="count"></span>
 </header>
 <main id="grid"></main>
+<div id="lb"><img alt=""></div>
 <script src="data.js"></script>
 <script>
 const R = window.RENDERS || [];
 const sel = { t: 'light', p: 'all', w: 'all', st: 'all' };
+let zoom = 0.4;
+const lb = document.getElementById('lb');
+const lbImg = lb.querySelector('img');
+lb.onclick = () => lb.classList.remove('on');
+const sizeImg = img => { if (img.naturalWidth) img.style.width = Math.round(img.naturalWidth * zoom) + 'px'; };
 const labels = { st: { standard:'Standard', expired:'Expired', nodepartures:'No departures', noconnection:'No connection', nodata:'Get started' } };
 
 function chips(host, key, values, withAll) {
@@ -109,7 +120,10 @@ function draw() {
     .sort((a, b) => (a.p+a.w+a.st+a.size).localeCompare(b.p+b.w+b.st+b.size));
   shown.forEach(r => {
     const fig = document.createElement('figure');
-    const img = document.createElement('img'); img.src = r.f; img.loading = 'lazy';
+    const img = document.createElement('img'); img.loading = 'lazy';
+    img.onload = () => sizeImg(img);
+    img.onclick = () => { lbImg.src = r.f; lb.classList.add('on'); };
+    img.src = r.f;
     const cap = document.createElement('figcaption');
     cap.textContent = `${r.p} · ${r.w} · ${(labels.st[r.st]||r.st)} · ${r.size}`;
     fig.append(img, cap); grid.append(fig);
@@ -121,6 +135,14 @@ chips('theme', 't', ['light', 'dark'], false);
 chips('platform', 'p', uniq('p'), true);
 chips('widget', 'w', uniq('w'), true);
 chips('state', 'st', uniq('st'), true);
+
+const zbox = document.getElementById('zoom');
+[['S', 0.4], ['M', 0.6], ['L', 0.9]].forEach(([lab, v]) => {
+  const b = document.createElement('button'); b.textContent = lab;
+  b.classList.toggle('on', v === zoom);
+  b.onclick = () => { zoom = v; zbox.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#grid img').forEach(sizeImg); };
+  zbox.append(b);
+});
 draw();
 </script>
 </body>
