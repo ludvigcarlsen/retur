@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_background">#212025</color>
+    <color name="widget_background">#37373F</color>
     <color name="widget_on_background">#FFFFFF</color>
     <color name="widget_muted">#B3FFFFFF</color>
     <color name="widget_chip_surface">#0DFFFFFF</color>
