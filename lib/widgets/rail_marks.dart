@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 class RailMarks extends StatelessWidget {
   static const _dotRatio = 0.72;
-  static const _lineRatio = 0.11;
+  static const _lineRatio = 0.12;
   static const _slotRatio = 0.9;
   static const _baselineRatio = 0.28;
 
@@ -23,7 +23,7 @@ class RailMarks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final lineColor = scheme.onSurface.withValues(alpha: 0.35);
+    final lineColor = scheme.onSurface.withValues(alpha: 0.20);
     final pinColor = scheme.onSurfaceVariant;
     final pinSize = size;
     final dotSize = size * _dotRatio;

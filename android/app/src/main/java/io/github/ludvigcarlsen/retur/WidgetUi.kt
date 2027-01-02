@@ -445,7 +445,7 @@ fun FromToHeader(from: String, to: String) {
             Box(modifier = GlanceModifier.width(railSlot).height(rowHeight * 2), contentAlignment = Alignment.TopCenter) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(GlanceModifier.height(rowHeight / 2f))
-                    Box(GlanceModifier.width(1.dp).height(rowHeight - pinH / 2f).background(WidgetColors.railLine)) {}
+                    Box(GlanceModifier.width(1.5.dp).height(rowHeight - pinH / 2f).background(WidgetColors.railLine)) {}
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {

@@ -246,7 +246,7 @@ struct RailMarks: View {
     let size: CGFloat
 
     private var dotSize: CGFloat { size * 0.72 }
-    private var lineWidth: CGFloat { min(max(size * 0.11, 1), 2) }
+    private var lineWidth: CGFloat { min(max(size * 0.12, 1), 2) }
     private var slot: CGFloat { size * 0.9 }
     private var baseline: CGFloat { fontSize * 0.28 }
     private var fromCenter: CGFloat { rowHeight / 2 }
@@ -299,7 +299,7 @@ struct FromToRailHorizontal<From: View, To: View>: View {
     var textGap: CGFloat = 10
 
     private var dotSize: CGFloat { size * 0.72 }
-    private var lineWidth: CGFloat { min(max(size * 0.11, 1), 2) }
+    private var lineWidth: CGFloat { min(max(size * 0.12, 1), 2) }
 
     var body: some View {
         HStack(spacing: textGap) {
