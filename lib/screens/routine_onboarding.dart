@@ -309,7 +309,7 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
     return Center(
       child: InkWell(
         onTap: () => launchUrl(
-            Uri.parse('https://ludvigcarlsen.github.io/retur/'),
+            Uri.parse('https://getrutine.app/privacy'),
             mode: LaunchMode.externalApplication),
         child: Row(
           mainAxisSize: MainAxisSize.min,
