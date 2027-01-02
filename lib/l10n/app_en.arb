@@ -28,10 +28,14 @@
   "@yourLocation": { "description": "Label for using the device's current location" },
   "nearby": "Nearby",
   "@nearby": { "description": "Section header for nearby stops" },
-  "searchErrorConnection": "Couldn't search. Check your connection and try again.",
-  "@searchErrorConnection": { "description": "Shown when a stop search request fails" },
+  "couldntSearch": "Couldn't search",
+  "@couldntSearch": { "description": "Error state when a stop search fails for a non-connectivity reason" },
   "searchNoResults": "We couldn't find anything for that search.",
   "@searchNoResults": { "description": "Shown when a stop search returns no results" },
+  "errorOffline": "You're offline. Check your connection.",
+  "@errorOffline": { "description": "Error state shown when a request fails and the device has no connection" },
+  "retry": "Try again",
+  "@retry": { "description": "Label for the button that retries a failed load" },
 
   "journeysTitle": "Journeys",
   "@journeysTitle": { "description": "Journeys screen title" },
@@ -231,8 +235,8 @@
   "endpointTo": "To",
   "@endpointTo": { "description": "Tag for the trip destination field" },
 
-  "couldntLoadDepartures": "Couldn't load departures. Pull to refresh.",
-  "@couldntLoadDepartures": { "description": "Error state in the trip list" },
+  "couldntLoadDepartures": "Couldn't load departures",
+  "@couldntLoadDepartures": { "description": "Error state in the trip list for a non-connectivity failure" },
 
   "minutesShort": "{minutes} min",
   "@minutesShort": {

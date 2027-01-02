@@ -16,8 +16,10 @@
 
   "yourLocation": "Din posisjon",
   "nearby": "I nærheten",
-  "searchErrorConnection": "Kunne ikke søke. Sjekk tilkoblingen og prøv igjen.",
+  "couldntSearch": "Kunne ikke søke",
   "searchNoResults": "Vi fant ingenting for det søket.",
+  "errorOffline": "Du er frakoblet. Sjekk tilkoblingen.",
+  "retry": "Prøv igjen",
 
   "journeysTitle": "Reiser",
   "liveJourneyTitle": "Levende reise",
@@ -110,7 +112,7 @@
   "endpointFrom": "Fra",
   "endpointTo": "Til",
 
-  "couldntLoadDepartures": "Kunne ikke laste inn avganger. Dra for å oppdatere.",
+  "couldntLoadDepartures": "Kunne ikke laste inn avganger",
 
   "minutesShort": "{minutes} min",
   "durationHoursMinutes": "{hours} t {minutes} min"

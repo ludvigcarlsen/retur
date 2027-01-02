@@ -9,6 +9,7 @@ import 'package:retur/models/searchresponse.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/debouncer.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/network_failure.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/queries.dart';
 import 'package:retur/widgets/brand_mark.dart';
@@ -16,6 +17,7 @@ import 'package:retur/widgets/location_glyph.dart';
 import 'package:retur/widgets/locationitemcard.dart';
 import 'package:retur/widgets/quick_return_header.dart';
 import 'package:retur/widgets/shimmer.dart';
+import 'package:retur/widgets/state_message.dart';
 
 import '../models/journey.dart';
 
@@ -179,18 +181,24 @@ class _StopSearchResultsState extends State<StopSearchResults> {
     }
   }
 
-  Future<SearchResponse> _search(String text) async {
+  Future<SearchResponse> _search(String text) {
     final url =
         "${Queries.geocoderBaseUrl}/autocomplete?lang=no&text=${Uri.encodeQueryComponent(text)}&size=20";
-    final response = await http.get(Uri.parse(url), headers: Queries.headers);
-    return SearchResponse.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+    return guardNetwork(() async {
+      final response = await http.get(Uri.parse(url), headers: Queries.headers);
+      return SearchResponse.fromJson(
+          jsonDecode(utf8.decode(response.bodyBytes)));
+    });
   }
 
-  Future<SearchResponse> _reverse(double latitude, double longitude) async {
-    final response = await http.get(
-        Uri.parse(Queries.reverse(latitude, longitude)),
-        headers: Queries.headers);
-    return SearchResponse.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
+  Future<SearchResponse> _reverse(double latitude, double longitude) {
+    return guardNetwork(() async {
+      final response = await http.get(
+          Uri.parse(Queries.reverse(latitude, longitude)),
+          headers: Queries.headers);
+      return SearchResponse.fromJson(
+          jsonDecode(utf8.decode(response.bodyBytes)));
+    });
   }
 
   @override
@@ -330,12 +338,17 @@ class _StopSearchResultsState extends State<StopSearchResults> {
           return _skeletonList(topInset);
         }
         if (snapshot.hasError) {
-          return _message(context.l10n.searchErrorConnection);
+          return StateMessage(
+            message: isOfflineFailure(snapshot.error)
+                ? context.l10n.errorOffline
+                : context.l10n.couldntSearch,
+            onRetry: () => setState(() => _response = _search(widget.query)),
+          );
         }
         if (!snapshot.hasData) return const SizedBox.shrink();
         final features = snapshot.data!.features;
         if (features.isEmpty) {
-          return _message(context.l10n.searchNoResults);
+          return StateMessage(message: context.l10n.searchNoResults);
         }
         return ListView.builder(
           padding: EdgeInsets.only(top: _bodyTop(topInset), bottom: widget.bottomInset),
@@ -401,18 +414,4 @@ class _StopSearchResultsState extends State<StopSearchResults> {
     );
   }
 
-  Widget _message(String text) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
-          ),
-        ),
-      ),
-    );
-  }
 }

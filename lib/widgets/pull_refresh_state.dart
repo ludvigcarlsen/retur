@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:retur/l10n/l10n.dart';
+import 'package:retur/utils/network_failure.dart';
 import 'package:retur/widgets/shimmer.dart';
+import 'package:retur/widgets/state_message.dart';
 import 'package:retur/widgets/tripitemcard.dart';
 import 'package:retur/widgets/tripitemskeleton.dart';
 
@@ -50,8 +52,16 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
                 separatorBuilder: (context, index) => const SizedBox(height: 15),
               ),
             );
-          } else if (snapshot.hasError || !snapshot.hasData) {
-            return _message(context, context.l10n.couldntLoadDepartures);
+          } else if (snapshot.hasError) {
+            return StateMessage(
+              message: isOfflineFailure(snapshot.error)
+                  ? context.l10n.errorOffline
+                  : context.l10n.couldntLoadDepartures,
+              onRetry: _pullRefresh,
+              topPadding: widget.topPadding,
+            );
+          } else if (!snapshot.hasData) {
+            return const SizedBox.shrink();
           }
 
           List<TripPattern> patterns = snapshot.data!.data.trip.tripPatterns;
@@ -63,7 +73,9 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
           }
 
           if (patterns.isEmpty) {
-            return _message(context, context.l10n.noDepartures);
+            return StateMessage(
+                message: context.l10n.noDepartures,
+                topPadding: widget.topPadding);
           }
 
           return CustomScrollView(
@@ -86,28 +98,8 @@ class _PullRefreshPageState extends State<PullRefreshPage> {
     );
   }
 
-  Widget _message(BuildContext context, String text) => Padding(
-        padding: EdgeInsets.only(top: widget.topPadding),
-        child: Center(
-          child: Text(text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5))),
-        ),
-      );
-
   Future<void> _pullRefresh() async {
-    const delayDuration = Duration(seconds: 1);
-    final result =
-        await Future.wait([widget.getTrip(), Future.delayed(delayDuration)]);
-
-    if (result[0] != null) {
-      setState(() {
-        _future = Future.value(result[0]);
-      });
-    }
+    setState(() => _future = widget.getTrip());
+    await _future.catchError((_) => null);
   }
 }
