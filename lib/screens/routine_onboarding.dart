@@ -8,7 +8,6 @@ import 'package:retur/models/place.dart';
 import 'package:retur/screens/search.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
-import 'package:retur/widgets/brand_mark.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 enum _Step { home, foreground, foregroundBlocked, done }
@@ -94,14 +93,26 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
 
   Future<void> _openSettings() => _run(RoutinePermissions.openSettings);
 
-  Future<void> _useSuggested(Place p) =>
-      _run(() => JourneyStore.setHomePlaceId(p.id));
+  Future<void> _useSuggested(Place p) {
+    final homeLabel = context.l10n.defaultHomeLabel;
+    return _run(() async {
+      if (p.label == null) await JourneyStore.renamePlace(p.id, homeLabel);
+      await JourneyStore.setHomePlaceId(p.id);
+    });
+  }
 
   Future<void> _pickHome() async {
+    final homeLabel = context.l10n.defaultHomeLabel;
     final stop = await Navigator.push<StopPlace>(
         context, MaterialPageRoute(builder: (_) => const Search()));
     if (stop == null || !mounted) return;
-    await _run(() => JourneyStore.setHome(stop));
+    await _run(() async {
+      await JourneyStore.setHome(stop);
+      final home = await JourneyStore.homePlace();
+      if (home != null && home.label == null) {
+        await JourneyStore.renamePlace(home.id, homeLabel);
+      }
+    });
   }
 
   @override
@@ -355,16 +366,10 @@ class _RoutineOnboardingState extends State<RoutineOnboarding>
       _stepHeader(_stepIcon(Icons.check_circle), l10n.allSetTitle,
           l10n.allSetBody),
       const Spacer(flex: 3),
-      Center(
-        child: BrandMark(
-          height: 20,
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.22),
-        ),
-      ),
-      const SizedBox(height: 18),
       ElevatedButton(
         style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        onPressed: () => Navigator.pop(context, true),
+        onPressed: () =>
+            Navigator.popUntil(context, (route) => route.isFirst),
         child: Text(l10n.done,
             style: const TextStyle(fontWeight: FontWeight.w600)),
       ),

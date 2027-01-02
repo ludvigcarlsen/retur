@@ -21,6 +21,7 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.ColorFilter
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -38,7 +39,6 @@ import androidx.glance.layout.wrapContentHeight
 import androidx.glance.layout.wrapContentSize
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import java.time.Instant
@@ -57,6 +57,8 @@ object WidgetColors {
     val buttonBackground = ColorProvider(R.color.widget_button_bg)
     val buttonForeground = ColorProvider(R.color.widget_button_fg)
     val divider = ColorProvider(R.color.widget_divider)
+    val railLine = ColorProvider(R.color.widget_rail_line)
+    val railPin = ColorProvider(R.color.widget_rail_pin)
 
     val chipFallback = Color(0xFF949494)
 
@@ -146,7 +148,8 @@ fun LineBadge(leg: LegInfo) {
         Image(
             provider = ImageProvider(modeIconRes(leg.mode)),
             contentDescription = leg.mode,
-            modifier = GlanceModifier.size(13.dp)
+            modifier = GlanceModifier.size(13.dp),
+            colorFilter = if (leg.mode == "foot") ColorFilter.tint(WidgetColors.onBackground) else null
         )
         if (!leg.publicCode.isNullOrEmpty()) {
             Spacer(GlanceModifier.width(2.dp))
@@ -301,10 +304,10 @@ private fun IconButton(iconRes: Int, description: String, action: Action) {
 /** Below this widget height the bottom controls row is dropped to save vertical space. */
 val CONTROLS_MIN_HEIGHT = 150.dp
 
-/** Below this width the bottom row shows no timestamp at all (only the buttons fit). */
-val UPDATED_MIN_WIDTH = 120.dp
+/** Below this widget width the bottom row shows no timestamp at all (only the buttons fit). */
+val UPDATED_MIN_WIDTH = 150.dp
 /** Below this the timestamp drops its "Updated " prefix to just the time, so it never truncates. */
-val UPDATED_LABEL_MIN_WIDTH = 150.dp
+val UPDATED_LABEL_MIN_WIDTH = 190.dp
 
 /**
  * Swap (widget-only) and refresh buttons (bottom-right) under a faint divider, with a last-updated
@@ -318,19 +321,26 @@ fun WidgetButtonRow(updatedAtMillis: Long) {
         Spacer(GlanceModifier.height(8.dp))
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             val width = LocalSize.current.width
-            val stamp = when {
-                updatedAtMillis <= 0 || width < UPDATED_MIN_WIDTH -> null
-                width >= UPDATED_LABEL_MIN_WIDTH ->
-                    context.getString(R.string.widget_updated, epochToHHmm(updatedAtMillis))
-                else -> epochToHHmm(updatedAtMillis)
-            }
-            if (stamp != null) {
-                Text(
-                    text = stamp,
-                    maxLines = 1,
-                    modifier = GlanceModifier.defaultWeight(),
-                    style = TextStyle(color = WidgetColors.muted, fontSize = 10.sp)
-                )
+            val showStamp = updatedAtMillis > 0 && width >= UPDATED_MIN_WIDTH
+            val withLabel = width >= UPDATED_LABEL_MIN_WIDTH
+            if (showStamp) {
+                Row(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                    if (!withLabel) {
+                        Image(
+                            provider = ImageProvider(R.drawable.ic_refresh),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(11.dp),
+                            colorFilter = ColorFilter.tint(WidgetColors.muted)
+                        )
+                        Spacer(GlanceModifier.width(4.dp))
+                    }
+                    Text(
+                        text = if (withLabel) context.getString(R.string.widget_updated, epochToHHmm(updatedAtMillis))
+                        else epochToHHmm(updatedAtMillis),
+                        maxLines = 1,
+                        style = TextStyle(color = WidgetColors.muted, fontSize = 10.sp)
+                    )
+                }
             } else {
                 Spacer(GlanceModifier.defaultWeight())
             }
@@ -352,27 +362,55 @@ fun widgetSurface(rounded: Boolean): GlanceModifier {
         .padding(12.dp)
 }
 
+@Composable
+fun StatusPill(text: String, refresh: Boolean, onClick: Action) {
+    Row(
+        modifier = GlanceModifier
+            .background(WidgetColors.buttonBackground)
+            .cornerRadius(10.dp)
+            .clickable(onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text,
+            maxLines = 2,
+            style = TextStyle(
+                color = WidgetColors.buttonForeground,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp
+            )
+        )
+        if (refresh) {
+            Spacer(GlanceModifier.width(6.dp))
+            Image(
+                provider = ImageProvider(R.drawable.ic_refresh),
+                contentDescription = null,
+                modifier = GlanceModifier.size(14.dp)
+            )
+        }
+    }
+}
+
 /** No-saved-trip state: a button into the app to set one up. */
 @Composable
 fun GetStartedButton() {
     val context = LocalContext.current
+    val label = context.getString(R.string.widget_get_started)
+    val tall = LocalSize.current.height >= CONTROLS_MIN_HEIGHT
     Box(modifier = widgetSurface(rounded = false), contentAlignment = Alignment.Center) {
-        Box(
-            modifier = GlanceModifier
-                .background(WidgetColors.buttonBackground)
-                .cornerRadius(8.dp)
-                .clickable(actionStartActivity<MainActivity>())
-                .padding(horizontal = 14.dp, vertical = 9.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = context.getString(R.string.widget_get_started),
-                style = TextStyle(
-                    color = WidgetColors.buttonForeground,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
+        if (tall) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_rutine_mark),
+                    contentDescription = null,
+                    modifier = GlanceModifier.width(30.dp).height(28.dp)
                 )
-            )
+                Spacer(GlanceModifier.height(16.dp))
+                StatusPill(text = label, refresh = false, onClick = actionStartActivity<MainActivity>())
+            }
+        } else {
+            StatusPill(text = label, refresh = false, onClick = actionStartActivity<MainActivity>())
         }
     }
 }
@@ -383,47 +421,56 @@ fun GetStartedButton() {
  */
 @Composable
 fun MessageContent(fromName: String, toName: String, message: String, rounded: Boolean) {
-    val tall = LocalSize.current.height >= CONTROLS_MIN_HEIGHT
     Column(
         modifier = widgetSurface(rounded),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         FromToHeader(from = fromName, to = toName)
         Spacer(GlanceModifier.defaultWeight())
-        Text(
-            text = message,
-            maxLines = 2,
-            style = TextStyle(color = WidgetColors.muted, fontSize = 13.sp, textAlign = TextAlign.Center)
-        )
+        StatusPill(text = message, refresh = true, onClick = actionRunCallback<RefreshAction>())
         Spacer(GlanceModifier.defaultWeight())
-        if (tall) WidgetButtonRow(updatedAtMillis = 0L)
     }
 }
 
-/** from/to header with the dot/pin column and connecting line. */
 @Composable
 fun FromToHeader(from: String, to: String) {
+    val rowHeight = 18.dp
+    val railSlot = 10.dp
+    val pinH = 11.dp
     Box(
         modifier = GlanceModifier.fillMaxWidth().clickable(actionRunCallback<SwapAction>()),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(ImageProvider(R.drawable.ic_dot), contentDescription = null, modifier = GlanceModifier.size(8.dp))
-                Box(GlanceModifier.width(1.dp).height(8.dp).background(ColorProvider(Color(0xFF4D4E5B)))) {}
-                Image(
-                    ImageProvider(R.drawable.ic_pin), contentDescription = null,
-                    modifier = GlanceModifier.width(8.dp).height(11.dp)
-                )
+            Box(modifier = GlanceModifier.width(railSlot).height(rowHeight * 2), contentAlignment = Alignment.TopCenter) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(GlanceModifier.height(rowHeight / 2f))
+                    Box(GlanceModifier.width(1.5.dp).height(rowHeight - pinH / 2f).background(WidgetColors.railLine)) {}
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                        Image(ImageProvider(R.drawable.ic_dot), contentDescription = null, modifier = GlanceModifier.size(8.dp))
+                    }
+                    Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                        Image(
+                            ImageProvider(R.drawable.ic_pin), contentDescription = null,
+                            modifier = GlanceModifier.width(8.dp).height(pinH),
+                            colorFilter = ColorFilter.tint(WidgetColors.railPin)
+                        )
+                    }
+                }
             }
             Spacer(GlanceModifier.width(8.dp))
             Column {
-                Text(
-                    from, maxLines = 1,
-                    style = TextStyle(color = WidgetColors.onBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                )
-                Spacer(GlanceModifier.height(2.dp))
-                Text(to, maxLines = 1, style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp))
+                Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                    Text(
+                        from, maxLines = 1,
+                        style = TextStyle(color = WidgetColors.onBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    )
+                }
+                Box(GlanceModifier.height(rowHeight), contentAlignment = Alignment.Center) {
+                    Text(to, maxLines = 1, style = TextStyle(color = WidgetColors.muted, fontSize = 12.sp))
+                }
             }
         }
     }

@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#212025</color>
-    <color name="widget_background">#F5F6F8</color>
+    <color name="widget_background">#FFFFFF</color>
     <color name="widget_on_background">#1C1B1F</color>
     <color name="widget_muted">#8C8C92</color>
     <color name="widget_chip_surface">#0D000000</color>
-    <color name="widget_button_bg">#E7EAF0</color>
+    <color name="widget_button_bg">#323B86F2</color>
     <color name="widget_button_fg">#1C6CE0</color>
-    <color name="widget_divider">#1F000000</color>
+    <color name="widget_divider">#12000000</color>
+    <color name="widget_rail_line">#33000000</color>
+    <color name="widget_rail_pin">#8E8E93</color>
+    <color name="widget_logo">#4D1C1B1F</color>
 </resources>

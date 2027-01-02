@@ -39,10 +39,34 @@ func applyRoutine(_ coord: CLLocationCoordinate2D) {
     let defaults = UserDefaults(suiteName: appGroup)
     guard defaults?.bool(forKey: "routineEnabled") ?? false else { return }
     guard let resolved = resolveRoutine(coord, defaults),
-          let data = try? JSONEncoder().encode(resolved),
+          let data = try? JSONEncoder().encode(resolved.trip),
           let json = String(data: data, encoding: .utf8) else { return }
     defaults?.set(json, forKey: "trip")
     WidgetCenter.shared.reloadAllTimelines()
+}
+
+/// Resolve the trip for [coord] and return it as JSON, without touching the
+/// widget. The app calls this over the method channel (passing its foreground
+/// fix) so its screen shows the same trip the widget does. nil when Routine is
+/// off or there's nothing to show.
+func resolveRoutineJson(_ coord: CLLocationCoordinate2D) -> String? {
+    let defaults = UserDefaults(suiteName: appGroup)
+    guard defaults?.bool(forKey: "routineEnabled") ?? false,
+          let resolved = resolveRoutine(coord, defaults) else { return nil }
+    let payload = ChannelTrip(
+        from: resolved.trip.from, to: resolved.trip.to,
+        filter: resolved.trip.filter, settings: resolved.trip.settings,
+        journeyId: resolved.journeyId)
+    guard let data = try? JSONEncoder().encode(payload) else { return nil }
+    return String(data: data, encoding: .utf8)
+}
+
+private struct ChannelTrip: Encodable {
+    let from: StopPlace
+    let to: StopPlace
+    let filter: Filter
+    let settings: TripSettings
+    let journeyId: String?
 }
 
 private func decodeArray<T: Decodable>(_ defaults: UserDefaults?, _ key: String) -> [T] {
@@ -51,7 +75,7 @@ private func decodeArray<T: Decodable>(_ defaults: UserDefaults?, _ key: String)
     return arr
 }
 
-private func resolveRoutine(_ coord: CLLocationCoordinate2D, _ defaults: UserDefaults?) -> FlutterData? {
+private func resolveRoutine(_ coord: CLLocationCoordinate2D, _ defaults: UserDefaults?) -> (trip: FlutterData, journeyId: String?)? {
     let places: [StoredPlace] = decodeArray(defaults, "places")
     let journeys: [StoredJourney] = decodeArray(defaults, "journeys")
     let byId = Dictionary(places.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -64,15 +88,15 @@ private func resolveRoutine(_ coord: CLLocationCoordinate2D, _ defaults: UserDef
         let fromId = outbound ? journey.fromPlaceId : journey.toPlaceId
         let toId = outbound ? journey.toPlaceId : journey.fromPlaceId
         guard let from = byId[fromId], let to = byId[toId] else { return nil }
-        return FlutterData(from: stop(from), to: stop(to), filter: journey.filter, settings: journey.settings)
+        return (FlutterData(from: stop(from), to: stop(to), filter: journey.filter, settings: journey.settings), journey.id)
     }
 
     // Away → way home. (If Entur returns no trip — e.g. too close to walk — the
     // widget shows its no-trips state; the manual trip is untouched.)
     guard let homeId = defaults?.string(forKey: "homePlaceId"), let home = byId[homeId] else { return nil }
-    let origin = StopPlace(id: "", name: "Current location", latitude: coord.latitude, longitude: coord.longitude)
+    let origin = StopPlace(id: "", name: "Your location", latitude: coord.latitude, longitude: coord.longitude)
     let defaultFilter = Filter(not: ExcludeModes(transportModes: []), walkSpeed: 4.8)
-    return FlutterData(from: origin, to: stop(home), filter: defaultFilter, settings: TripSettings(includeFirstWalk: true))
+    return (FlutterData(from: origin, to: stop(home), filter: defaultFilter, settings: TripSettings(includeFirstWalk: true)), nil)
 }
 
 private func nearestPlace(_ coord: CLLocationCoordinate2D, _ places: [StoredPlace]) -> StoredPlace? {

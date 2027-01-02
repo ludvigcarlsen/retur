@@ -10,6 +10,8 @@ const _divider = Color(0xFF4D4E5B);
 const _skeleton = Color(0xFF404149);
 const _danger = Color(0xFFE5484D);
 const _liveBannerFill = Color(0xFF252B39);
+const _warning = Color(0xFFE6A33E);
+const _warningFill = Color(0xFF3F341A);
 const _mutedText = Color(0xFF9A9AA2);
 
 const _accentLight = Color(0xFF1C6CE0);
@@ -22,6 +24,8 @@ const _dividerLight = Color(0xFFD5D8E0);
 const _skeletonLight = Color(0xFFE4E5EA);
 const _dangerLight = Color(0xFFD5383D);
 const _liveBannerFillLight = Color(0xFFE8EEFB);
+const _warningLight = Color(0xFFB5730C);
+const _warningFillLight = Color(0xFFFAF0DC);
 const _mutedTextLight = Color(0xFF8E8E93);
 
 const double kCardMinHeight = 64;
@@ -40,22 +44,32 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accentFill,
     required this.skeleton,
     required this.liveBannerFill,
+    required this.warning,
+    required this.warningFill,
   });
 
   final Color accentFill;
   final Color skeleton;
   final Color liveBannerFill;
+  final Color warning;
+  final Color warningFill;
 
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>() ?? _appColorsDark;
 
   @override
   AppColors copyWith(
-      {Color? accentFill, Color? skeleton, Color? liveBannerFill}) {
+      {Color? accentFill,
+      Color? skeleton,
+      Color? liveBannerFill,
+      Color? warning,
+      Color? warningFill}) {
     return AppColors(
       accentFill: accentFill ?? this.accentFill,
       skeleton: skeleton ?? this.skeleton,
       liveBannerFill: liveBannerFill ?? this.liveBannerFill,
+      warning: warning ?? this.warning,
+      warningFill: warningFill ?? this.warningFill,
     );
   }
 
@@ -66,6 +80,8 @@ class AppColors extends ThemeExtension<AppColors> {
       accentFill: Color.lerp(accentFill, other.accentFill, t)!,
       skeleton: Color.lerp(skeleton, other.skeleton, t)!,
       liveBannerFill: Color.lerp(liveBannerFill, other.liveBannerFill, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      warningFill: Color.lerp(warningFill, other.warningFill, t)!,
     );
   }
 }
@@ -94,13 +110,45 @@ const _appColorsDark = AppColors(
   accentFill: _accentFill,
   skeleton: _skeleton,
   liveBannerFill: _liveBannerFill,
+  warning: _warning,
+  warningFill: _warningFill,
 );
 
 const _appColorsLight = AppColors(
   accentFill: _accentFillLight,
   skeleton: _skeletonLight,
   liveBannerFill: _liveBannerFillLight,
+  warning: _warningLight,
+  warningFill: _warningFillLight,
 );
+
+enum AppTone { info, warning }
+
+class AppToneStyle {
+  const AppToneStyle(
+      {required this.fill, required this.border, required this.accent});
+
+  final Color fill;
+  final Color border;
+  final Color accent;
+}
+
+AppToneStyle appToneStyle(BuildContext context, AppTone tone) {
+  final scheme = Theme.of(context).colorScheme;
+  final colors = AppColors.of(context);
+  switch (tone) {
+    case AppTone.info:
+      return AppToneStyle(
+          fill: colors.liveBannerFill,
+          border: scheme.primary.withValues(alpha: 0.12),
+          accent: scheme.primary);
+    case AppTone.warning:
+      return AppToneStyle(
+          fill: colors.warningFill,
+          border: colors.warning.withValues(alpha: 0.12),
+          accent: colors.warning);
+  }
+}
 
 ButtonStyle destructiveButtonStyle(BuildContext context) {
   final error = Theme.of(context).colorScheme.error;
@@ -113,7 +161,7 @@ ButtonStyle destructiveButtonStyle(BuildContext context) {
 BoxDecoration widgetPreviewDecoration(
     ColorScheme scheme, double width, double radius) {
   return BoxDecoration(
-    color: scheme.surface,
+    color: scheme.surfaceContainerHighest,
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(
         color: scheme.onSurface.withValues(alpha: 0.08),

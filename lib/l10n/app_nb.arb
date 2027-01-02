@@ -16,8 +16,10 @@
 
   "yourLocation": "Din posisjon",
   "nearby": "I nærheten",
-  "searchErrorConnection": "Kunne ikke søke. Sjekk tilkoblingen og prøv igjen.",
+  "couldntSearch": "Kunne ikke søke",
   "searchNoResults": "Vi fant ingenting for det søket.",
+  "errorOffline": "Du er frakoblet. Sjekk tilkoblingen.",
+  "retry": "Prøv igjen",
 
   "journeysTitle": "Reiser",
   "liveJourneyTitle": "Levende reise",
@@ -42,6 +44,9 @@
   "yourPlacesTitle": "Dine steder",
   "yourPlacesSubtitle": "Hjem, jobb og andre favoritter",
   "yourPlacesEmpty": "Steder fra reisene dine dukker opp her, så du kan gi dem navn.",
+  "namePlacesBannerTitle": "Gi stedene dine navn",
+  "namePlacesBannerSubtitle": "Gi favorittstedene dine et personlig preg.",
+  "defaultHomeLabel": "Hjem",
   "addWidget": "Legg til en widget",
   "howToAddWidget": "Slik legger du til en widget",
   "addWidgetSubtitlePick": "Velg en til startskjermen",
@@ -50,8 +55,9 @@
 
   "routinePromoBody": "Widgeten oppdaterer seg mens du er på farten og viser reisen fra der du er, eller veien hjem fra hvor som helst ellers.",
   "setUp": "Kom i gang",
-  "widgetNotUpdatingTitle": "Widgeten oppdaterer seg ikke",
-  "widgetNotUpdatingBody": "Den trenger tilgang til posisjonen din i bakgrunnen.",
+  "liveJourneyGapTitle": "Levende reise oppdateres ikke",
+  "liveJourneyGapBody": "Den trenger bakgrunnsposisjon for å oppdatere widgeten din.",
+  "liveJourneyGapBannerSubtitle": "Slå på bakgrunnsposisjon",
   "enableLocation": "Slå på posisjon",
   "openSettings": "Åpne Innstillinger",
   "homeLabel": "Hjem",
@@ -106,8 +112,7 @@
   "endpointFrom": "Fra",
   "endpointTo": "Til",
 
-  "couldntLoadDepartures": "Kunne ikke laste inn avganger. Dra for å oppdatere.",
-  "noDeparturesFound": "Fant ingen avganger",
+  "couldntLoadDepartures": "Kunne ikke laste inn avganger",
 
   "minutesShort": "{minutes} min",
   "durationHoursMinutes": "{hours} t {minutes} min"

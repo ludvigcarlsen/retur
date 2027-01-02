@@ -12,6 +12,8 @@ import 'package:retur/utils/journey_store.dart';
 import 'package:retur/widgets/from_to_rail.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/widgets/app_switch.dart';
+import 'package:retur/widgets/live_journey_warning.dart';
+import 'package:retur/widgets/shimmer.dart';
 import 'package:retur/widgets/svg_icon.dart';
 
 class RoutinePage extends StatefulWidget {
@@ -30,7 +32,7 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
 
   bool get _isSetUp => _home != null;
 
-  bool get _permissionGap => _enabled && !_perm.alwaysGranted;
+  bool get _permissionGap => _perm.needsBackground(_enabled);
 
   @override
   void initState() {
@@ -140,75 +142,12 @@ class _RoutinePageState extends State<RoutinePage> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _reRequestLocation() async {
-    setState(() => _busy = true);
-    try {
-      await RoutinePermissions.requestForeground();
-      await RoutinePermissions.requestBackground();
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-        await _refresh();
-      }
-    }
-  }
-
-  Widget _permissionWarning() {
-    final scheme = Theme.of(context).colorScheme;
-    final canReask = !_perm.foregroundGranted && !_perm.foregroundBlocked;
-    return Container(
-      padding: const EdgeInsets.all(kCardPadding),
-      decoration: BoxDecoration(
-        color: scheme.error.withValues(alpha: 30 / 255),
-        borderRadius: BorderRadius.circular(AppRadius.box),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.info_outline, size: 20, color: scheme.error),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(context.l10n.widgetNotUpdatingTitle,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600, color: scheme.error)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(context.l10n.widgetNotUpdatingBody,
-              style: TextStyle(
-                  height: 1.4, color: scheme.onSurface.withValues(alpha: 0.7))),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: _busy
-                  ? null
-                  : (canReask
-                      ? _reRequestLocation
-                      : RoutinePermissions.openSettings),
-              style: TextButton.styleFrom(
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              child: Text(canReask
-                  ? context.l10n.enableLocation
-                  : context.l10n.openSettings),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _management() {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_permissionGap) ...[
-          _permissionWarning(),
+          LiveJourneyWarning(perm: _perm, onResolved: _refresh),
           const SizedBox(height: 16),
         ],
         _homeCard(_home!),
@@ -422,14 +361,14 @@ class _AdaptPreview extends StatelessWidget {
   }
 
   Widget _skeletonTimes(BuildContext context, double s) {
-    final c = AppColors.of(context).skeleton;
+    final base = AppColors.of(context).skeleton;
     Widget bar(double wd, double ht) => Container(
           width: wd,
           height: ht,
           decoration: BoxDecoration(
-              color: c, borderRadius: BorderRadius.circular(6 * s)),
+              color: base, borderRadius: BorderRadius.circular(6 * s)),
         );
-    return Column(
+    final bars = Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -444,6 +383,22 @@ class _AdaptPreview extends StatelessWidget {
         ),
         bar(48 * s, 18 * s),
       ],
+    );
+    if (reduceMotion) return bars;
+    return AnimatedBuilder(
+      animation: trace,
+      child: bars,
+      builder: (context, child) {
+        if (trace.value < 0.5) return child!;
+        final p = ((trace.value - 0.5) / 0.3).clamp(0.0, 1.0);
+        final slide = -0.6 + p * 2.2;
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) =>
+              sheenGradient(base, slide, intensity: 0.4).createShader(bounds),
+          child: child,
+        );
+      },
     );
   }
 

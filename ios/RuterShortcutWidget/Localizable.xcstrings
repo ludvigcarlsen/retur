@@ -12,24 +12,24 @@
         }
       }
     },
-    "No departures found" : {
+    "No departures" : {
       "extractionState" : "manual",
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fant ingen avganger"
+            "value" : "Ingen avganger"
           }
         }
       }
     },
-    "No network connection" : {
+    "No connection" : {
       "extractionState" : "manual",
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen nettverkstilkobling"
+            "value" : "Ingen tilkobling"
           }
         }
       }
@@ -56,17 +56,6 @@
         }
       }
     },
-    "Request timed out" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Forespørselen tok for lang tid"
-          }
-        }
-      }
-    },
     "Something went wrong" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -89,13 +78,13 @@
         }
       }
     },
-    "Unknown network error" : {
+    "Your location" : {
       "extractionState" : "manual",
       "localizations" : {
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukjent nettverksfeil"
+            "value" : "Din posisjon"
           }
         }
       }

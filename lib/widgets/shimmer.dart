@@ -36,17 +36,20 @@ class ShimmerState extends State<Shimmer>
       Offset.zero,
       ancestor: context.findRenderObject() as RenderBox);
 
-  LinearGradient gradient(Color base) => LinearGradient(
-        colors: [base, Color.lerp(base, Colors.white, 0.1)!, base],
-        stops: const [0.3, 0.5, 0.7],
-        begin: const Alignment(-1, -0.4),
-        end: const Alignment(1, 0.4),
-        transform: _SlideTransform(_controller.value),
-      );
+  LinearGradient gradient(Color base) => sheenGradient(base, _controller.value);
 
   @override
   Widget build(BuildContext context) => widget.child;
 }
+
+LinearGradient sheenGradient(Color base, double slide, {double intensity = 0.1}) =>
+    LinearGradient(
+      colors: [base, Color.lerp(base, Colors.white, intensity)!, base],
+      stops: const [0.3, 0.5, 0.7],
+      begin: const Alignment(-1, -0.4),
+      end: const Alignment(1, 0.4),
+      transform: _SlideTransform(slide),
+    );
 
 class _SlideTransform extends GradientTransform {
   const _SlideTransform(this.slide);

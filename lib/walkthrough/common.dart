@@ -1,15 +1,58 @@
 part of 'walkthrough.dart';
 
-const _accent = Color(0xFF519AFF);
 
-const _deviceFrame = Color(0xFF3C3C40);
-const _deviceEdge = Color(0xFF8E8E93);
-const _wallpaperTop = Color(0xFF66666B);
-const _wallpaperBottom = Color(0xFF45454A);
-const _sheetBg = Color(0xFF2C2C30);
-const _menuBg = Color(0xF0353537);
-const _editPill = Color(0xB3D4D4D8);
-const _editPillLabel = Color(0xFF1C1C1E);
+class _Chrome {
+  const _Chrome({
+    required this.frame,
+    required this.edge,
+    required this.wallpaperTop,
+    required this.wallpaperBottom,
+    required this.sheet,
+    required this.menu,
+    required this.editPill,
+    required this.editPillLabel,
+    required this.ink,
+  });
+
+  final Color frame;
+  final Color edge;
+  final Color wallpaperTop;
+  final Color wallpaperBottom;
+  final Color sheet;
+  final Color menu;
+  final Color editPill;
+  final Color editPillLabel;
+  final Color ink;
+
+  Color on(double alpha) => ink.withValues(alpha: alpha);
+}
+
+const _chromeDark = _Chrome(
+  frame: Color(0xFF3C3C40),
+  edge: Color(0xFF8E8E93),
+  wallpaperTop: Color(0xFF66666B),
+  wallpaperBottom: Color(0xFF45454A),
+  sheet: Color(0xFF2C2C30),
+  menu: Color(0xF0353537),
+  editPill: Color(0xB3D4D4D8),
+  editPillLabel: Color(0xFF1C1C1E),
+  ink: Colors.white,
+);
+
+const _chromeLight = _Chrome(
+  frame: Color(0xFFDDDDE2),
+  edge: Color(0xFFBCBCC2),
+  wallpaperTop: Color(0xFFE6E9F0),
+  wallpaperBottom: Color(0xFFCCD1DC),
+  sheet: Color(0xFFF3F3F7),
+  menu: Color(0xF2FAFAFC),
+  editPill: Color(0xB32C2C30),
+  editPillLabel: Colors.white,
+  ink: Colors.black,
+);
+
+_Chrome _chromeOf(Brightness b) =>
+    b == Brightness.dark ? _chromeDark : _chromeLight;
 
 const _kPhoneAspect = 0.478;
 
@@ -415,10 +458,12 @@ class _CompactMock extends StatelessWidget {
 }
 
 class _PointerPainter extends CustomPainter {
-  _PointerPainter({required this.hold, required this.ripple});
+  _PointerPainter(
+      {required this.hold, required this.ripple, required this.color});
 
   final double hold;
   final double ripple;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -455,11 +500,11 @@ class _PointerPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 3
             ..strokeCap = StrokeCap.round
-            ..color = _accent);
+            ..color = color);
     }
   }
 
   @override
   bool shouldRepaint(_PointerPainter old) =>
-      old.hold != hold || old.ripple != ripple;
+      old.hold != hold || old.ripple != ripple || old.color != color;
 }

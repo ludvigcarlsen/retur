@@ -20,7 +20,7 @@ struct TripWidgetSmall : View {
         case .expired:
             SmallExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            SmallExpired(message: String(localized: "No departures found"), data: entry.widgetData)
+            SmallExpired(message: String(localized: "No departures"), data: entry.widgetData)
         case .noData:
             EmptyView(message: String(localized: "Get started"))
         case .error:
@@ -36,33 +36,17 @@ private struct SmallExpired : View {
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
             swapWrapperView() {
-                HStack() {
-                    VStack(spacing: 0) {
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        Rectangle()
-                            .fill(Color.railLine)
-                            .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
-                    }
-                    VStack( alignment: HorizontalAlignment.leading) {
-                        Text(data.from).bold()
-                        Spacer()
-                        Text(data.to).opacity(0.7)
-                    }
-                }
-                .frame(height: 30)
+                SmallFromToRail(from: data.from, to: data.to)
             }
             .invalidateIfAvailable()
 
             Spacer()
-            refreshButton() {
-                Text(message)
-            }
+            refreshPill(message)
             Spacer()
            
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(EdgeInsets(top: 15, leading: 5, bottom: 15, trailing: 5))
+        .padding(15)
         .foregroundColor(.onWidgetBackground)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
@@ -79,21 +63,7 @@ private struct SmallStandard : View {
         VStack(alignment: .center, spacing: 4) {
             
             swapWrapperView() {
-                HStack() {
-                    VStack(spacing: 0) {
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        Rectangle()
-                            .fill(Color.railLine)
-                            .frame(width: 1)
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
-                    }
-                    VStack( alignment: HorizontalAlignment.leading) {
-                        Text(data.from).bold()
-                        Spacer()
-                        Text(data.to).opacity(0.7)
-                    }
-                }
-                .frame(height: 30)
+                SmallFromToRail(from: data.from, to: data.to)
             }
             .invalidateIfAvailable()
             

@@ -51,7 +51,8 @@ Future<void> showWidgetWalkthrough(BuildContext context) {
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Platform.isAndroid
-                ? _stepRows(_androidSteps(context.l10n))
+                ? _stepRows(_androidSteps(context.l10n),
+                    Theme.of(context).colorScheme.primary)
                 : LayoutBuilder(
                     builder: (context, c) {
                       final w =
@@ -79,7 +80,7 @@ List<String> _androidSteps(AppLocalizations l10n) => [
       l10n.androidWidgetStep4,
     ];
 
-Widget _stepRows(List<String> steps) {
+Widget _stepRows(List<String> steps, Color accent) {
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,11 +96,11 @@ Widget _stepRows(List<String> steps) {
                 height: 28,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                    color: _accent.withValues(alpha: 0.2),
+                    color: accent.withValues(alpha: 0.2),
                     shape: BoxShape.circle),
                 child: Text("${i + 1}",
-                    style: const TextStyle(
-                        color: _accent, fontWeight: FontWeight.w700)),
+                    style:
+                        TextStyle(color: accent, fontWeight: FontWeight.w700)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -286,7 +287,7 @@ class _AddWidgetChooserState extends State<_AddWidgetChooser> {
                 height: 6,
                 decoration: BoxDecoration(
                   color: i == _page
-                      ? _accent
+                      ? scheme.primary
                       : scheme.onSurface.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(3),
                 ),

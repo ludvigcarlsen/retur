@@ -21,9 +21,6 @@ migrate_working_dir/
 *.keystore
 key.properties
 
-# Claude Code
-.claude/
-
 # IntelliJ related
 *.iml
 *.ipr

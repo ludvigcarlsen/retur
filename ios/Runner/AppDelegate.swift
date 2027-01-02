@@ -16,7 +16,26 @@ import CoreLocation
     // widget. Low-power, no continuous tracking, no background-mode entitlement.
     locationManager.delegate = self
     startRoutineMonitoringIfAuthorized()
+    setupRoutineChannel()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  private func setupRoutineChannel() {
+    guard let controller = window?.rootViewController as? FlutterViewController else { return }
+    let channel = FlutterMethodChannel(
+      name: "io.github.ludvigcarlsen.retur/widgets",
+      binaryMessenger: controller.binaryMessenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "resolveRoutine",
+            let args = call.arguments as? [String: Any],
+            let latitude = args["latitude"] as? Double,
+            let longitude = args["longitude"] as? Double else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      result(resolveRoutineJson(
+        CLLocationCoordinate2D(latitude: latitude, longitude: longitude)))
+    }
   }
 
   private func startRoutineMonitoringIfAuthorized() {

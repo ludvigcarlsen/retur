@@ -22,16 +22,18 @@ struct EmptyView : View {
     let message: String
     
     var body: some View {
-        VStack() {
+        VStack(spacing: 18) {
             Spacer()
-            Text(message)
-                .padding(9)
-                .background(RoundedRectangle(cornerRadius: 15).fill(Color.buttonBackground).opacity(0.1))
-                .foregroundColor(Color.buttonForeground)
+            Image("rutine_mark", bundle: .widget)
+                .resizable().scaledToFit()
+                .frame(height: 22)
+                .foregroundColor(Color.onWidgetBackground)
+                .opacity(0.3)
+            StatusPill(text: message)
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(EdgeInsets.init(top: 15, leading: 5, bottom: 15, trailing: 5))
+        .padding(15)
         .font(.system(size: 12))
         .widgetBackground(Color.widgetBackground)
     }
@@ -43,23 +45,24 @@ struct TransportModeCard : View {
     var destinationDisplay: String?
     
     var body: some View {
+        let isFoot = mode == .foot
         HStack(spacing: 3) {
             HStack(alignment: .center, spacing: 1.5) {
-                
-                Image(mode.rawValue).resizable().scaledToFit().frame(width: 13)
+
+                Image(mode.rawValue, bundle: .widget).resizable().scaledToFit().frame(width: 13)
                 publicCode.map { Text($0).font(.system(size: 12, weight: .bold)).padding(0).lineLimit(1).fixedSize().padding(0) }
             }
             .padding(3)
-            .background(TransportMode.transportModeColors[mode])
+            .background(isFoot ? Color.onWidgetBackground.opacity(0.12) : TransportMode.transportModeColors[mode])
             .cornerRadius(5)
-            .foregroundColor(.white)
+            .foregroundColor(isFoot ? Color.onWidgetBackground : .white)
 
             destinationDisplay.map { Text($0).lineLimit(1).padding(.trailing, 3).font(.system(size: 11)) }
         }
-       
+
         .background(Color.onWidgetBackground.opacity(0.05))
         .cornerRadius(5)
-        
+
     }
 }
 
@@ -126,15 +129,19 @@ func removeFirstFootLegFromPatterns(patterns: inout [TripPattern]) {
 // favorite label; with the leading walk stripped, the listed times are
 // departures from the boarding stop, so we show that stop instead of the label.
 func originDisplayName(firstPattern: TripPattern, label: String, includeFirstWalk: Bool, isWayHome: Bool = false) -> String {
-    // Routine way-home: origin is a coordinate ("Current location"), so show the
+    // Routine way-home: origin is a coordinate ("Your location"), so show the
     // boarding stop instead — tells the user where to walk to. The walk leg is
     // still shown. Saved journeys are unaffected (isWayHome false).
     if isWayHome {
-        return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+        return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? String(localized: "Your location")
     }
     if includeFirstWalk { return label }
     guard firstPattern.legs.first?.mode == .foot else { return label }
     return firstPattern.legs.first(where: { $0.mode != .foot })?.fromPlace.name ?? label
+}
+
+func wayHomeAwareName(_ place: StopPlace) -> String {
+    (place.id ?? "").isEmpty ? String(localized: "Your location") : place.name
 }
 
 extension WidgetConfiguration {
@@ -171,24 +178,29 @@ extension View {
     }
 }
 
+final class WidgetBundleToken {}
+
+extension Bundle {
+    static let widget = Bundle(for: WidgetBundleToken.self)
+}
+
 extension Color {
     /// Appearance-aware colorsets (Assets.xcassets); follow the device light/dark setting.
-    static let widgetBackground = Color("WidgetBackground")
-    static let onWidgetBackground = Color("OnWidgetBackground")
-    static let buttonBackground = Color("ButtonBackground")
-    static let buttonForeground = Color("ButtonForeground")
-    static let railLine = Color("RailLine")
+    static let widgetBackground = Color("WidgetBackground", bundle: .widget)
+    static let onWidgetBackground = Color("OnWidgetBackground", bundle: .widget)
+    static let buttonBackground = Color("ButtonBackground", bundle: .widget)
+    static let buttonForeground = Color("ButtonForeground", bundle: .widget)
+    static let railLine = Color("RailLine", bundle: .widget)
+    static let railPin = Color("RailPin", bundle: .widget)
 }
 
 func handleNetworkError(_ error: Error) -> String {
     if let urlError = error as? URLError {
         switch urlError.code {
         case .notConnectedToInternet:
-            return String(localized: "No network connection")
-        case .timedOut:
-            return String(localized: "Request timed out")
+            return String(localized: "No connection")
         default:
-            return String(localized: "Unknown network error")
+            break
         }
     }
     return String(localized: "Something went wrong")
@@ -227,6 +239,135 @@ func swapWrapperView(@ViewBuilder content: () -> some View) -> some View {
     }
 }
 
+struct RailMarks: View {
+    let rowHeight: CGFloat
+    let gap: CGFloat
+    let fontSize: CGFloat
+    let size: CGFloat
+
+    private var dotSize: CGFloat { size * 0.72 }
+    private var lineWidth: CGFloat { min(max(size * 0.12, 1), 2) }
+    private var slot: CGFloat { size * 0.9 }
+    private var baseline: CGFloat { fontSize * 0.28 }
+    private var fromCenter: CGFloat { rowHeight / 2 }
+    private var toCenter: CGFloat { rowHeight * 1.5 + gap }
+    private var total: CGFloat { rowHeight * 2 + gap }
+    private var pinTop: CGFloat { toCenter + baseline - size }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.clear.frame(width: slot, height: total)
+            Rectangle()
+                .fill(Color.railLine)
+                .frame(width: lineWidth, height: pinTop - fromCenter)
+                .offset(y: fromCenter)
+            Image("dot", bundle: .widget).resizable().scaledToFit()
+                .frame(width: dotSize, height: dotSize)
+                .offset(y: fromCenter - dotSize / 2)
+            Image("pin", bundle: .widget).resizable().scaledToFit()
+                .frame(width: size, height: size)
+                .foregroundColor(Color.railPin)
+                .offset(y: pinTop)
+        }
+    }
+}
+
+struct FromToRail<From: View, To: View>: View {
+    let from: From
+    let to: To
+    let rowHeight: CGFloat
+    let gap: CGFloat
+    let fontSize: CGFloat
+    let size: CGFloat
+    var textGap: CGFloat = 8
+
+    var body: some View {
+        HStack(alignment: .top, spacing: textGap) {
+            RailMarks(rowHeight: rowHeight, gap: gap, fontSize: fontSize, size: size)
+            VStack(spacing: gap) {
+                from.frame(maxWidth: .infinity, alignment: .leading).frame(height: rowHeight)
+                to.frame(maxWidth: .infinity, alignment: .leading).frame(height: rowHeight)
+            }
+        }
+    }
+}
+
+struct FromToRailHorizontal<From: View, To: View>: View {
+    let from: From
+    let to: To
+    let size: CGFloat
+    var textGap: CGFloat = 10
+
+    private var dotSize: CGFloat { size * 0.72 }
+    private var lineWidth: CGFloat { min(max(size * 0.12, 1), 2) }
+
+    var body: some View {
+        HStack(spacing: textGap) {
+            from
+            HStack(spacing: 0) {
+                Image("dot", bundle: .widget).resizable().scaledToFit().frame(width: dotSize, height: dotSize)
+                Rectangle().fill(Color.railLine).frame(height: lineWidth)
+                Image("pin", bundle: .widget).resizable().scaledToFit().frame(width: size, height: size).foregroundColor(Color.railPin)
+            }
+            to
+        }
+    }
+}
+
+struct SmallFromToRail: View {
+    let from: String
+    let to: String
+
+    var body: some View {
+        FromToRail(
+            from: Text(from).bold(),
+            to: Text(to).opacity(0.7),
+            rowHeight: 16, gap: 3, fontSize: 12, size: 11)
+    }
+}
+
+struct MediumFromToRail: View {
+    let from: String
+    let to: String
+
+    var body: some View {
+        FromToRail(
+            from: Text(from).font(.system(size: 15, weight: .bold)).lineLimit(1),
+            to: Text(to).font(.system(size: 15, weight: .bold)).lineLimit(1),
+            rowHeight: 40, gap: 16, fontSize: 15, size: 11)
+    }
+}
+
+struct StatusPill: View {
+    let text: String
+    var refresh: Bool = false
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(text).lineLimit(2).minimumScaleFactor(0.85)
+            if refresh {
+                Image(systemName: "arrow.clockwise").imageScale(.small)
+            }
+        }
+        .font(.system(size: 13, weight: .medium))
+        .padding(9)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.buttonBackground))
+        .foregroundColor(Color.buttonForeground)
+    }
+}
+
+@ViewBuilder
+func refreshPill(_ message: String) -> some View {
+    if #available(iOS 17.0, *) {
+        Button(intent: RefreshWidgetIntent()) {
+            StatusPill(text: message, refresh: true)
+        }
+        .buttonStyle(.plain)
+    } else {
+        StatusPill(text: message, refresh: true)
+    }
+}
+
 @ViewBuilder
 func refreshButton(@ViewBuilder content: () -> some View) -> some View {
     if #available(iOS 17.0, *) {
@@ -236,7 +377,7 @@ func refreshButton(@ViewBuilder content: () -> some View) -> some View {
         .tint(Color.buttonBackground)
         .foregroundColor(Color.buttonForeground)
         .padding(0)
-        
+
     } else {
         content()
     }

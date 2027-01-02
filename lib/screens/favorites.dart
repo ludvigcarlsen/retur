@@ -4,9 +4,12 @@ import 'package:retur/models/place.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/widgets/location_glyph.dart';
+import 'package:retur/widgets/shimmer.dart';
 
 class FavoritesPage extends StatefulWidget {
-  const FavoritesPage({super.key});
+  const FavoritesPage({super.key, this.autoEditFirst = false});
+
+  final bool autoEditFirst;
 
   @override
   State<FavoritesPage> createState() => _FavoritesPageState();
@@ -17,6 +20,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
   bool _loading = true;
   String? _editingId;
   TextEditingController? _controller;
+  bool _autoEditDone = false;
 
   @override
   void initState() {
@@ -37,6 +41,15 @@ class _FavoritesPageState extends State<FavoritesPage> {
       _places = places;
       _loading = false;
     });
+    if (widget.autoEditFirst && !_autoEditDone) {
+      _autoEditDone = true;
+      for (final p in _ordered) {
+        if (p.label == null) {
+          _startEdit(p);
+          break;
+        }
+      }
+    }
   }
 
   Future<void> _startEdit(Place p) async {
@@ -75,7 +88,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.yourPlacesTitle)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? _skeletonList()
           : ordered.isEmpty
               ? Center(
                   child: Padding(
@@ -108,6 +121,17 @@ class _FavoritesPageState extends State<FavoritesPage> {
                     ),
                   ),
                 ),
+    );
+  }
+
+  Widget _skeletonList() {
+    return Shimmer(
+      child: ListView.separated(
+        padding: const EdgeInsets.all(15),
+        itemCount: 5,
+        itemBuilder: (_, __) => const _PlaceCardSkeleton(),
+        separatorBuilder: (_, __) => const SizedBox(height: _rowGap),
+      ),
     );
   }
 
@@ -236,4 +260,32 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Widget _slot(Widget child) =>
       Align(alignment: Alignment.centerLeft, child: child);
+}
+
+class _PlaceCardSkeleton extends StatelessWidget {
+  const _PlaceCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: SizedBox(
+        height: kCardMinHeight,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: kCardPadding),
+          child: Row(
+            children: [
+              Bone(22, 22, radius: 11),
+              SizedBox(width: 12),
+              Expanded(
+                child: Align(
+                    alignment: Alignment.centerLeft, child: Bone(150, 16)),
+              ),
+              SizedBox(width: 8),
+              Bone(38, 38, radius: AppRadius.box),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

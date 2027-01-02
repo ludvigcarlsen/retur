@@ -4,6 +4,7 @@ import 'package:retur/constants.dart';
 import 'package:retur/l10n/l10n.dart';
 import 'package:retur/screens/favorites.dart';
 import 'package:retur/screens/routine.dart';
+import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
 import 'package:retur/utils/routine_permissions.dart';
 import 'package:retur/utils/widget_pin.dart';
@@ -28,6 +29,13 @@ class _SettingsState extends State<Settings> {
   void initState() {
     super.initState();
     _load();
+    JourneyStore.revision.addListener(_load);
+  }
+
+  @override
+  void dispose() {
+    JourneyStore.revision.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -38,7 +46,7 @@ class _SettingsState extends State<Settings> {
     if (!mounted) return;
     setState(() {
       _routineEnabled = enabled;
-      _permissionGap = enabled && perm.foregroundGranted && !perm.alwaysGranted;
+      _permissionGap = perm.needsBackground(enabled);
       _canPinWidget = canPin;
       _version = info.version;
     });
@@ -64,7 +72,7 @@ class _SettingsState extends State<Settings> {
                     children: [
                       if (_permissionGap)
                         Icon(Icons.error_outline,
-                            size: 18, color: Theme.of(context).colorScheme.error)
+                            size: 18, color: AppColors.of(context).warning)
                       else if (!_routineEnabled)
                         Text(context.l10n.off,
                             style: Theme.of(context)
@@ -81,7 +89,7 @@ class _SettingsState extends State<Settings> {
                       .then((_) => _load()),
                 ),
                 ListTile(
-                  leading: const SvgIcon('assets/house.svg', size: 24),
+                  leading: const Icon(Icons.draw),
                   title: Text(context.l10n.yourPlacesTitle),
                   subtitle: Text(context.l10n.yourPlacesSubtitle),
                   trailing: Icon(Icons.chevron_right,

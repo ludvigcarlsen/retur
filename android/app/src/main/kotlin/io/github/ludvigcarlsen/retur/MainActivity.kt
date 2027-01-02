@@ -31,6 +31,15 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(true)
                     }
+                    "resolveRoutine" -> {
+                        val lat = call.argument<Double>("latitude")
+                        val lng = call.argument<Double>("longitude")
+                        result.success(
+                            if (lat != null && lng != null)
+                                RoutineResolver.resolveJson(applicationContext, lat, lng)
+                            else null
+                        )
+                    }
                     "canPinWidget" -> result.success(canPinWidget())
                     "pinWidget" -> {
                         pinWidget(call.argument<String>("widget"))

@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:retur/l10n/l10n.dart';
 import 'package:retur/models/journey.dart';
 import 'package:retur/models/place.dart';
 import 'package:retur/models/trip_filter.dart';
 import 'package:retur/models/tripresponse.dart';
+import 'package:retur/screens/favorites.dart';
 import 'package:retur/screens/journey_editor.dart';
 import 'package:retur/screens/routine.dart';
 import 'package:retur/theme.dart';
 import 'package:retur/utils/journey_store.dart';
+import 'package:retur/utils/routine_permissions.dart';
+import 'package:retur/utils/routine_resolver.dart';
 import 'package:retur/utils/transportmodes.dart';
 import 'package:retur/utils/trip_time.dart';
 import 'package:retur/walkthrough/walkthrough.dart';
+import 'package:retur/widgets/app_banner.dart';
 import 'package:retur/widgets/leg_card.dart';
 import 'package:retur/widgets/rail_marks.dart';
 import 'package:retur/widgets/shimmer.dart';
@@ -24,25 +27,38 @@ class Journeys extends StatefulWidget {
   State<Journeys> createState() => _JourneysState();
 }
 
-class _JourneysState extends State<Journeys> {
+class _JourneysState extends State<Journeys> with WidgetsBindingObserver {
   List<Journey> _journeys = [];
   Map<String, Place> _places = {};
   String? _activeId;
   bool _routinePromoSeen = false;
+  bool _placesNudgeSeen = false;
+  bool _routineEnabled = false;
+  ResolvedTrip? _resolved;
+  RoutinePermissionState _perm = RoutinePermissionState.initial;
   bool _loading = true;
   bool _promptChecked = false;
+
+  bool get _permissionGap => _perm.needsBackground(_routineEnabled);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
     JourneyStore.revision.addListener(_load);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     JourneyStore.revision.removeListener(_load);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _routineEnabled) _resolveLive();
   }
 
   Future<void> _load() async {
@@ -50,11 +66,17 @@ class _JourneysState extends State<Journeys> {
     var places = <String, Place>{};
     String? active;
     var promoSeen = false;
+    var nudgeSeen = false;
+    var enabled = false;
+    var perm = RoutinePermissionState.initial;
     try {
       journeys = await JourneyStore.load();
       places = await JourneyStore.placesById();
       active = await JourneyStore.activeId();
       promoSeen = await JourneyStore.routinePromoSeen();
+      nudgeSeen = await JourneyStore.placesNudgeSeen();
+      enabled = await JourneyStore.routineEnabled();
+      perm = await RoutinePermissions.read();
     } catch (e) {
       debugPrint("Error loading journeys. $e");
     }
@@ -64,9 +86,20 @@ class _JourneysState extends State<Journeys> {
       _places = places;
       _activeId = active;
       _routinePromoSeen = promoSeen;
+      _placesNudgeSeen = nudgeSeen;
+      _routineEnabled = enabled;
+      _perm = perm;
       _loading = false;
+      if (!enabled) _resolved = null;
     });
+    if (enabled) _resolveLive();
     _maybePromptWidget();
+  }
+
+  Future<void> _resolveLive() async {
+    final resolved = await RoutineResolver.resolve();
+    if (!mounted || !_routineEnabled) return;
+    setState(() => _resolved = resolved);
   }
 
   Future<void> _maybePromptWidget() async {
@@ -100,15 +133,7 @@ class _JourneysState extends State<Journeys> {
     await _load();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final active = _active;
-    final others = _journeys.where((j) => j.id != active?.id).toList();
-    if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    return Scaffold(
-      appBar: AppBar(
+  PreferredSizeWidget _appBar() => AppBar(
         title: Text(context.l10n.journeysTitle),
         actions: [
           IconButton(
@@ -118,24 +143,103 @@ class _JourneysState extends State<Journeys> {
             iconSize: 28,
           ),
         ],
-      ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final live = _routineEnabled ? _resolved : null;
+    final active = _active;
+    final others = _journeys.where((j) => j.id != active?.id).toList();
+    if (_loading) {
+      return Scaffold(
+        appBar: _appBar(),
+        body: Shimmer(
+          child: ListView(
+            padding: const EdgeInsets.all(15),
+            children: const [
+              _JourneyCardSkeleton(),
+              SizedBox(height: 10),
+              _JourneyCardSkeleton(),
+              SizedBox(height: 10),
+              _JourneyCardSkeleton(),
+            ],
+          ),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: _appBar(),
       body: ListView(
         padding: const EdgeInsets.all(15),
         children: [
-          if (_showPromo) ...[
-            _promoBanner(),
+          if (_permissionGap) ...[
+            AppBanner(
+              tone: AppTone.warning,
+              icon: Icons.error_outline,
+              title: context.l10n.liveJourneyGapTitle,
+              subtitle: context.l10n.liveJourneyGapBannerSubtitle,
+              onTap: _openLiveJourney,
+            ),
+            const SizedBox(height: 14),
+          ] else if (_showPromo) ...[
+            AppBanner(
+              tone: AppTone.info,
+              svgIcon: 'assets/sparkle.svg',
+              title: context.l10n.liveJourneyTitle,
+              subtitle: context.l10n.liveJourneySubtitle,
+              onTap: _openLiveJourney,
+            ),
+            const SizedBox(height: 14),
+          ] else if (_showPlacesNudge) ...[
+            AppBanner(
+              tone: AppTone.info,
+              icon: Icons.draw,
+              title: context.l10n.namePlacesBannerTitle,
+              subtitle: context.l10n.namePlacesBannerSubtitle,
+              onTap: _openNamePlaces,
+            ),
             const SizedBox(height: 14),
           ],
-          for (final j in [if (active != null) active, ...others]) ...[
-            _journeyCard(j, active: j.id == active?.id),
+          if (live != null) ...[
+            _liveCard(live),
             const SizedBox(height: 10),
-          ],
+            for (final j in _journeys.where((j) => j.id != live.journeyId)) ...[
+              _journeyCard(j),
+              const SizedBox(height: 10),
+            ],
+          ] else
+            for (final j in [if (active != null) active, ...others]) ...[
+              _journeyCard(j, active: j.id == active?.id),
+              const SizedBox(height: 10),
+            ],
         ],
       ),
     );
   }
 
+  Widget _liveCard(ResolvedTrip trip) => _JourneyCard(
+        fromName: trip.wayHome ? context.l10n.yourLocation : trip.from.name,
+        toName: trip.to.name,
+        from: trip.from,
+        to: trip.to,
+        filter: trip.filter,
+        active: true,
+        onTap: _openLiveJourney,
+      );
+
   bool get _showPromo => !_routinePromoSeen;
+
+  bool get _showPlacesNudge =>
+      !_placesNudgeSeen && _places.values.any((p) => p.label == null);
+
+  void _openNamePlaces() {
+    JourneyStore.setPlacesNudgeSeen(true);
+    Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => const FavoritesPage(autoEditFirst: true)))
+        .then((_) => _load());
+  }
 
   Widget _journeyCard(Journey journey, {bool active = false}) => _JourneyCard(
         fromName: _displayName(journey.fromPlaceId),
@@ -147,49 +251,9 @@ class _JourneysState extends State<Journeys> {
         onTap: () => _open(journey),
       );
 
-  Widget _promoBanner() {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: AppColors.of(context).liveBannerFill,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.box),
-      ),
-      child: InkWell(
-        onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => const RoutinePage()))
-            .then((_) => _load()),
-        child: Padding(
-          padding: const EdgeInsets.all(kCardPadding),
-          child: Row(
-            children: [
-              SvgPicture.asset('assets/sparkle.svg',
-                  height: 22,
-                  colorFilter:
-                      ColorFilter.mode(scheme.primary, BlendMode.srcIn)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(context.l10n.liveJourneyTitle,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
-                    const SizedBox(height: 2),
-                    Text(context.l10n.liveJourneySubtitle,
-                        style: TextStyle(
-                            fontSize: 13, color: scheme.onSurfaceVariant)),
-                  ],
-                ),
-              ),
-              _chevron(scheme),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  void _openLiveJourney() => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const RoutinePage()))
+      .then((_) => _load());
 }
 
 Widget _chevron(ColorScheme scheme) => Transform.translate(
@@ -197,6 +261,48 @@ Widget _chevron(ColorScheme scheme) => Transform.translate(
       child: Icon(Icons.chevron_right,
           size: 18, color: scheme.onSurface.withValues(alpha: 0.35)),
     );
+
+class _JourneyCardSkeleton extends StatelessWidget {
+  const _JourneyCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.all(kCardPadding),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RailMarks(
+                rowHeight: _JourneyCard._lineHeight,
+                gap: _JourneyCard._rowGap,
+                fontSize: 15,
+                size: 12),
+            SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: _JourneyCard._lineHeight,
+                    child: Align(
+                        alignment: Alignment.centerLeft, child: Bone(120, 15)),
+                  ),
+                  SizedBox(height: _JourneyCard._rowGap),
+                  SizedBox(
+                    height: _JourneyCard._lineHeight,
+                    child: Align(
+                        alignment: Alignment.centerLeft, child: Bone(90, 15)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _JourneyCard extends StatelessWidget {
   const _JourneyCard({
@@ -393,10 +499,8 @@ class _JourneyCard extends StatelessWidget {
     );
   }
 
-  String _timerLabel(AppLocalizations l10n, TripPattern p) {
-    final mins = minutesUntilNow(p.expectedStartTime);
-    return mins <= 0 ? l10n.countdownNow : l10n.countdownInMinutes(mins);
-  }
+  String _timerLabel(AppLocalizations l10n, TripPattern p) =>
+      departureLabel(l10n, p.expectedStartTime);
 
   Widget _fromText() => Text(fromName,
       maxLines: 1,

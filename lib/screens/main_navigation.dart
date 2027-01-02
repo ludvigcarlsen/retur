@@ -14,7 +14,8 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
-class _MainNavigationState extends State<MainNavigation> {
+class _MainNavigationState extends State<MainNavigation>
+    with WidgetsBindingObserver {
   int _index = 0;
   bool _loading = true;
   bool _hasJourneys = false;
@@ -25,14 +26,26 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
     JourneyStore.revision.addListener(_load);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     JourneyStore.revision.removeListener(_load);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) JourneyStore.revision.value++;
+  }
+
+  void _selectTab(int i) {
+    setState(() => _index = i);
+    JourneyStore.revision.value++;
   }
 
   Future<void> _load() async {
@@ -77,7 +90,7 @@ class _MainNavigationState extends State<MainNavigation> {
       body: IndexedStack(index: _index, children: _pages),
       bottomNavigationBar: _NavBar(
         index: _index,
-        onSelect: (i) => setState(() => _index = i),
+        onSelect: _selectTab,
       ),
     );
   }

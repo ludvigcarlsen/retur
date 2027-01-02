@@ -57,12 +57,13 @@ object WidgetRepository {
         val response = try {
             getCachedOrFetch(context, config, maxAgeMillis)
         } catch (e: Exception) {
-            return WidgetState.Message(label, to, humanError(context, e))
+            val from = originName(context, null, label, config.settings.includeFirstWalk, isWayHome = config.from.id.isNullOrEmpty())
+            return WidgetState.Message(from, to, humanError(context, e))
         }
 
         val now = System.currentTimeMillis()
         val patterns = response.data?.trip?.tripPatterns.orEmpty()
-        val from = originName(patterns.firstOrNull(), label, config.settings.includeFirstWalk, isWayHome = config.from.id.isNullOrEmpty())
+        val from = originName(context, patterns.firstOrNull(), label, config.settings.includeFirstWalk, isWayHome = config.from.id.isNullOrEmpty())
         val departures = patterns
             .mapNotNull { toDeparture(it, includeFirstWalk = config.settings.includeFirstWalk) }
             .filter { it.departureEpochMillis > now }
@@ -157,11 +158,12 @@ object WidgetRepository {
     /** Origin name for the widget header. With the first walk included it's the favorite
      *  label; with the leading walk stripped, the listed times are departures from the
      *  boarding stop, so we show that stop instead of the label. */
-    private fun originName(firstPattern: TripPattern?, label: String, includeFirstWalk: Boolean, isWayHome: Boolean): String {
-        // Routine way-home: origin is a coordinate ("Current location"), so show
+    private fun originName(context: Context, firstPattern: TripPattern?, label: String, includeFirstWalk: Boolean, isWayHome: Boolean): String {
+        // Routine way-home: origin is a coordinate ("Your location"), so show
         // the boarding stop — tells the user where to walk to. Walk leg still
         // shown. Saved journeys unaffected (isWayHome false).
-        if (isWayHome) return firstPattern?.legs?.firstOrNull { it.mode != "foot" }?.fromPlace?.name ?: label
+        if (isWayHome) return firstPattern?.legs?.firstOrNull { it.mode != "foot" }?.fromPlace?.name
+            ?: context.getString(R.string.widget_your_location)
         if (includeFirstWalk || firstPattern == null) return label
         if (firstPattern.legs.firstOrNull()?.mode != "foot") return label
         return firstPattern.legs.firstOrNull { it.mode != "foot" }?.fromPlace?.name ?: label
@@ -195,7 +197,6 @@ object WidgetRepository {
 
     private fun humanError(context: Context, e: Exception): String = when (e) {
         is java.net.UnknownHostException -> context.getString(R.string.widget_error_network)
-        is java.net.SocketTimeoutException -> context.getString(R.string.widget_error_timeout)
         else -> context.getString(R.string.widget_error_generic)
     }
 }

@@ -19,7 +19,7 @@ struct TripBoardWidgetMedium : View {
         case .expired:
             TripBoardMediumExpired(message: String(localized: "Refresh"), data: entry.widgetData)
         case .noTrips:
-            TripBoardMediumExpired(message: String(localized: "No departures found"), data: entry.widgetData)
+            TripBoardMediumExpired(message: String(localized: "No departures"), data: entry.widgetData)
         case .noData:
             EmptyView(message: String(localized: "Get started"))
         case .error:
@@ -41,20 +41,10 @@ private struct TripBoardMediumStandard : View {
         HStack(alignment: .top) {
             VStack(alignment: .leading) {
                 swapWrapperView() {
-                    HStack(spacing: 0) {
-                        Text(data.from.description).fontWeight(/*@START_MENU_TOKEN@*/.bold/*@END_MENU_TOKEN@*/).lineLimit(1).fixedSize().padding(.trailing, 10).font(.system(size: 13))
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        
-                        VStack(spacing: 0) {
-                            Rectangle()
-                                .fill(Color.railLine)
-                                .frame(height: 1)
-                                .padding(0)
-                        }
-                          
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
-                        Text(data.to.description).fontWeight(/*@START_MENU_TOKEN@*/.bold/*@END_MENU_TOKEN@*/).lineLimit(1).fixedSize().padding(.leading, 10).font(.system(size: 13))
-                    }
+                    FromToRailHorizontal(
+                        from: Text(data.from.description).font(.system(size: 13, weight: .bold)).lineLimit(1).fixedSize(),
+                        to: Text(data.to.description).font(.system(size: 13, weight: .bold)).lineLimit(1).fixedSize(),
+                        size: 11)
                     .padding(.bottom, 10)
                 }
                 .invalidateIfAvailable()
@@ -172,27 +162,15 @@ private struct TripBoardMediumExpired : View {
             
             VStack() {
                 swapWrapperView() {
-                    HStack(spacing: 0) {
-                        Text(data.from.description).fontWeight(/*@START_MENU_TOKEN@*/.bold/*@END_MENU_TOKEN@*/).lineLimit(1).fixedSize().padding(.trailing, 10).font(.system(size: 13))
-                        Image("dot").resizable().scaledToFit().frame(width: 8)
-                        
-                        VStack(spacing: 0) {
-                            Rectangle()
-                                .fill(Color.railLine)
-                                .frame(height: 1)
-                                .padding(0)
-                        }
-                          
-                        Image("pin").resizable().scaledToFit().frame(width: 8)
-                        Text(data.to.description).fontWeight(/*@START_MENU_TOKEN@*/.bold/*@END_MENU_TOKEN@*/).lineLimit(1).fixedSize().padding(.leading, 10).font(.system(size: 13))
-                    }
+                    FromToRailHorizontal(
+                        from: Text(data.from.description).font(.system(size: 13, weight: .bold)).lineLimit(1).fixedSize(),
+                        to: Text(data.to.description).font(.system(size: 13, weight: .bold)).lineLimit(1).fixedSize(),
+                        size: 11)
                     .padding(.bottom, 10)
                 }
                 .invalidateIfAvailable()
                 Spacer()
-                refreshButton() {
-                    Text(message)
-                }
+                refreshPill(message)
                 Spacer()
             }
         }
